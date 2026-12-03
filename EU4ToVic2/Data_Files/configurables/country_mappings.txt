@@ -820,7 +820,7 @@ link = { eu4 = HJO v2 = HJO } # Hojo
 link = { eu4 = HSK v2 = HSK } # Hosokawa
 link = { eu4 = HTK v2 = HTK } # Hatakeyama
 link = { eu4 = IKE v2 = IKE } # Ikeda
-link = { eu4 = IMG v2 = IMG } # Imagawa
+link = { eu4 = IMG v2 = IGW } # Imagawa - IMG is Inner Mongolia in Vic2
 link = { eu4 = MAE v2 = MAE } # Maeda
 link = { eu4 = MRI v2 = MRI } # Mori
 link = { eu4 = ODA v2 = ODA } # Oda

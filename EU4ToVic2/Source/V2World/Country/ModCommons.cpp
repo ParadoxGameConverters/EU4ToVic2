@@ -25,7 +25,10 @@ V2::ModCommons::ModCommons(const std::string& tag, const std::filesystem::path& 
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
-	if (commonItems::DoesFileExist(theConfiguration.getVic2Path() / "common/countries" / filename))
+	// Our own blankMod country files take precedence over vanilla ones, same as in CountryDetails.
+	if (commonItems::DoesFileExist("blankMod/output/common/countries" / filename))
+		parseFile("blankMod/output/common/countries" / filename);
+	else if (commonItems::DoesFileExist(theConfiguration.getVic2Path() / "common/countries" / filename))
 		parseFile(theConfiguration.getVic2Path() / "common/countries" / filename);
 	if (commonItems::DoesFileExist(theConfiguration.getVic2Path() / "history/countries" / (tag + " - " + filename.string())))
 		parseFile(theConfiguration.getVic2Path() / "history/countries" / (tag + " - " + filename.string()));
