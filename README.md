@@ -2,7 +2,5 @@ This converter is documented on the [Europa Universalis 4 wiki](https://eu4.para
 
 The latest release of the Windows version is available [here](https://github.com/ParadoxGameConverters/EU4toVic2/releases/tag/windows_development_build).
 
-[![Codacy Badge](https://app.codacy.com/project/badge/Grade/c26c27714d3e4e9ab689468323ea2ea5)](https://www.codacy.com/gh/ParadoxGameConverters/EU4toVic2/dashboard?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=ParadoxGameConverters/EU4toVic2&amp;utm_campaign=Badge_Grade)  
-
-Build Status: [![Build status](https://ci.appveyor.com/api/projects/status/ugrq6ci7i7cuy2cl/branch/master?svg=true)](https://ci.appveyor.com/project/Idhrendur/eu4tovic2/branch/master)
+Build Status: [![Codacy Badge](https://app.codacy.com/project/badge/Grade/c26c27714d3e4e9ab689468323ea2ea5)](https://app.codacy.com/gh/ParadoxGameConverters/EU4toVic2/dashboard) [![Build status](https://github.com/ParadoxGameConverters/EU4toVic2/actions/workflows/windows_build_test_and_push.yml/badge.svg)](https://github.com/ParadoxGameConverters/EU4toVic2/actions/workflows/windows_build_test_and_push.yml)
 
