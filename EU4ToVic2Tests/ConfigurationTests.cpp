@@ -160,6 +160,17 @@ TEST(EU4ToVic2_ConfigurationTests, EU4DocumentsDirectoryCanBeSet)
 	ASSERT_EQ(testConfiguration.getEU4DocumentsPath(), "C:\\EU4DocumentsDirectory");
 }
 
+TEST(EU4ToVic2_ConfigurationTests, EU4DocumentsDirectoryWithCyrillicIsReadAsUTF8)
+{
+	Configuration testConfiguration;
+	std::stringstream input("EU4DocumentsDirectory = \"C:\\Users\\\xD0\xA4\xD1\x91\xD0\xB4\xD0\xBE\xD1\x80\\EU4\""); // Фёдор
+	commonItems::ConverterVersion converterVersion;
+	testConfiguration.instantiate(input, converterVersion, fakeDoesFolderExist, fakeDoesFileExist);
+
+	ASSERT_EQ(testConfiguration.getEU4DocumentsPath(), std::filesystem::path(u8"C:\\Users\\\u0424\u0451\u0434\u043E\u0440\\EU4"));
+}
+
+
 TEST(EU4ToVic2_ConfigurationTests, Vic2PathDefaultsBlank)
 {
 	Configuration testConfiguration;

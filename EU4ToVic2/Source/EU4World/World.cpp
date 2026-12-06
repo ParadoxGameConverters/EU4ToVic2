@@ -513,7 +513,8 @@ void EU4::World::verifySave()
 		melt.writeData(saveGame.gamestate);
 	}
 
-	zip_t* zip = zip_open(savePath.string().c_str(), 0, 'r');
+	const auto& u8SavePath = savePath.u8string(); // zip takes UTF-8 paths.
+	zip_t* zip = zip_open(std::string(u8SavePath.begin(), u8SavePath.end()).c_str(), 0, 'r');
 	const auto entriesCount = zip_entries_total(zip);
 	if (entriesCount > 3)
 		throw std::runtime_error("Unrecognized savegame structure! RNW savegames are NOT supported!");
