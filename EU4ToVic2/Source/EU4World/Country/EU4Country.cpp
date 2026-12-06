@@ -47,6 +47,8 @@ void EU4::Country::registerKeys(const GameVersion& theVersion)
 {
 	registerKeyword("name", [this](const std::string& unused, std::istream& theStream) {
 		name = commonItems::singleString(theStream).getString();
+		// this is win1252 name, so convert to UTF8 before normalizing it.
+		name = commonItems::convertWin1252ToUTF8(name);
 		name = commonItems::normalizeUTF8Path(name); // normalize due to disk export!
 	});
 	// obsolete since 1.30 if not earlier. It used to be tied to random nations, then custom nations.
