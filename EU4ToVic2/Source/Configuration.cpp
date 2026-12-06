@@ -14,23 +14,27 @@ void Configuration::instantiate(std::istream& theStream,
 	 bool (*doesFileExist)(const std::filesystem::path& path3))
 {
 	registerKeyword("SaveGame", [this](std::istream& theStream) {
-		EU4SaveGamePath = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "EU4 savegame path: " << EU4SaveGamePath.string();
+		const auto path = commonItems::getString(theStream);
+		EU4SaveGamePath = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "EU4 savegame path: " << path;
 	});
 	registerKeyword("EU4directory", [this, converterVersion, DoesFolderExist, doesFileExist](std::istream& theStream) {
-		EU4Path = commonItems::getString(theStream);
+		const auto path = commonItems::getString(theStream);
+		EU4Path = std::filesystem::u8path(path);
 		verifyEU4Path(EU4Path, DoesFolderExist, doesFileExist);
-		Log(LogLevel::Info) << "EU4 path: " << EU4Path.string();
+		Log(LogLevel::Info) << "EU4 path: " << path;
 		verifyEU4Version(converterVersion);
 	});
 	registerKeyword("EU4DocumentsDirectory", [this](std::istream& theStream) {
-		EU4DocumentsPath = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "EU4 documents path: " << EU4DocumentsPath.string();
+		const auto path = commonItems::getString(theStream);
+		EU4DocumentsPath = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "EU4 documents path: " << path;
 	});
 	registerKeyword("Vic2directory", [this, converterVersion, DoesFolderExist, doesFileExist](std::istream& theStream) {
-		Vic2Path = commonItems::getString(theStream);
+		const auto path = commonItems::getString(theStream);
+		Vic2Path = std::filesystem::u8path(path);
 		verifyVic2Path(Vic2Path, DoesFolderExist, doesFileExist);
-		Log(LogLevel::Info) << "Vic2 path: " << Vic2Path.string();
+		Log(LogLevel::Info) << "Vic2 path: " << path;
 		verifyVic2Version(converterVersion);
 	});
 	registerKeyword("max_literacy", [this](std::istream& theStream) {
@@ -97,8 +101,9 @@ void Configuration::instantiate(std::istream& theStream,
 		Log(LogLevel::Info) << "Hybrid mod: " << hybridModString;
 	});
 	registerKeyword("output_name", [this](std::istream& theStream) {
-		incomingOutputName = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "Output Name: " << incomingOutputName.string();
+		const auto nameString = commonItems::getString(theStream);
+		incomingOutputName = std::filesystem::u8path(nameString);
+		Log(LogLevel::Info) << "Output Name: " << nameString;
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
@@ -237,11 +242,13 @@ void Configuration::setOutputName()
 		outputName = incomingOutputName;
 	}
 	outputName = outputName.stem();
-	outputName = replaceCharacter(outputName.string(), '-');
-	outputName = replaceCharacter(outputName.string(), ' ');
-	theConfiguration.setActualName(outputName);
+	const auto& u8Name = outputName.u8string();
+	auto outputNameString = std::string(u8Name.begin(), u8Name.end());
+	outputNameString = replaceCharacter(outputNameString, '-');
+	outputNameString = replaceCharacter(outputNameString, ' ');
+	theConfiguration.setActualName(std::filesystem::u8path(outputNameString));
 
-	outputName = commonItems::normalizeUTF8Path(outputName.string());
+	outputName = commonItems::normalizeUTF8Path(outputNameString);
 	theConfiguration.setOutputName(outputName);
 	Log(LogLevel::Info) << "Using output name " << outputName.string();
 }

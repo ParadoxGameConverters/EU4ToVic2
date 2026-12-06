@@ -3,7 +3,8 @@
 
 std::ostream& V2::operator<<(std::ostream& output, const ModFile& modFile)
 {
-	output << "name = \"Converted - " << Localisation::convert(theConfiguration.getActualName().string()) << "\"\n";
+	const auto& u8Name = theConfiguration.getActualName().u8string();
+	output << "name = \"Converted - " << Localisation::convert(std::string(u8Name.begin(), u8Name.end())) << "\"\n";
 	output << "path = \"mod/" << theConfiguration.getOutputName().string() << "\"\n";
 	output << "user_dir = \"" << theConfiguration.getOutputName().string() << "\"\n";
 	output << "replace = \"history/provinces\"\n";
