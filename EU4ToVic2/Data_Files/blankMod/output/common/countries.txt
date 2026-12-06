@@ -686,7 +686,7 @@ QNG		="countries/China.txt"
 # Added
 ANA		= "countries/Anatolia.txt"
 CEL		= "countries/TheCeltic.txt"
-MLY		= "countries/Malaysia.txt"
+MLY		= "countries/Malaya.txt"
 
 # Furthermore
 ENS = "countries/Empire of the North Sea.txt"
