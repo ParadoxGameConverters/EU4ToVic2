@@ -949,8 +949,14 @@ country_event = {
     option = {
         name = "EVT97635OPTB"
         set_country_flag = consulted_fudai
-        1643 = { secede_province = THIS any_pop = { limit = { is_primary_culture = no } literacy = -0.99 } }
-        1644 = { secede_province = THIS any_pop = { limit = { is_primary_culture = no } literacy = -0.99 } }
+        random_owned = {
+            limit = { 1643 = { empty = yes } }
+            1643 = { secede_province = THIS any_pop = { limit = { is_primary_culture = no } literacy = -0.99 } }
+        }
+        random_owned = {
+            limit = { 1644 = { empty = yes } }
+            1644 = { secede_province = THIS any_pop = { limit = { is_primary_culture = no } literacy = -0.99 } }
+        }
         any_country = {
             limit = {
                 substate_of = TKG

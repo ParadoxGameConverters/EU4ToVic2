@@ -428,20 +428,38 @@ political_decisions = {
                 }
             }
 
-            RUS_1196 = { add_core = TKM secede_province = TKS }
-            KHI_1191 = { add_core = UZB secede_province = TKS }
-            1201 = { add_core = TAJ secede_province = TKS }
-            1208 = { add_core = TAJ secede_province = TKS }
-            1189 = { add_core = KYR secede_province = TKS }
-            1190 = { add_core = KYR secede_province = TKS }
-            1203 = { add_core = KYR secede_province = TKS }
-            RUS_1182 = { add_core = KAZ secede_province = TKS }
-            RUS_1185 = { add_core = KAZ secede_province = TKS }
-            RUS_1184 = { add_core = KAZ secede_province = TKS }
+            RUS_1196 = { add_core = TKM }
+            KHI_1191 = { add_core = UZB }
+            1201 = { add_core = TAJ }
+            1208 = { add_core = TAJ }
+            1189 = { add_core = KYR }
+            1190 = { add_core = KYR }
+            1203 = { add_core = KYR }
+            RUS_1182 = { add_core = KAZ }
+            RUS_1185 = { add_core = KAZ }
+            RUS_1184 = { add_core = KAZ }
+            any_owned = {
+                limit = {
+                    OR = {
+                        region = RUS_1196
+                        region = KHI_1191
+                        province_id = 1201
+                        province_id = 1208
+                        province_id = 1189
+                        province_id = 1190
+                        province_id = 1203
+                        region = RUS_1182
+                        region = RUS_1185
+                        region = RUS_1184
+                        province_id = 1207
+                    }
+                }
+                secede_province = TKS
+            }
             1204 = { change_province_name = "Ashkhabad" }
             1205 = { change_province_name = "Krasnovodsk" }
             1206 = { change_province_name = "Türkmenabat" }
-            1207 = { change_province_name = "Dushanbe" add_core = TAJ secede_province = TKS }
+            1207 = { change_province_name = "Dushanbe" add_core = TAJ }
             1196 = { change_province_name = "Dashoguz" }
             1208 = { remove_core = BDK }
             TKS = {

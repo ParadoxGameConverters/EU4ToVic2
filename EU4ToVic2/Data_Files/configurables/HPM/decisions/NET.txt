@@ -114,7 +114,10 @@ political_decisions = {
             }
             random_owned = {
                 limit = { owner = { owns = 1453 } }
-                owner = { 1454 = { secede_province = THIS life_rating = 21 } 1560 = { secede_province = THIS life_rating = 21 } }
+                owner = {
+                    random_owned = { limit = { 1454 = { empty = yes } } 1454 = { secede_province = THIS life_rating = 21 } }
+                    random_owned = { limit = { 1560 = { empty = yes } } 1560 = { secede_province = THIS life_rating = 21 } }
+                }
             }
         }
 
