@@ -186,6 +186,7 @@ political_decisions = {
                     tag = ARG
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = LPL } }
                 }
                 THIS = { inherit = ARG }
             }
@@ -203,6 +204,7 @@ political_decisions = {
                     tag = ARC
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = LPL } }
                 }
                 THIS = { inherit = ARC }
             }
@@ -220,6 +222,7 @@ political_decisions = {
                     tag = ENT
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = LPL } }
                 }
                 THIS = { inherit = ENT }
             }
@@ -237,6 +240,7 @@ political_decisions = {
                     tag = CRT
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = LPL } }
                 }
                 THIS = { inherit = CRT }
             }
@@ -254,6 +258,7 @@ political_decisions = {
                     tag = SBA
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = LPL } }
                 }
                 THIS = { inherit = SBA }
             }
@@ -272,6 +277,7 @@ political_decisions = {
                     tag = PRG
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = LPL } }
                 }
                 THIS = { inherit = PRG }
             }
@@ -288,6 +294,7 @@ political_decisions = {
                     tag = URU
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = LPL } }
                 }
                 THIS = { inherit = URU }
             }

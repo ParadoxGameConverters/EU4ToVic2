@@ -1984,6 +1984,7 @@ country_event = {
         war = no
         BHT = {
             exists = yes
+            OR = { is_vassal = no vassal_of = TUR }
             NOT = { has_country_flag = yazidi_kurdistan }
         }
         EGY = { war = no }
@@ -2013,6 +2014,7 @@ country_event = {
                 NOT = { tag = BHT }
                 ai = yes
                 exists = yes
+                OR = { is_vassal = no vassal_of = TUR vassal_of = PER }
                 OR = {
                     tag = SRN
                     tag = MKN
@@ -2097,6 +2099,7 @@ country_event = {
                 NOT = { tag = BHT }
                 ai = yes
                 exists = yes
+                OR = { is_vassal = no vassal_of = TUR vassal_of = PER }
                 OR = {
                     tag = SRN
                     tag = MKN
@@ -2145,6 +2148,7 @@ country_event = {
                 NOT = { tag = BHT }
                 ai = yes
                 exists = yes
+                OR = { is_vassal = no vassal_of = TUR vassal_of = PER }
                 OR = {
                     tag = SRN
                     tag = MKN

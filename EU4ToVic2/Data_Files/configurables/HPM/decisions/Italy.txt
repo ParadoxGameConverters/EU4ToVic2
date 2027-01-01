@@ -216,6 +216,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = TUS
+                    OR = { is_vassal = no vassal_of = THIS }
                     war = no
                     is_mobilised = no
                     ai = yes
@@ -225,6 +226,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = TUS
+                    OR = { is_vassal = no vassal_of = THIS }
                     ai = yes
                     OR = {
                         war = yes
@@ -242,6 +244,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = TUS
+                    OR = { is_vassal = no vassal_of = THIS }
                     ai = no
                 }
                 country_event = 60130
@@ -249,6 +252,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = MOD
+                    OR = { is_vassal = no vassal_of = THIS }
                     war = no
                     is_mobilised = no
                     ai = yes
@@ -258,6 +262,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = MOD
+                    OR = { is_vassal = no vassal_of = THIS }
                     ai = yes
                     OR = {
                         war = yes
@@ -275,6 +280,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = MOD
+                    OR = { is_vassal = no vassal_of = THIS }
                     ai = no
                 }
                 country_event = 60130
@@ -282,6 +288,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = LUC
+                    OR = { is_vassal = no vassal_of = THIS }
                     war = no
                     is_mobilised = no
                     ai = yes
@@ -291,6 +298,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = LUC
+                    OR = { is_vassal = no vassal_of = THIS }
                     ai = yes
                     OR = {
                         war = yes
@@ -308,6 +316,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = LUC
+                    OR = { is_vassal = no vassal_of = THIS }
                     ai = no
                 }
                 country_event = 60130
@@ -315,6 +324,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = PAR
+                    OR = { is_vassal = no vassal_of = THIS }
                     war = no
                     is_mobilised = no
                     ai = yes
@@ -324,6 +334,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = PAR
+                    OR = { is_vassal = no vassal_of = THIS }
                     ai = yes
                     OR = {
                         war = yes
@@ -341,6 +352,7 @@ political_decisions = {
             random_country = {
                 limit = {
                     tag = PAR
+                    OR = { is_vassal = no vassal_of = THIS }
                     ai = no
                 }
                 country_event = 60130
