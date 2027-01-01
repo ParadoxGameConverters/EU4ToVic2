@@ -142,15 +142,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = FLA
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = flemish
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = FLA
+		prestige = 5
 	}
 	
 }
@@ -197,15 +198,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = WLL
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = wallonian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = WLL
+		prestige = 5
 	}
 	
 }
@@ -251,15 +253,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = SWI
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = swiss
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SWI
+		prestige = 5
 	}
 	
 }
@@ -305,15 +308,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = SWE
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = swedish
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SWE
+		prestige = 5
 	}
 	
 }
@@ -359,15 +363,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = DEN
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = danish
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = DEN
+		prestige = 5
 	}
 	
 }
@@ -413,15 +418,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = NOR
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = norwegian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = NOR
+		prestige = 5
 	}
 	
 }
@@ -467,15 +473,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = ICL
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = icelandic
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = ICL
+		prestige = 5
 	}
 	
 }
@@ -521,15 +528,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = FIN
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = finnish
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = FIN
+		prestige = 5
 	}
 	
 }
@@ -575,15 +583,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = SMI
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = sami
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SMI
+		prestige = 5
 	}
 	
 }
@@ -629,15 +638,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = IRE
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = irish
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = IRE
+		prestige = 5
 	}
 	
 }
@@ -683,15 +693,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = SCO
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = scottish
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SCO
+		prestige = 5
 	}
 	
 }
@@ -737,15 +748,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = ENL
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = english
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = ENL
+		prestige = 5
 	}
 	
 }
@@ -791,15 +803,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = WHA
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = welsh
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = WHA
+		prestige = 5
 	}
 	
 }
@@ -845,15 +858,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = XLI
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = xliponian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = XLI
+		prestige = 5
 	}
 	
 }
@@ -899,15 +913,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = WEN
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = wenedyk
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = WEN
+		prestige = 5
 	}
 	
 }
@@ -923,15 +938,16 @@ country_event = {
 	}
 	
 	immediate = {
-		change_tag = CAT
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = catalan
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = CAT
+		prestige = 5
 	}
 	
 	trigger = {
@@ -1010,15 +1026,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = GLC
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = galician
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = GLC
+		prestige = 5
 	}
 	
 }
@@ -1067,15 +1084,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = CST
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = spanish
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = CST
+		prestige = 5
 	}
 	
 }
@@ -1122,15 +1140,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = POR
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = portuguese
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = POR
+		prestige = 5
 	}
 	
 }
@@ -1175,15 +1194,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = FRA
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = french
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = FRA
+		prestige = 5
 	}
 	
 }
@@ -1229,15 +1249,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = BRT
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = breton
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = BRT
+		prestige = 5
 	}
 	
 }
@@ -1283,15 +1304,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = CRO
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = croat
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = CRO
+		prestige = 5
 	}
 	
 }
@@ -1339,15 +1361,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = SER
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = serb
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SER
+		prestige = 5
 	}
 	
 }
@@ -1393,15 +1416,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = MCD
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = macedonian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = MCD
+		prestige = 5
 	}
 	
 }
@@ -1446,15 +1470,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = BUL
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = bulgarian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = BUL
+		prestige = 5
 	}
 	
 }
@@ -1499,15 +1524,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = ALB
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = albanian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = ALB
+		prestige = 5
 	}
 	
 }
@@ -1553,15 +1579,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = SLO
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = slovene
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SLO
+		prestige = 5
 	}
 	
 }
@@ -1607,15 +1634,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = BOS
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = bosniak
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = BOS
+		prestige = 5
 	}
 	
 }
@@ -1661,15 +1689,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = HUN
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = hungarian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = HUN
+		prestige = 5
 	}
 	
 }
@@ -1716,15 +1745,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = POL
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = polish
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = POL
+		prestige = 5
 	}
 	
 }
@@ -1771,15 +1801,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = LIT
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = lithuanian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = LIT
+		prestige = 5
 	}
 	
 }
@@ -1827,15 +1858,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = CZH
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = czech
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = CZH
+		prestige = 5
 	}
 	
 }
@@ -1883,15 +1915,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = SLV
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = slovak
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SLV
+		prestige = 5
 	}
 	
 }
@@ -1938,15 +1971,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = RUS
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = russian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = RUS
+		prestige = 5
 	}
 	
 }
@@ -1993,15 +2027,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = BYE
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = byelorussian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = BYE
+		prestige = 5
 	}
 	
 }
@@ -2048,15 +2083,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = UKR
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = ukrainian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = UKR
+		prestige = 5
 	}
 	
 }
@@ -2103,15 +2139,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = UGR
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = ugrian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = UGR
+		prestige = 5
 	}
 	
 }
@@ -2157,15 +2194,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = LAT
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = latvian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = LAT
+		prestige = 5
 	}
 	
 }
@@ -2211,15 +2249,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = EST
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = estonian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = EST
+		prestige = 5
 	}
 	
 }
@@ -2265,15 +2304,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = GRE
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = greek
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = GRE
+		prestige = 5
 	}
 	
 }
@@ -2318,15 +2358,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = ALN
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = alan
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = ALN
+		prestige = 5
 	}
 	
 }
@@ -2371,15 +2412,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = ASY
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = syriac
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = ASY
+		prestige = 5
 	}
 	
 }
@@ -2425,15 +2467,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = TUR
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = turkish
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = TUR
+		prestige = 5
 	}
 	
 }
@@ -2478,15 +2521,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = AZB
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = azerbaijani
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = AZB
+		prestige = 5
 	}
 	
 }
@@ -2531,15 +2575,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = DKU
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = north_caucasian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = DKU
+		prestige = 5
 	}
 	
 }
@@ -2585,15 +2630,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = ADU
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = andalucian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = ADU
+		prestige = 5
 	}
 	
 }
@@ -2638,15 +2684,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = PER
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = persian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = PER
+		prestige = 5
 	}
 	
 }
@@ -2691,15 +2738,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = KAZ
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = kazak
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = KAZ
+		prestige = 5
 	}
 	
 }
@@ -2744,15 +2792,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = TIB
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = tibetan
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = TIB
+		prestige = 5
 	}
 	
 }
@@ -2845,15 +2894,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = SIA
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = thai
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SIA
+		prestige = 5
 	}
 	
 }
@@ -2866,15 +2916,16 @@ country_event = {
 	
 	option = { name = STRING_OK }
 	immediate = {
-		change_tag = KCH
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = kachin
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = KCH
+		prestige = 5
 	}
 	
 	trigger = {
@@ -2953,15 +3004,16 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		change_tag = KAR
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = karen
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = KAR
+		prestige = 5
 	}
 	
 }
@@ -3044,15 +3096,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = DNL
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = elsinorian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = DNL
+		prestige = 5
 	}
  
 }
@@ -3097,15 +3150,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = SAB
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = sabellian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SAB
+		prestige = 5
 	}
  
 }
@@ -3150,15 +3204,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = LGU
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = old_ligurian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = LGU
+		prestige = 5
 	}
  
 }
@@ -3204,15 +3259,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = VNT
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = venetic
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = VNT
+		prestige = 5
 	}
  
 }
@@ -3259,15 +3315,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = SKL
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = siculian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SKL
+		prestige = 5
 	}
  
 }
@@ -3312,15 +3369,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = LEP
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = lepontic
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = LEP
+		prestige = 5
 	}
  
 }
@@ -3368,15 +3426,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = MRL
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = morlach
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = MRL
+		prestige = 5
 	}
  
 }
@@ -3421,15 +3480,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = PHO
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = phoenician
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = PHO
+		prestige = 5
 	}
  
 }
@@ -3479,15 +3539,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = PRT
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = pruthenian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = PRT
+		prestige = 5
 	}
  
 }
@@ -3532,15 +3593,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = PCH
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = pecheneg
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = PCH
+		prestige = 5
 	}
  
 }
@@ -3585,15 +3647,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = SMT
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = sarmatian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SMT
+		prestige = 5
 	}
  
 }
@@ -3638,15 +3701,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = TOC
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = tocharian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = TOC
+		prestige = 5
 	}
  
 }
@@ -3695,15 +3759,16 @@ country_event = {
  
 	option = {
 		name = STRING_OK
-		change_tag = SRB
-		prestige = 5
 		any_country = {
 			limit = {
-				in_sphere = FROM
+				in_sphere = THIS
 				accepted_culture = sorbian
+				NOT = { tag = THIS }
 			}
-			inherit = FROM
+			annex_to = THIS
 		}
+		change_tag = SRB
+		prestige = 5
 	}
  
 }
