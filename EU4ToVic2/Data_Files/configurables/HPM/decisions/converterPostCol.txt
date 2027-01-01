@@ -394,10 +394,12 @@ political_decisions = {
 			is_independant = yes
 			LSK = {
 				all_core = {
-					owned_by = THIS
-					empty = yes
-					owner = {
-						in_sphere = THIS
+					OR = {
+						owned_by = THIS
+						empty = yes
+						owner = {
+							in_sphere = THIS
+						}
 					}
 				}
 			}
@@ -1892,8 +1894,10 @@ political_decisions = {
 			war = no
 			NZL = {
 				all_core = {
-					owned_by = THIS
+					OR = {
+						owned_by = THIS
 						empty = yes
+					}
 				}
 			}
 		}
@@ -1936,10 +1940,12 @@ political_decisions = {
 			is_independant = yes
 			GUY = {
 				all_core = {
-					owned_by = THIS
+					OR = {
+						owned_by = THIS
 						empty = yes
-					owner = {
-						in_sphere = THIS
+						owner = {
+							in_sphere = THIS
+						}
 					}
 				}
 			}

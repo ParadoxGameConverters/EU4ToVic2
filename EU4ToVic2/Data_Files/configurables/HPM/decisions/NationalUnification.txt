@@ -21,6 +21,7 @@ political_decisions = {
                     NOT = { has_country_flag = austrian_greater_germany }
                 }
             }
+            NOT = { has_country_flag = vic2_country_SGF }
         }
         allow = {
             war = no
@@ -31,9 +32,10 @@ political_decisions = {
                         OR = {
                             owned_by = THIS
                             owner = {
+                                in_sphere = THIS
                                 OR = {
-                                    in_sphere = THIS
-                                    is_vassal = yes
+                                    is_vassal = no
+                                    vassal_of = THIS
                                 }
                                 war = no
                                 is_mobilised = no
@@ -83,6 +85,8 @@ political_decisions = {
                     }
                 }
             }
+            set_country_flag = vic2_country_SGF
+            set_country_flag = formed_nation
             change_tag = SGF
             any_country = {
                 limit = {
@@ -141,9 +145,10 @@ political_decisions = {
                             owned_by = THIS
                             owner = {
                                 ai = yes
+                                in_sphere = THIS
                                 OR = {
-                                    in_sphere = THIS
-                                    is_vassal = yes
+                                    is_vassal = no
+                                    vassal_of = THIS
                                 }
                                 war = no
                                 is_mobilised = no
@@ -210,6 +215,7 @@ political_decisions = {
             NOT = { has_country_flag = austrian_greater_germany }
             NOT = { exists = GER }
             NOT = { exists = ERF }
+            NOT = { has_country_flag = vic2_country_SGF }
         }
         allow = {
             war = no
@@ -221,9 +227,10 @@ political_decisions = {
                             owned_by = THIS
                             owner = {
                                 ai = yes
+                                in_sphere = THIS
                                 OR = {
-                                    in_sphere = THIS
-                                    is_vassal = yes
+                                    is_vassal = no
+                                    vassal_of = THIS
                                 }
                                 war = no
                                 is_mobilised = no
@@ -272,6 +279,8 @@ political_decisions = {
                 add_core = GER
                 add_core = SGF
             }
+            set_country_flag = vic2_country_SGF
+            set_country_flag = formed_nation
             change_tag = SGF
             any_country = {
                 limit = {
@@ -310,6 +319,7 @@ political_decisions = {
                 exists = NGF
                 tag = UBD
             }
+            NOT = { has_country_flag = vic2_country_NGF }
         }
         allow = {
             war = no
@@ -320,9 +330,10 @@ political_decisions = {
                         OR = {
                             owned_by = THIS
                             owner = {
+                                in_sphere = THIS
                                 OR = {
-                                    in_sphere = THIS
-                                    is_vassal = yes
+                                    is_vassal = no
+                                    vassal_of = THIS
                                 }
                                 war = no
                                 is_mobilised = no
@@ -356,6 +367,8 @@ political_decisions = {
                 }
                 add_core = NGF
             }
+            set_country_flag = vic2_country_NGF
+            set_country_flag = formed_nation
             change_tag = NGF
             any_pop = {
                 limit = { is_primary_culture = yes }
@@ -437,6 +450,7 @@ political_decisions = {
 				tag = WSF
 				tag = ENS
 			}
+			NOT = { has_country_flag = formed_cultural_union }
 		}
 		
 		allow = {
@@ -465,6 +479,8 @@ political_decisions = {
 		}
 		effect = {
 			prestige = 20
+			set_country_flag = formed_cultural_union
+			set_country_flag = formed_nation
 			change_tag = culture
 			any_country = {
 				limit = {
@@ -500,6 +516,7 @@ political_decisions = {
                 tag = SGF
             }
             NOT = { exists = GER }
+            NOT = { has_country_flag = vic2_country_GER }
         }
 
         allow = {
@@ -512,9 +529,10 @@ political_decisions = {
                     OR = {
                         owned_by = THIS
                         owner = {
+                            in_sphere = THIS
                             OR = {
-                                in_sphere = THIS
-                                is_vassal = yes
+                                is_vassal = no
+                                vassal_of = THIS
                             }
                             war = no
                             is_mobilised = no
@@ -535,6 +553,8 @@ political_decisions = {
                 remove_core = THIS
                 add_core = GER
             }
+            set_country_flag = vic2_country_GER
+            set_country_flag = formed_nation
             change_tag = GER
             add_accepted_culture = north_german
             add_accepted_culture = south_german
@@ -671,6 +691,7 @@ political_decisions = {
             tag = AUS
             NOT = { exists = GER }
             NOT = { exists = ERF }
+            NOT = { has_country_flag = vic2_country_GER }
         }
 
         allow = {
@@ -683,9 +704,10 @@ political_decisions = {
                     OR = {
                         owned_by = THIS
                         owner = {
+                            in_sphere = THIS
                             OR = {
-                                in_sphere = THIS
-                                is_vassal = yes
+                                is_vassal = no
+                                vassal_of = THIS
                             }
                             war = no
                             is_mobilised = no
@@ -721,6 +743,8 @@ political_decisions = {
                 remove_core = THIS
                 add_core = GER
             }
+            set_country_flag = vic2_country_GER
+            set_country_flag = formed_nation
             change_tag = GER
             add_accepted_culture = north_german
             set_global_flag = 3hurrahs
@@ -839,6 +863,7 @@ political_decisions = {
                 has_country_flag = post_colonial_country
                 exists = ITA
             }
+            NOT = { has_country_flag = vic2_country_ITA }
         }
 
         allow = {
@@ -863,9 +888,10 @@ political_decisions = {
                             # }
                         # }
                         owner = {
+                            in_sphere = THIS
                             OR = {
-                                in_sphere = THIS
-                                is_vassal = yes
+                                is_vassal = no
+                                vassal_of = THIS
                             }
                             war = no
                             is_mobilised = no
@@ -879,6 +905,8 @@ political_decisions = {
         effect = {
             prestige = 20
             all_core = { remove_core = THIS }
+            set_country_flag = vic2_country_ITA
+            set_country_flag = formed_nation
             change_tag = ITA
             capital = 749
             add_accepted_culture = north_italian
@@ -935,6 +963,7 @@ political_decisions = {
                 has_country_flag = post_colonial_country
                 exists = HND
             }
+            NOT = { has_country_flag = vic2_country_HND }
         }
 
         allow = {
@@ -953,9 +982,10 @@ political_decisions = {
                         is_core = AFG
                         is_core = KAS
                         owner = {
+                            in_sphere = THIS
                             OR = {
-                                in_sphere = THIS
-                                is_vassal = yes
+                                is_vassal = no
+                                vassal_of = THIS
                             }
                             war = no
                             is_mobilised = no
@@ -993,6 +1023,8 @@ political_decisions = {
             all_core = { remove_core = THIS }
             1303 = { add_core = HND }
             1312 = { add_core = HND }
+            set_country_flag = vic2_country_HND
+            set_country_flag = formed_nation
             change_tag = HND
             any_country = {
                 limit = {
@@ -1111,6 +1143,7 @@ political_decisions = {
                 tag = UBD
             }
             revolution_n_counterrevolution = 1
+            NOT = { has_country_flag = vic2_country_NGF }
         }
         allow = {
             war = no
@@ -1121,9 +1154,10 @@ political_decisions = {
                         OR = {
                             owned_by = THIS
                             owner = {
+                                in_sphere = THIS
                                 OR = {
-                                    in_sphere = THIS
-                                    is_vassal = yes
+                                    is_vassal = no
+                                    vassal_of = THIS
                                 }
                                 war = no
                                 is_mobilised = no
@@ -1160,6 +1194,8 @@ political_decisions = {
                 }
                 add_core = NGF
             }
+            set_country_flag = vic2_country_NGF
+            set_country_flag = formed_nation
             change_tag = NGF
             set_country_flag = secondary_union_formation
             any_country = {
@@ -1206,6 +1242,7 @@ political_decisions = {
                 tag = DNB
             }
             revolution_n_counterrevolution = 1
+            NOT = { has_country_flag = vic2_country_SGF }
         }
         allow = {
             war = no
@@ -1216,9 +1253,10 @@ political_decisions = {
                         OR = {
                             owned_by = THIS
                             owner = {
+                                in_sphere = THIS
                                 OR = {
-                                    in_sphere = THIS
-                                    is_vassal = yes
+                                    is_vassal = no
+                                    vassal_of = THIS
                                 }
                                 war = no
                                 is_mobilised = no
@@ -1255,6 +1293,8 @@ political_decisions = {
                 }
                 add_core = SGF
             }
+            set_country_flag = vic2_country_SGF
+            set_country_flag = formed_nation
             change_tag = SGF
             set_country_flag = secondary_union_formation
             any_country = {
@@ -1362,6 +1402,7 @@ political_decisions = {
                 tag = MHR
             }
             NOT = { has_global_flag = created_aden_protectorate }
+            NOT = { has_country_flag = vic2_country_YEM }
         }
 
         allow = {
@@ -1427,6 +1468,8 @@ political_decisions = {
                 remove_core = MHR
             }
 
+            set_country_flag = vic2_country_YEM
+            set_country_flag = formed_nation
             change_tag = YEM
         }
     }
@@ -1465,6 +1508,7 @@ political_decisions = {
             primary_culture = caribeno
             ATC = { exists = no }
             2222 = { NOT = { is_core = ATC } }
+            NOT = { has_country_flag = vic2_country_ATC }
         }
 
         allow = {
@@ -1503,6 +1547,8 @@ political_decisions = {
             2222 = { add_core = ATC }
             CUB = { all_core = { add_core = ATC } }
             DOM = { all_core = { add_core = ATC } }
+            set_country_flag = vic2_country_ATC
+            set_country_flag = formed_nation
             change_tag = ATC
         }
 

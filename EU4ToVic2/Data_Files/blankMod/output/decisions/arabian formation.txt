@@ -8,6 +8,7 @@ political_decisions = {
 			ARA = { exists = no }
 			NOT = { tag = ISL }
 			is_culture_group = arab
+			NOT = { has_country_flag = vic2_country_ARA }
 		}
 		
 		allow = {
@@ -47,6 +48,8 @@ political_decisions = {
 				remove_core = THIS 
 				add_core = ARA
 			}
+			set_country_flag = vic2_country_ARA
+			set_country_flag = formed_nation
 			change_tag = ARA
 			random_country = {
 				limit = {
@@ -58,7 +61,7 @@ political_decisions = {
 						vassal_of = THIS
 					}
 				}
-				annex = FROM
+				annex_to = THIS
 			}
 			add_accepted_culture = union
 			any_country = {

@@ -397,7 +397,7 @@ country_event = {
             limit = {
                 owner = { primary_culture = north_german }
                 NOT = { exists = GER }
-                NOT = { exists = EFR }
+                NOT = { exists = ERF }
                 exists = NGF
             }
             any_country = {
@@ -432,7 +432,7 @@ country_event = {
             limit = {
                 owner = { primary_culture = north_german }
                 NOT = { exists = GER }
-                NOT = { exists = EFR }
+                NOT = { exists = ERF }
                 NOT = { exists = NGF }
                 exists = SGF
             }
@@ -460,7 +460,7 @@ country_event = {
                     }
                 }
                 NOT = { exists = GER }
-                NOT = { exists = EFR }
+                NOT = { exists = ERF }
                 exists = SGF
             }
             any_country = {
@@ -502,7 +502,7 @@ country_event = {
                     }
                 }
                 NOT = { exists = GER }
-                NOT = { exists = EFR }
+                NOT = { exists = ERF }
                 NOT = { exists = SGF }
                 exists = NGF
             }
@@ -523,7 +523,7 @@ country_event = {
             limit = {
                 owner = { primary_culture = north_german }
                 NOT = { exists = GER }
-                NOT = { exists = EFR }
+                NOT = { exists = ERF }
                 NOT = { exists = NGF }
                 NOT = { exists = SGF }
             }
@@ -586,7 +586,7 @@ country_event = {
                     }
                 }
                 NOT = { exists = GER }
-                NOT = { exists = EFR }
+                NOT = { exists = ERF }
                 NOT = { exists = SGF }
                 NOT = { exists = NGF }
             }
