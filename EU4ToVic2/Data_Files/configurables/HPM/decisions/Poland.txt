@@ -7,8 +7,6 @@ political_decisions = {
             NOT = { exists = POL }
             NOT = { has_country_flag = post_colonial_country }
             NOT = { tag = PLC }
-            NOT = { tag = WSF }
-            NOT = { has_country_flag = vic2_country_POL }
         }
 
         allow = {
@@ -30,8 +28,6 @@ political_decisions = {
                 limit = { owner = { accepted_culture = czech } } owner = { remove_accepted_culture = czech }
             }
             all_core = { remove_core = CPL remove_core = THIS }
-            set_country_flag = vic2_country_POL
-            set_country_flag = formed_nation
             change_tag = POL
             capital = 706
 
@@ -51,9 +47,7 @@ political_decisions = {
                 primary_culture = lithuanian
             }
             NOT = { exists = PLC }
-            NOT = { tag = WSF }
             NOT = { has_country_flag = post_colonial_country }
-            NOT = { has_country_flag = restored_PLC }
         }
 
         allow = {
@@ -150,8 +144,6 @@ political_decisions = {
                     secede_province = THIS
                 }
             }
-            set_country_flag = restored_PLC
-            set_country_flag = formed_nation
             change_tag = PLC
             capital = 703
             any_greater_power = {
@@ -484,7 +476,6 @@ political_decisions = {
             tag = KRA
             is_subject = no
             not = { exists = GLM }
-            NOT = { has_country_flag = vic2_country_GLM }
         }
 
         allow = {
@@ -501,8 +492,6 @@ political_decisions = {
         effect = {
             prestige = 10
             all_core = { remove_core = THIS }
-            set_country_flag = vic2_country_GLM
-            set_country_flag = formed_nation
             change_tag = GLM
             capital = 702
         }

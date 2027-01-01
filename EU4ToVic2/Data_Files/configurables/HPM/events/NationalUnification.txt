@@ -726,7 +726,6 @@ country_event = {
         is_culture_group = germanic
         is_greater_power = yes
         OR = {
-            tag = ERF
             AND = {
                 tag = NGF
                 any_owned_province = {
@@ -847,7 +846,6 @@ country_event = {
                 NOT = { has_country_flag = post_colonial_country }
                 OR = {
                     all_core = { owned_by = THIS }
-                    tag = ERF
                     tag = NGF
                     tag = SGF
                 }
@@ -964,14 +962,12 @@ country_event = {
     picture = "threehurrahs"
 
     trigger = {
-        NOT = { has_country_flag = union_is_hre }
         primary_culture = north_german
         war = no
         is_vassal = no
         NOT = {
             exists = GER
             exists = NGF
-            exists = ERF
             has_country_flag = refused_NGF_idea
         }
         OR = {

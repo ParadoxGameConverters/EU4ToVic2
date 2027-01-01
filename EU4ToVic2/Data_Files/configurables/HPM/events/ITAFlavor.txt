@@ -844,8 +844,8 @@ country_event = {
         name = "EVTOPTA96173"
         random_list = {
             70 = {
-                any_owned = { limit = { province_id = 762 } secede_province = SYC }
-                any_owned = { limit = { province_id = 764 } secede_province = SYC }
+                762 = { secede_province = SYC }
+                764 = { secede_province = SYC }
                 prestige = -5
                 war = {
                     target = SYC
@@ -854,7 +854,7 @@ country_event = {
                 }
             }
             10 = {
-                any_owned = { limit = { province_id = 762 } secede_province = SYC }
+                762 = { secede_province = SYC }
                 prestige = -5
                 war = {
                     target = SYC
@@ -863,9 +863,9 @@ country_event = {
                 }
             }
             10 = {
-                any_owned = { limit = { province_id = 762 } secede_province = SYC }
-                any_owned = { limit = { province_id = 764 } secede_province = SYC }
-                any_owned = { limit = { province_id = 763 } secede_province = SYC }
+                762 = { secede_province = SYC }
+                764 = { secede_province = SYC }
+                763 = { secede_province = SYC }
                 prestige = -5
                 war = {
                     target = SYC
@@ -907,13 +907,11 @@ country_event = {
     option = {
         name = "EVTOPTB96173"
         prestige = -10
-        any_owned = {
-            limit = { province_id = 762 }
+        762 = {
             secede_province = SYC
             remove_core = SIC
         }
-        any_owned = {
-            limit = { province_id = 764 }
+        764 = {
             secede_province = SYC
             remove_core = SIC
         }
@@ -922,9 +920,9 @@ country_event = {
 
         option = {
         name = "EVTOPTC96173"
-            any_owned = { limit = { province_id = 762 } secede_province = SYC }
-            any_owned = { limit = { province_id = 764 } secede_province = SYC }
-            any_owned = { limit = { province_id = 763 } secede_province = SYC }
+            762 = { secede_province = SYC }
+            764 = { secede_province = SYC }
+            763 = { secede_province = SYC }
             change_tag_no_core_switch = SYC
             SIC = {
                 prestige = -5

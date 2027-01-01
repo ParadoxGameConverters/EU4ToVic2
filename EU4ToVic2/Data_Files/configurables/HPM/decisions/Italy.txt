@@ -618,9 +618,8 @@ political_decisions = {
 
         effect = {
             set_country_flag = italia_ulterior
-			# We're doing none of this for conversions. Cores on places that either never had italian culture or had it long removed is not ok.
-            #AUS_733 = { add_core = ITA } #Friuli
-            #AUS_729 = { add_core = ITA } #Venetia
+            AUS_733 = { add_core = ITA } #Friuli
+            AUS_729 = { add_core = ITA } #Venetia
             #AUS_734 = { add_core = ITA } #South Tirol
             #AUS_736 = { add_core = ITA } #Istria
             #781 = { add_core = ITA } #Zadar
@@ -1155,7 +1154,6 @@ political_decisions = {
                     ai = yes
                 }
             }
-            NOT = { has_country_flag = restored_SAR }
         }
 
         allow = {
@@ -1193,8 +1191,6 @@ political_decisions = {
                 }
                 annex_to = THIS
             }
-            set_country_flag = restored_SAR
-            set_country_flag = formed_nation
             change_tag = SAR
             add_accepted_culture = south_italian
             any_pop = {

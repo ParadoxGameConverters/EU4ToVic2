@@ -83,7 +83,6 @@ political_decisions = {
         potential = {
             primary_culture = platinean
             NOT = { exists = LPL }
-            NOT = { has_country_flag = vic2_country_LPL }
         }
 
         allow = {
@@ -178,8 +177,6 @@ political_decisions = {
             PRG = { all_core = { add_core = LPL } }
             URU = { all_core = { add_core = LPL } }
             BOL = { all_core = { add_core = LPL } }
-            set_country_flag = vic2_country_LPL
-            set_country_flag = formed_nation
             change_tag = LPL
             random_country = {
                 limit = {

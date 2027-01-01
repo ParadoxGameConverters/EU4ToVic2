@@ -471,7 +471,6 @@ political_decisions = {
             NOT = { has_country_flag = ghost_country }
             is_culture_group = american_cultures
             USA = { exists = no }
-            NOT = { has_country_flag = restored_USA }
         }
 
         allow = {
@@ -530,8 +529,6 @@ political_decisions = {
                 remove_core = THIS
                 add_core = USA
             }
-            set_country_flag = restored_USA
-            set_country_flag = formed_nation
             change_tag = USA
             any_country = {
                 limit = {

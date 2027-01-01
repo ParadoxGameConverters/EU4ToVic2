@@ -164,7 +164,6 @@ political_decisions = {
                     DEN = { has_country_modifier = kalmar_union }
                 }
             }
-            NOT = { has_country_flag = vic2_country_SCA }
         }
 
         allow = {
@@ -204,8 +203,6 @@ political_decisions = {
                 add_core = SCA
                 remove_core = THIS
             }
-            set_country_flag = vic2_country_SCA
-            set_country_flag = formed_nation
             change_tag = SCA
             remove_country_modifier = kalmar_union
             remove_country_modifier = leader_of_kalmar

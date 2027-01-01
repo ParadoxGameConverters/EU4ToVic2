@@ -98,7 +98,6 @@ political_decisions = {
             tag = ENL
             has_country_flag = reclaimed_the_uk
             NOT = { exists = ENG }
-            NOT = { has_country_flag = restored_ENG }
         }
 
         allow = {
@@ -130,8 +129,6 @@ political_decisions = {
                 remove_core = ENL
                 add_core = ENG
             }
-            set_country_flag = restored_ENG
-            set_country_flag = formed_nation
             change_tag = ENG
             random_country = {
                 limit = {

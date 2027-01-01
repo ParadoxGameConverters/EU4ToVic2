@@ -355,7 +355,6 @@ province_event = {
         is_colonial = no
         owner = {
             NOT = {
-                tag = AAA
                 citizenship_policy = full_citizenship
             }
         }
@@ -2332,7 +2331,6 @@ province_event = {
         is_accepted_culture = no
         is_colonial = no
         controlled_by = owner
-        NOT = { owned_by = AAA }
     }
 
     mean_time_to_happen = {
@@ -2547,7 +2545,6 @@ province_event = {
             NOT = {
                 citizenship_policy = full_citizenship
                 press_rights = free_press
-                tag = AAA
             }
         }
         any_greater_power = {
