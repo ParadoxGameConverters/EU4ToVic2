@@ -102,3 +102,14 @@ TEST(V2World_UncivReformsTests, militaryReformsBringTechs)
 	ASSERT_THAT(history, HasSubstr("military_staff_system = 1\n"));
 	ASSERT_THAT(history, Not(HasSubstr("post_nelsonian_thought")));
 }
+
+TEST(V2World_UncivReformsTests, navalSchoolsDoNotBringForeignNavies)
+{
+	V2::Country country;
+	const auto schools = outputReforms(V2::UncivReforms(70, 1, 0, &country));
+	const auto navies = outputReforms(V2::UncivReforms(80, 1, 0, &country));
+
+	ASSERT_THAT(schools, HasSubstr("naval_schools=yes_naval_schools\n"));
+	ASSERT_THAT(schools, HasSubstr("foreign_navies=no_foreign_navies\n"));
+	ASSERT_THAT(navies, HasSubstr("foreign_navies=yes_foreign_navies\n"));
+}
