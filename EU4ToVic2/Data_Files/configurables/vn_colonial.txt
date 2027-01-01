@@ -1,6 +1,8 @@
 # Colonizers such as England or France own lands outside the VN scope. By surgically mapping those lands to certain key provinces
 # we can reassign said colonies to whomever controls those places.
 
+# only_empty = yes assigns only the provinces nobody owns. Use it for provinces within the VN scope.
+
 # Below are Vic2 Province IDs.
 
 ###### England #######
@@ -104,6 +106,30 @@ link = { name = "Russian Urals" key = 1042 decolonize = RUS provinces = { 1059 2
 # Russian Tartary to Ufa - decolonize unless RUS
 link = { name = "Russian Tartary" key = 1042 decolonize = RUS provinces = { 1183 1060 2611 1181 1184 1067 1068 2698 2674 2691 1077 2701 1076 2683 1063 1070 2692 2656 2694 1075 2670 1078 1079 2671 2676 2677 2675 } }
 
+
+# Kazakhstan to Guryev. HPM leaves it uncolonized, and it would stay that way.
+link = { name = "Kazakhstan" key = 1182 provinces = { 1185 1186 1187 1188 1193 2606 2612 2702 } }
+
+###### Arabia ######
+
+# Deserts nobody colonized in EU4 go to the same cities as in HPM's "Occupy the Syrian Desert" decision.
+# Dayr al-Zour to Aleppo
+link = { name = "Dayr al-Zour" key = 897 only_empty = yes provinces = { 901 } }
+
+# Suwayda and Palmyra to Damascus
+link = { name = "Syrian Desert" key = 902 only_empty = yes provinces = { 906 907 } }
+
+# Ruwayshid and Maan to Jerash
+link = { name = "Jordanian Desert" key = 909 only_empty = yes provinces = { 910 911 } }
+
+# Rutbah to Samarra
+link = { name = "Rutbah" key = 927 only_empty = yes provinces = { 931 } }
+
+# Najaf to Karbala
+link = { name = "Najaf" key = 929 only_empty = yes provinces = { 934 } }
+
+# Kaf and Rafha to Hail
+link = { name = "Hail Desert" key = 1160 only_empty = yes provinces = { 1156 1158 } }
 
 ###### Sweden ######
 

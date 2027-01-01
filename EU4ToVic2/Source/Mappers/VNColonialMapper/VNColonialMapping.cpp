@@ -17,6 +17,9 @@ void mappers::VNColonialMapping::registerKeys()
 	registerKeyword("decolonize", [this](std::istream& theStream) {
 		decolonizeBlocker = commonItems::getString(theStream);
 	});
+	registerKeyword("only_empty", [this](std::istream& theStream) {
+		onlyEmpty = commonItems::getString(theStream) == "yes";
+	});
 	registerKeyword("key", [this](std::istream& theStream) {
 		keyProvince = commonItems::getInt(theStream);
 	});

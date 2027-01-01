@@ -11,6 +11,7 @@ class VNColonialMapping: commonItems::parser
 
 	[[nodiscard]] const auto& getName() const { return name; }
 	[[nodiscard]] const auto& getDecolonizeBlocker() const { return decolonizeBlocker; }
+	[[nodiscard]] auto isOnlyEmpty() const { return onlyEmpty; }
 	[[nodiscard]] auto getKeyProvince() const { return keyProvince; }
 	[[nodiscard]] const auto& getProvinces() const { return provinces; }
 
@@ -19,6 +20,7 @@ class VNColonialMapping: commonItems::parser
 
 	std::string name;
 	std::string decolonizeBlocker;
+	bool onlyEmpty = false;
 	int keyProvince = 0;
 	std::vector<int> provinces;
 };
