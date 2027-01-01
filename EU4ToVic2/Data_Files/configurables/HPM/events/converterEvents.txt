@@ -342,283 +342,6 @@ ENG_1848 = {
 }
 
 country_event = {
-	id = 451001
-	title = "EVTNAME451001"
-	desc = "EVTDESC451001"
-	major = yes
-	picture = "Riot"
-	
-	trigger = {
-		NOT = { civilization_progress = 0.5 }
-		civilized = no
-		is_cultural_union = no
-		NOT = { literacy = 0.5 }
-		NOT = { number_of_states = 5 } #Let's avoid big countries getting annexed
-		ai = no
-		has_global_flag = der_postcolonialism
-		OR = {
-			capital_scope = {
-				OR = {
-					continent = africa
-					continent = north_america
-					continent = south_america
-					continent = oceania
-				}
-			}
-			AND = {
-				capital_scope = { continent = asia }
-				capital_scope = { is_core = HND }
-			}
-			AND = {
-				capital_scope = { continent = asia }
-				OR = {
-					capital_scope = { is_core = IDO }
-					capital_scope = { is_core = MLY }
-					capital_scope = { is_core = PHL }
-				}
-				NOT = { tag = IDO }
-				NOT = { tag = MLY }
-				NOT = { tag = PHL }
-			}
-		}
-		sphere_owner = {
-			civilized = yes
-			neighbour = FROM
-			stronger_army_than = FROM
-		}
-	}
-	
-	mean_time_to_happen = {
-		months = 48
-		modifier = {
-			factor = 0.75
-			year = 1850
-		}
-		modifier = {
-			factor = 0.75
-			year = 1875
-		}
-		modifier = {
-			factor = 0.75
-			year = 1900
-		}
-		modifier = {
-			factor = 0.5
-			year = 1914
-		}
-	}
-	
-	option = {
-		name = "EVTOPTA451001"
-		sphere_owner = { inherit = FROM }
-		sphere_owner = { badboy = 5 }
-	}
-}
-country_event = {
-	id = 451002
-	title = "EVTNAME451002"
-	desc = "EVTDESC451002"
-	picture = "Riot"
-	fire_only_once = yes
-	
-	trigger = {
-		tag = HES
-		HEK = { exists = no }
-		owns = 566
-		owns = 568
-		has_global_flag = der_postcolonialism
-	}
-	
-	mean_time_to_happen = {
-		months = 12
-		modifier = {
-			factor = 0.5
-			year = 1830
-		}
-		modifier = {
-			factor = 0.5
-			year = 1850
-		}
-	}
-	
-	option = {
-		name = "EVTOPTA451002"
-		566 = { add_core = HEK }
-		568 = { add_core = HEK }
-		release = HEK
-		create_vassal = HEK
-	}
-}
-country_event = {
-	id = 451003
-	title = "EVTNAME451003"
-	desc = "EVTDESC451003"
-	picture = "Riot"
-	fire_only_once = yes
-	
-	trigger = {
-		NOT = { tag = GER }
-		NOT = { tag = NGF }
-		NOT = { tag = SGF }
-		NOT = { tag = AUS }
-		NOT = { tag = KUK }
-		LIP = { exists = no }
-		owns = 585
-		has_global_flag = der_postcolonialism
-	}
-	
-	mean_time_to_happen = {
-		months = 12
-		modifier = {
-			factor = 0.5
-			year = 1830
-		}
-		modifier = {
-			factor = 0.5
-			year = 1850
-		}
-	}
-	
-	option = {
-		name = "EVTOPTA451003"
-		585 = { add_core = LIP }
-		#release = LIP
-		#create_vassal = LIP
-	}
-}
-country_event = {
-	id = 451004
-	title = "EVTNAME451004"
-	desc = "EVTDESC451004"
-	picture = "Riot"
-	fire_only_once = yes
-	
-	trigger = {
-		OR = {
-			tag = SAX
-			tag = THU
-		}
-		COB = { exists = no }
-		MEI = { exists = no }
-		WEI = { exists = no }
-		owns = 562
-		owns = 563
-		owns = 561
-		has_global_flag = der_postcolonialism
-	}
-	
-	mean_time_to_happen = {
-		months = 12
-		modifier = {
-			factor = 0.5
-			year = 1830
-		}
-		modifier = {
-			factor = 0.5
-			year = 1850
-		}
-	}
-	
-	option = {
-		name = "EVTOPTA451004"
-		562 = { add_core = COB }
-		563 = { add_core = MEI }
-		561 = { add_core = WEI }
-		release = COB
-		create_vassal = COB
-		release = MEI
-		create_vassal = MEI
-		release = WEI
-		create_vassal = WEI
-	}
-}
-
-country_event = {
-	id = 451006
-	title = "EVTNAME451006"
-	desc = "EVTDESC451006"
-	picture = "Riot"
-	fire_only_once = yes
-	
-	trigger = {
-		BHO = { exists = no }
-		IND = { exists = no }
-		JAI = { exists = no }
-		SHI = { exists = no }
-		has_global_flag = der_postcolonialism
-		NOT = { has_global_flag = india_angered }
-	}
-	
-	mean_time_to_happen = {
-		months = 12
-		modifier = {
-			factor = 0.5
-			year = 1830
-		}
-		modifier = {
-			factor = 0.5
-			year = 1850
-		}
-	}
-	
-	option = {
-		name = "EVTOPTA451006"
-		1272 = { add_core = BHO }
-		1271 = { add_core = IND }
-		1268 = { add_core = JAI }
-		1235 = { add_core = SHI }
-		1272 = { any_pop = { militancy = 5 } }
-		1271 = { any_pop = { militancy = 5 } }
-		1268 = { any_pop = { militancy = 5 } }
-		1235 = { any_pop = { militancy = 5 } }
-		set_global_flag = india_angered
-	}
-}
-country_event = {
-	id = 451005
-	title = "EVTNAME451005"
-	desc = "EVTDESC451005"
-	major = yes
-	picture = "Riot"
-	
-	trigger = {
-		ZUL = { exists = no }
-		owns = 2111
-		owns = 2112
-		owns = 2113
-		has_global_flag = der_postcolonialism
-		NOT = { has_global_flag = zulu_angered }
-	}
-	
-	immediate = { set_global_flag = zulu_angered }
-	
-	mean_time_to_happen = {
-		months = 12
-		modifier = {
-			factor = 0.5
-			year = 1830
-		}
-		modifier = {
-			factor = 0.5
-			year = 1850
-		}
-	}
-	
-	option = {
-		name = "EVTOPTA451005"
-		2111 = { add_core = ZUL }
-		2112 = { add_core = ZUL }
-		2113 = { add_core = ZUL }
-		any_pop = {
-			limit = { has_pop_culture = zulu }
-			consciousness = 8
-			militancy = 8
-		}
-		set_global_flag = zulu_angered
-	}
-}
-
-country_event = {
 	id = 450008
 	title = EVTNAME450008
 	desc = EVTDESC450008
@@ -888,7 +611,7 @@ country_event = {
 		is_cultural_union = no
 		NOT = { literacy = 0.5 }
 		NOT = { number_of_states = 5 } #Let's avoid big countries getting annexed
-		ai = no
+		ai = yes
 		has_global_flag = der_postcolonialism
 		OR = {
 			capital_scope = {
@@ -917,8 +640,7 @@ country_event = {
 		}
 		sphere_owner = {
 			civilized = yes
-			neighbour = FROM
-			stronger_army_than = FROM
+			neighbour = THIS
 		}
 	}
 	
@@ -944,8 +666,10 @@ country_event = {
 	
 	option = {
 		name = "EVTOPTA451001"
-		sphere_owner = { inherit = FROM }
-		sphere_owner = { badboy = 5 }
+		sphere_owner = {
+			badboy = 5
+			inherit = THIS
+		}
 	}
 }
 country_event = {
