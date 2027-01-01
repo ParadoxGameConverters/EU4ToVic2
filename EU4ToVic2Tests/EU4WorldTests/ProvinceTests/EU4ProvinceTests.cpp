@@ -281,17 +281,36 @@ TEST(EU4World_ProvinceTests, hasOriginalCultureForwardedFromProvinceHistory)
 	ASSERT_EQ("theCulture", theProvince.getOriginalCulture());
 }
 
-TEST(EU4World_ProvinceTests, getPopRatiosLoadCorrectAsssimilationFactorAndBuild)
+TEST(EU4World_ProvinceTests, popRatiosAreBuiltWithAssimilationFactorOfTheSuperRegion)
 {
-	std::stringstream input;
-	input << "history = {\n";
-	input << "\tculture=theCulture\n";
-	input << "\t1600.1.1={\n";
-	input << "\t\tculture=newCulture\n";
-	input << "\t}\n";
-	input << "}\n";
-	EU4::Province theProvince("-1", input);
-	// theProvince.buildPopRatio(stuff, more stuff); // TODO: Test when superGroupMapper and regions are available!
+	std::stringstream areasInput;
+	areasInput << "test_area = { 1 }\nother_area = { 2 }\n";
+	const EU4::Areas areas(areasInput);
+	std::stringstream superRegionsInput;
+	superRegionsInput << "slow_superregion = { test_region }\nfast_superregion = { other_region }\n";
+	const EU4::SuperRegions superRegions(superRegionsInput);
+	std::stringstream regionsInput;
+	regionsInput << "test_region = { areas = { test_area } }\nother_region = { areas = { other_area } }\n";
+	const EU4::Regions regions(superRegions, areas, regionsInput);
+	std::stringstream superGroupInput;
+	superGroupInput << "world = { slow_superregion = { assimilation = 0 } fast_superregion = { assimilation = 5 } }\n";
+	const mappers::SuperGroupMapper superGroupMapper(superGroupInput);
+	std::stringstream slowInput;
+	slowInput << "history = { culture=theCulture religion=theReligion 1600.1.1={ culture=newCulture } }\n";
+	EU4::Province slowProvince("-1", slowInput);
+	std::stringstream fastInput;
+	fastInput << "history = { culture=theCulture religion=theReligion 1600.1.1={ culture=newCulture } }\n";
+	EU4::Province fastProvince("-2", fastInput);
+
+	slowProvince.buildPopRatio(superGroupMapper, regions);
+	fastProvince.buildPopRatio(superGroupMapper, regions);
+
+	ASSERT_EQ(2, slowProvince.getPopRatios().size());
+	ASSERT_NEAR(1, slowProvince.getCulturePercent("theCulture"), 0.001); // No assimilation, original culture remains.
+	ASSERT_NEAR(0, slowProvince.getCulturePercent("newCulture"), 0.001);
+	ASSERT_EQ(2, fastProvince.getPopRatios().size());
+	ASSERT_LT(fastProvince.getCulturePercent("theCulture"), 0.5);
+	ASSERT_GT(fastProvince.getCulturePercent("newCulture"), 0.5);
 }
 
 TEST(EU4World_ProvinceTests, buildingsForwardedFromBuildings)
@@ -314,15 +333,21 @@ TEST(EU4World_ProvinceTests, buildingsForwardedFromBuildings)
 
 TEST(EU4World_ProvinceTests, culturePercentCanBeRetrieved)
 {
+	std::stringstream areasInput;
+	const EU4::Areas areas(areasInput);
+	const EU4::Regions regions(areas);
+	const mappers::SuperGroupMapper superGroupMapper;
 	std::stringstream input;
 	input << "history = {\n";
 	input << "\tculture=theCulture\n";
-	input << "\t1600.1.1={\n";
-	input << "\t\tculture=newCulture\n";
-	input << "\t}\n";
+	input << "\treligion=theReligion\n";
 	input << "}\n";
 	EU4::Province theProvince("-1", input);
-	// theProvince.buildPopRatio(stuff, more stuff); // TODO: Test when superGroupMapper and regions are available!
+
+	theProvince.buildPopRatio(superGroupMapper, regions);
+
+	ASSERT_NEAR(1, theProvince.getCulturePercent("theCulture"), 0.001);
+	ASSERT_NEAR(0, theProvince.getCulturePercent("otherCulture"), 0.001);
 }
 
 TEST(EU4World_ProvinceTests, provinceWeightWithoutOwnerIsZero)

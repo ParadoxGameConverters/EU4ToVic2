@@ -446,6 +446,36 @@
     <ClCompile Include="V2WorldTests\PopTests\PopTests.cpp">
       <Filter>V2WorldTests\PopTests</Filter>
     </ClCompile>
+    <ClCompile Include="HelpersTests\TechValuesTests\TechValuesTests.cpp">
+      <Filter>HelpersTests\TechValuesTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\ArmyTests\ArmyTests.cpp">
+      <Filter>V2WorldTests\ArmyTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\CountryTests\V2CountryTests.cpp">
+      <Filter>V2WorldTests\CountryTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\DiplomacyTests\V2DiplomacyTests.cpp">
+      <Filter>V2WorldTests\DiplomacyTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\ProvinceTests\ProvinceNameParserTests.cpp">
+      <Filter>V2WorldTests\ProvinceTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\ProvinceTests\V2ProvinceTests.cpp">
+      <Filter>V2WorldTests\ProvinceTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\ReformsTests\ReformsTests.cpp">
+      <Filter>V2WorldTests\ReformsTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\ReformsTests\UncivReformsTests.cpp">
+      <Filter>V2WorldTests\ReformsTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\StateTests\StateTests.cpp">
+      <Filter>V2WorldTests\StateTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\WarTests\V2WarTests.cpp">
+      <Filter>V2WorldTests\WarTests</Filter>
+    </ClCompile>
     <ClCompile Include="..\commonItems\external\googletest\googlemock\src\gmock-all.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest_main.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest-all.cc" />
@@ -672,6 +702,21 @@
     </Filter>
     <Filter Include="V2WorldTests\PopTests">
       <UniqueIdentifier>{a47cce57-1c95-44b1-ae74-e57a7d661e3f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="HelpersTests\TechValuesTests">
+      <UniqueIdentifier>{77488ca2-5910-4ccf-9d39-b019c62aa55d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\ProvinceTests">
+      <UniqueIdentifier>{b5d3c6a5-38d1-41d6-8bd2-eb3ad406216f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\ReformsTests">
+      <UniqueIdentifier>{58cd2ad0-2f55-4adc-b7ad-8f514773c76f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\StateTests">
+      <UniqueIdentifier>{2fc51359-ee77-44bb-b337-6937b6ab0eff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\WarTests">
+      <UniqueIdentifier>{a0fd873a-52a5-4acd-8716-cba9cf37727a}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
