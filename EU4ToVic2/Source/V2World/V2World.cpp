@@ -444,7 +444,7 @@ void V2::World::dropCores()
 			// Is this owner core on a province of it's continent?
 			if (core == province->getOwner())
 			{
-				if (countries.contains(core) && countries.at(core)->getCapital() != 0)
+				if (countries.contains(core) && provinces.contains(countries.at(core)->getCapital()))
 				{
 					auto capital = countries.at(core)->getCapital();
 					auto capitalContinent = provinces.at(capital)->getContinent();
@@ -563,6 +563,8 @@ void V2::World::addAcceptedCultures(const EU4::Regions& eu4Regions)
 				Log(LogLevel::Warning) << country.first << " has an invalid overlord: " << overlordTag; // huh
 				continue;
 			}
+			if (!overlordItr->second->getSourceCountry() || !country.second->getSourceCountry())
+				continue;
 			const auto& overlordPrimaryCulture = overlordItr->second->getSourceCountry()->getPrimaryCulture();
 			const auto& overlordReligion = overlordItr->second->getSourceCountry()->getReligion();
 			const auto& capital = country.second->getSourceCountry()->getCapital();
@@ -857,6 +859,8 @@ void V2::World::importPopsFromProvince(const int provinceID, const std::vector<m
 			provinceSlavePopulation += newPop->getSize();
 	}
 
+	if (provincePopulation == 0)
+		return;
 	province->second->setSlaveProportion(1.0 * provinceSlavePopulation / provincePopulation);
 }
 
@@ -1170,9 +1174,9 @@ void V2::World::convertProvinces(const EU4::World& sourceWorld, const mappers::T
 		auto owner = *possibleOwner;
 
 		std::string controller;
-		auto possibleController = countryMapper.getV2Tag(*eu4Controller);
+		const auto possibleController = eu4Controller ? countryMapper.getV2Tag(*eu4Controller) : std::nullopt;
 		if (!possibleController)
-			controller = owner; // controller was annexed but not purged from foreign provinces.
+			controller = owner; // there is no controller, or it was annexed but not purged from foreign provinces.
 		else
 			controller = *possibleController;
 
@@ -1348,7 +1352,10 @@ void V2::World::setupStates()
 		auto neighborIds = stateMapper.getAllProvincesInState(provId);
 		for (const auto& neighborId: neighborIds)
 		{
-			auto neighbor = provinces[neighborId];
+			const auto& neighborItr = provinces.find(neighborId);
+			if (neighborItr == provinces.end())
+				continue;
+			const auto& neighbor = neighborItr->second;
 			if (neighborId != provId && !provinceInState.contains(neighborId) && owner == neighbor->getOwner() && isColony == neighbor->isColony())
 			{
 				newState->addProvince(neighbor);
@@ -1410,6 +1417,8 @@ void V2::World::convertUncivReforms(const EU4::World& sourceWorld, const mappers
 		if (capitalID == 0)
 			continue;
 		const auto& capital = getProvince(capitalID);
+		if (!capital)
+			continue;
 		std::string capOwnerTag = capital->getOwner();
 		std::shared_ptr<Country> capOwner = getCountry(capOwnerTag);
 		if (!capOwner)
@@ -1672,8 +1681,10 @@ void V2::World::addUnions(bool hreDecentralized, const std::shared_ptr<Country>&
 
 void V2::World::decentralizeHRE(bool hreDecentralized, const std::shared_ptr<Country>& emperor)
 {
-	if (hreDecentralized && emperor)
-		cultureGroupsMapper.getGroupForCulture(emperor->getPrimaryCulture())->clearUnionTag();
+	if (!hreDecentralized || !emperor)
+		return;
+	if (const auto& cultureGroup = cultureGroupsMapper.getGroupForCulture(emperor->getPrimaryCulture()); cultureGroup)
+		cultureGroup->clearUnionTag();
 }
 
 std::shared_ptr<V2::Country> V2::World::getHreEmperor() const
@@ -2117,13 +2128,17 @@ void V2::World::modifyDefines() const
 	defines_lua.close();
 	auto strDefines = incomingDefines.str();
 	auto pos1 = strDefines.find(startDate);
-	strDefines.replace(pos1, startDate.length(), theConfiguration.getLastEU4Date().toString());
+	if (pos1 != std::string::npos)
+		strDefines.replace(pos1, startDate.length(), theConfiguration.getLastEU4Date().toString());
+	else
+		Log(LogLevel::Warning) << "There is no " << startDate << " in common/defines.lua, starting date will be off.";
 
 	if (potentialGPs < 8)
 	{
 		auto posGPs = strDefines.find(numGPs);
 		auto replacementGPs = "GREAT_NATIONS_COUNT = " + std::to_string(potentialGPs);
-		strDefines.replace(posGPs, numGPs.length(), replacementGPs);
+		if (posGPs != std::string::npos)
+			strDefines.replace(posGPs, numGPs.length(), replacementGPs);
 	}
 
 	std::ofstream out_defines_lua("output" / theConfiguration.getOutputName() / "common/defines.lua");
@@ -2136,7 +2151,10 @@ void V2::World::modifyDefines() const
 	bookmarks_txt.close();
 	auto strBookmarks = incomingBookmarks.str();
 	auto pos2 = strBookmarks.find(startDate);
-	strBookmarks.replace(pos2, startDate.length(), theConfiguration.getLastEU4Date().toString());
+	if (pos2 != std::string::npos)
+		strBookmarks.replace(pos2, startDate.length(), theConfiguration.getLastEU4Date().toString());
+	else
+		Log(LogLevel::Warning) << "There is no " << startDate << " in common/bookmarks.txt, bookmark date will be off.";
 	std::ofstream out_bookmarks_txt("output" / theConfiguration.getOutputName() / "common/bookmarks.txt");
 	out_bookmarks_txt << strBookmarks;
 	out_bookmarks_txt.close();
@@ -2378,11 +2396,14 @@ void V2::World::processShatteredHre(const std::optional<std::string>& eu4HreTag)
 	const auto& v2HreTag = countryMapper.getV2Tag(*eu4HreTag);
 	if (!v2HreTag)
 		return;
+	const auto& hre = getCountry(*v2HreTag);
+	if (!hre)
+		return;
 
 	decisions["shattered_hre.txt"] = customizeFile("blankMod/output/decisions/shattered_hre.txt", std::regex("\\bHLR\\b"), *v2HreTag);
 	events["shattered_hre.txt"] = customizeFile("blankMod/output/events/shattered_hre.txt", std::regex("\\bHLR\\b"), *v2HreTag);
 
-	const auto& tagAdj = getCountry(*v2HreTag)->getLocalisation().getLocalAdjective();
+	const auto& tagAdj = hre->getLocalisation().getLocalAdjective();
 	localisations["0_shattered_hre.csv"] = customizeFile("blankMod/output/localisation/0_shattered_hre.csv", std::regex("\\bHoly Roman\\b"), tagAdj);
 }
 
