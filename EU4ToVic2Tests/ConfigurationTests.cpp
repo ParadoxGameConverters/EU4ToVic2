@@ -234,7 +234,7 @@ TEST(EU4ToVic2_ConfigurationTests, Vic2PathPointsToBundledHpm)
 	commonItems::ConverterVersion converterVersion;
 	testConfiguration.instantiate(input, converterVersion, fakeDoesFolderExist, fakeDoesFileExist);
 
-	ASSERT_EQ("configurables/HPM", testConfiguration.getVic2Path());
+	ASSERT_EQ("configurables/HPM.modded", testConfiguration.getVic2Path());
 	ASSERT_EQ("C:\\Vic2Path", testConfiguration.getVanillaVic2Path());
 }
 
