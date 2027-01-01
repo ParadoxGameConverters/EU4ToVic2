@@ -204,10 +204,10 @@ class Country: commonItems::parser
 	int mfgCount = 0;
 	int mfgTransfer = 0;
 	std::set<std::string> policies;
-	double absolutism;
-	double armyTradition;
-	double navyTradition;
-	double armyProfessionalism;
+	double absolutism = 0;
+	double armyTradition = 0;
+	double navyTradition = 0;
+	double armyProfessionalism = 0;
 
 	// Localization attributes
 	std::string name; // the name of this country - used to export to disk as name.txt, must be normalized!

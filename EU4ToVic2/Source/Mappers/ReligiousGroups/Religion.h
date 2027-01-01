@@ -18,7 +18,7 @@ class Religion: commonItems::parser
 	void registerKeys();
 
 	std::string hpm;
-	int icon;
+	int icon = 0;
 	std::string colorString;
 	std::string hpmColorString;
 };

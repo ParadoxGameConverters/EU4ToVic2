@@ -48,6 +48,10 @@ TEST(EU4World_Country_EU4CountryTests, primitivesDefaultToDefaults)
 	ASSERT_TRUE(country.getReligion().empty());
 	ASSERT_EQ(0, country.getScore());
 	ASSERT_EQ(0, country.numEmbracedInstitutions());
+	ASSERT_EQ(0, country.getAbsolutism());
+	ASSERT_EQ(0, country.getArmyTradition());
+	ASSERT_EQ(0, country.getNavyTradition());
+	ASSERT_EQ(0, country.getArmyProfessionalism());
 	ASSERT_FALSE(country.isColony());
 	ASSERT_FALSE(country.isCustom());
 	ASSERT_TRUE(country.getProvinces().empty());
