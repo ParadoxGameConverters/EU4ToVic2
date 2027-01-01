@@ -210,6 +210,10 @@ void V2::Country::calculateConsciousness()
 
 void V2::Country::setReligion(const std::string& religion, const mappers::ReligionMapper& religionMapper)
 {
+	// EU4 keeps no religion for some dead nations. If they are ever released, events in Noculture.txt give them the religion of their capital.
+	if (religion.empty() && srcCountry->getProvinces().empty())
+		return;
+
 	std::optional<std::string> match = religionMapper.getVic2Religion(religion);
 	if (!match)
 	{
