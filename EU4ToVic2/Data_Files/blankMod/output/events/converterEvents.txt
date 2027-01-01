@@ -677,7 +677,7 @@ country_event = {
 				owned_by = LIV
 				LAT = { exists = no }
 			}
-			owner = { change_tag = LIV }
+			owner = { change_tag = LAT }
 		}
 		
 		any_owned = {
