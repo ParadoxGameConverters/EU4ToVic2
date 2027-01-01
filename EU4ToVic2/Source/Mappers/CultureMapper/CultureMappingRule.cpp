@@ -47,43 +47,43 @@ std::optional<std::string> mappers::CultureMappingRule::cultureMatch(const EU4::
 	 const std::string& eu4ownerTag) const
 {
 	// We need at least a viable EU4culture.
-	if (eu4culture.empty())
+	if (eu4culture.empty() || !cultures.contains(eu4culture))
 		return std::nullopt;
 
-	if (!cultures.count(eu4culture))
+	if (!qualifierMatches(owners, eu4ownerTag) || !qualifierMatches(religions, eu4religion))
 		return std::nullopt;
 
-	if (!eu4ownerTag.empty() && !owners.empty())
-		if (!owners.count(eu4ownerTag))
-			return std::nullopt;
+	if (eu4Province && (!provinceMatches(eu4Province) || !regionMatches(eu4Regions, eu4Province)))
+		return std::nullopt;
 
-	if (!eu4religion.empty() && !religions.empty())
-		if (!religions.count(eu4religion))
-			return std::nullopt;
-
-	// This is a provinces check, not regions.
-	if (eu4Province && !provinces.empty())
-		if (!provinces.count(eu4Province))
-			return std::nullopt;
-
-	// This is a regions check, that checks if a provided province is within that region.
-	if (eu4Province && !regions.empty())
-	{
-		auto regionMatch = false;
-		for (const auto& region: regions)
-		{
-			if (!eu4Regions.regionIsValid(region))
-			{
-				// Regions change between versions so don't react to invalid region name.
-				continue;
-			}
-			if (eu4Regions.provinceInRegion(eu4Province, region))
-				regionMatch = true;
-		}
-		if (!regionMatch)
-			return std::nullopt;
-	}
 	return destinationCulture;
+}
+
+bool mappers::CultureMappingRule::qualifierMatches(const std::set<std::string>& qualifiers, const std::string& value)
+{
+	// Missing qualifiers or missing values don't restrict anything.
+	return value.empty() || qualifiers.empty() || qualifiers.contains(value);
+}
+
+bool mappers::CultureMappingRule::provinceMatches(const int eu4Province) const
+{
+	// This is a provinces check, not regions.
+	return provinces.empty() || provinces.contains(eu4Province);
+}
+
+bool mappers::CultureMappingRule::regionMatches(const EU4::Regions& eu4Regions, const int eu4Province) const
+{
+	// This is a regions check, that checks if a provided province is within that region.
+	if (regions.empty())
+		return true;
+
+	for (const auto& region: regions)
+	{
+		// Regions change between versions so don't react to invalid region name.
+		if (eu4Regions.regionIsValid(region) && eu4Regions.provinceInRegion(eu4Province, region))
+			return true;
+	}
+	return false;
 }
 
 std::optional<std::string> mappers::CultureMappingRule::cultureRegionalMatch(const EU4::Regions& eu4Regions,

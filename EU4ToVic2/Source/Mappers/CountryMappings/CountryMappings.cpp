@@ -135,45 +135,37 @@ bool mappers::CountryMappings::attemptStraightMapping(const EU4::Country& countr
 {
 	/* Step 4. Here we finally try to match against one of our known mappings.
 	 */
-	auto mapped = false;
-	for (const auto& mappingRule: eu4TagToV2TagsRules)
+	for (const auto& [eu4Tag, rule]: eu4TagToV2TagsRules)
 	{
-		if (mappingRule.first != "---custom---" && mappingRule.first != EU4Identifier)
+		if (eu4Tag != "---custom---" && eu4Tag != EU4Identifier)
 			continue;
-		if (!mappingRule.second.getReforms().empty())
-		{
-			auto found = false;
-			for (const auto& requiredReform: mappingRule.second.getReforms())
-			{
-				if (country.hasReform(requiredReform))
-					found = true;
-			}
-			if (!found)
-				continue;
-		}
-		if (!mappingRule.second.getFlags().empty())
-		{
-			auto found = false;
-			for (const auto& requiredFlag: mappingRule.second.getFlags())
-			{
-				if (country.hasFlag(requiredFlag))
-					found = true;
-			}
-			if (!found)
-				continue;
-		}
+		if (!hasRequiredReform(country, rule) || !hasRequiredFlag(country, rule))
+			continue;
 
 		// A rule without a target says this tag isn't who we think it is. VN reuses a lot of EU4 tags for other countries.
-		if (mappingRule.second.getVic2Tag().empty())
+		if (rule.getVic2Tag().empty())
 			return false;
 
 		// We have found a solid mapping candidate among existing definitions. However, since our incoming EU4Identifier may be a title,
 		// we need to map against the actual EU4 tag.
-		mapped = mapToVic2Country(mappingRule.second.getVic2Tag(), country.getTag());
-		if (mapped)
-			return mapped;
+		if (mapToVic2Country(rule.getVic2Tag(), country.getTag()))
+			return true;
 	}
-	return mapped;
+	return false;
+}
+
+bool mappers::CountryMappings::hasRequiredReform(const EU4::Country& country, const CountryMapping& rule)
+{
+	return rule.getReforms().empty() || std::ranges::any_of(rule.getReforms(), [&country](const std::string& reform) {
+		return country.hasReform(reform);
+	});
+}
+
+bool mappers::CountryMappings::hasRequiredFlag(const EU4::Country& country, const CountryMapping& rule)
+{
+	return rule.getFlags().empty() || std::ranges::any_of(rule.getFlags(), [&country](const std::string& flag) {
+		return country.hasFlag(flag);
+	});
 }
 
 bool mappers::CountryMappings::mapToVic2Country(const std::string& V2Tag, const std::string& EU4Tag)

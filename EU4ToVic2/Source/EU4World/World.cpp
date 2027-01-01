@@ -148,11 +148,13 @@ EU4::World::World(const mappers::IdeaEffectMapper& ideaEffectMapper, const commo
 
 void EU4::World::registerKeys(const mappers::IdeaEffectMapper& ideaEffectMapper, const commonItems::ConverterVersion& converterVersion)
 {
-	revolutionParser.registerKeyword("revolution_target", [this](std::istream& theStream) {
-		revolutionTargetString = commonItems::getString(theStream);
-	});
-	revolutionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	registerMetaKeys(converterVersion);
+	registerWorldKeys(ideaEffectMapper);
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
 
+void EU4::World::registerMetaKeys(const commonItems::ConverterVersion& converterVersion)
+{
 	registerKeyword("EU4txt", [](std::istream& theStream) {
 	});
 	registerKeyword("date", [this](std::istream& theStream) {
@@ -165,118 +167,37 @@ void EU4::World::registerKeys(const mappers::IdeaEffectMapper& ideaEffectMapper,
 		theConfiguration.setStartEU4Date(date(commonItems::getString(theStream)));
 	});
 	registerRegex("(multiplayer_)?random_seed", [](const std::string& unused, std::istream& theStream) {
-		auto theSeed = commonItems::getString(theStream);
-		if (theSeed.size() > 5)
-			theSeed = theSeed.substr(theSeed.size() - 5);
-		try
-		{
-			theConfiguration.setEU4RandomSeed(std::stoi(theSeed));
-		}
-		catch (std::exception& e)
-		{
-			Log(LogLevel::Error) << "Failed reading random_seed, setting 0: " << e.what();
-			theConfiguration.setEU4RandomSeed(0);
-		}
+		loadRandomSeed(commonItems::getString(theStream));
 	});
 	registerKeyword("savegame_version", [this, converterVersion](std::istream& theStream) {
 		if (saveGame.parsedMeta)
-		{
 			commonItems::ignoreItem("unused", theStream);
-		}
 		else
-		{
-			version = std::make_unique<GameVersion>(theStream);
-			theConfiguration.setEU4Version(*version);
-			Log(LogLevel::Info) << "Savegave version: " << *version;
-			if (theConfiguration.isHpmEnabled() && *version < GameVersion("1.31"))
-				throw std::runtime_error("HPM hybridization can only be used on 1.31 saves or higher.");
-			if (converterVersion.getMinSource() > *version)
-			{
-				Log(LogLevel::Error) << "Converter requires a minimum save from v" << converterVersion.getMinSource().toShortString();
-				throw std::runtime_error("Savegame vs converter version mismatch!");
-			}
-			if (!converterVersion.getMaxSource().isLargerishThan(*version))
-			{
-				Log(LogLevel::Error) << "Converter requires a maximum save from v" << converterVersion.getMaxSource().toShortString();
-				throw std::runtime_error("Savegame vs converter version mismatch!");
-			}
-		}
+			loadVersion(theStream, converterVersion);
 	});
+	// DEFUNCT since 1.31.
 	registerKeyword("mod_enabled", [this](std::istream& theStream) {
 		if (saveGame.parsedMeta)
-		{
 			commonItems::ignoreItem("unused", theStream);
-		}
 		else
-		{
-			// DEFUNCT since 1.31.
-			Log(LogLevel::Info) << "-> Detecting used mods.";
-			const auto modsList = commonItems::getStrings(theStream);
-			Log(LogLevel::Info) << "<> Savegame claims " << modsList.size() << " mods used:";
-			Mods mods;
-			for (const auto& modPath: modsList)
-			{
-				Log(LogLevel::Info) << "---> " << modPath;
-				mods.emplace_back(Mod("", modPath));
-			}
-			commonItems::ModLoader modLoader;
-			modLoader.loadMods(theConfiguration.getEU4DocumentsPath(), mods);
-			theConfiguration.setMods(modLoader.getMods());
-		}
+			loadModPaths(theStream);
 	});
+	// In use since 1.31.
 	registerKeyword("mods_enabled_names", [this](std::istream& theStream) {
 		if (saveGame.parsedMeta)
-		{
 			commonItems::ignoreItem("unused", theStream);
-		}
 		else
-		{
-			// In use since 1.31.
-			Log(LogLevel::Info) << "-> Detecting used mods.";
-			const auto& modBlobs = commonItems::blobList(theStream);
-			Log(LogLevel::Info) << "<> Savegame claims " << modBlobs.getBlobs().size() << " mods used:";
-			Mods mods;
-			for (const auto& modBlob: modBlobs.getBlobs())
-			{
-				auto modStream = std::stringstream(modBlob);
-				const auto& modName = ModNames(modStream);
-				mods.emplace_back(Mod(modName.getName(), modName.getPath()));
-				Log(LogLevel::Info) << "---> [" << modName.getName() << "]: " << modName.getPath();
-			}
-			commonItems::ModLoader modLoader;
-			modLoader.loadMods(theConfiguration.getEU4DocumentsPath(), mods);
-			theConfiguration.setMods(modLoader.getMods());
-			for (const auto& mod: theConfiguration.getMods())
-			{
-				if (mod.name == "Voltaire's Nightmare")
-				{
-					Log(LogLevel::Notice) << "Voltaire's Nightmare detected. Enabling VN support.";
-					theConfiguration.setVN();
-					if (!theConfiguration.isHpmEnabled())
-					{
-						Log(LogLevel::Notice) << "VN support requires HPM. Enabling HPM automatically.";
-						theConfiguration.setHybridMod(Configuration::HYBRIDMOD::HPM);
-						if (theConfiguration.isHPMVerified())
-						{
-							theConfiguration.swapInstallationPathToHPM();
-						}
-						else
-						{
-							Log(LogLevel::Error) << "Voltaire's Nightmare uses HPM hybridization.";
-							throw std::runtime_error("HPM installation cannot be found in " + theConfiguration.getVic2Path().string() + "/mod/HPM");
-						}
-					}
-					if (theConfiguration.getEuroCentrism() != Configuration::EUROCENTRISM::EuroCentric)
-					{
-						Log(LogLevel::Notice) << "VN is auto-enabling Full Colony Annexation and Eurocentric conversion.";
-						theConfiguration.setEurocentrism(Configuration::EUROCENTRISM::EuroCentric);
-					}
-					if (*version < GameVersion("1.31.5"))
-						throw std::runtime_error("VN support requires 1.31 saves or higher.");
-				}
-			}
-		}
+			loadModNames(theStream);
 	});
+}
+
+void EU4::World::registerWorldKeys(const mappers::IdeaEffectMapper& ideaEffectMapper)
+{
+	revolutionParser.registerKeyword("revolution_target", [this](std::istream& theStream) {
+		revolutionTargetString = commonItems::getString(theStream);
+	});
+	revolutionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
 	// Old Style (up to 1.32)
 	registerKeyword("revolution_target", [this](std::istream& theStream) {
 		revolutionTargetString = commonItems::getString(theStream);
@@ -321,7 +242,104 @@ void EU4::World::registerKeys(const mappers::IdeaEffectMapper& ideaEffectMapper,
 		const War newWar(theStream);
 		wars.push_back(newWar);
 	});
-	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU4::World::loadRandomSeed(std::string theSeed)
+{
+	if (theSeed.size() > 5)
+		theSeed = theSeed.substr(theSeed.size() - 5);
+	try
+	{
+		theConfiguration.setEU4RandomSeed(std::stoi(theSeed));
+	}
+	catch (std::exception& e)
+	{
+		Log(LogLevel::Error) << "Failed reading random_seed, setting 0: " << e.what();
+		theConfiguration.setEU4RandomSeed(0);
+	}
+}
+
+void EU4::World::loadVersion(std::istream& theStream, const commonItems::ConverterVersion& converterVersion)
+{
+	version = std::make_unique<GameVersion>(theStream);
+	theConfiguration.setEU4Version(*version);
+	Log(LogLevel::Info) << "Savegave version: " << *version;
+	if (theConfiguration.isHpmEnabled() && *version < GameVersion("1.31"))
+		throw std::runtime_error("HPM hybridization can only be used on 1.31 saves or higher.");
+	if (converterVersion.getMinSource() > *version)
+	{
+		Log(LogLevel::Error) << "Converter requires a minimum save from v" << converterVersion.getMinSource().toShortString();
+		throw std::runtime_error("Savegame vs converter version mismatch!");
+	}
+	if (!converterVersion.getMaxSource().isLargerishThan(*version))
+	{
+		Log(LogLevel::Error) << "Converter requires a maximum save from v" << converterVersion.getMaxSource().toShortString();
+		throw std::runtime_error("Savegame vs converter version mismatch!");
+	}
+}
+
+void EU4::World::loadModPaths(std::istream& theStream)
+{
+	Log(LogLevel::Info) << "-> Detecting used mods.";
+	const auto modsList = commonItems::getStrings(theStream);
+	Log(LogLevel::Info) << "<> Savegame claims " << modsList.size() << " mods used:";
+	Mods mods;
+	for (const auto& modPath: modsList)
+	{
+		Log(LogLevel::Info) << "---> " << modPath;
+		mods.emplace_back(Mod("", modPath));
+	}
+	loadMods(mods);
+}
+
+void EU4::World::loadModNames(std::istream& theStream)
+{
+	Log(LogLevel::Info) << "-> Detecting used mods.";
+	const auto& modBlobs = commonItems::blobList(theStream);
+	Log(LogLevel::Info) << "<> Savegame claims " << modBlobs.getBlobs().size() << " mods used:";
+	Mods mods;
+	for (const auto& modBlob: modBlobs.getBlobs())
+	{
+		auto modStream = std::stringstream(modBlob);
+		const auto& modName = ModNames(modStream);
+		mods.emplace_back(Mod(modName.getName(), modName.getPath()));
+		Log(LogLevel::Info) << "---> [" << modName.getName() << "]: " << modName.getPath();
+	}
+	loadMods(mods);
+	for (const auto& mod: theConfiguration.getMods())
+		if (mod.name == "Voltaire's Nightmare")
+			enableVN();
+}
+
+void EU4::World::loadMods(const Mods& mods)
+{
+	commonItems::ModLoader modLoader;
+	modLoader.loadMods(theConfiguration.getEU4DocumentsPath(), mods);
+	theConfiguration.setMods(modLoader.getMods());
+}
+
+void EU4::World::enableVN() const
+{
+	Log(LogLevel::Notice) << "Voltaire's Nightmare detected. Enabling VN support.";
+	theConfiguration.setVN();
+	if (!theConfiguration.isHpmEnabled())
+	{
+		Log(LogLevel::Notice) << "VN support requires HPM. Enabling HPM automatically.";
+		theConfiguration.setHybridMod(Configuration::HYBRIDMOD::HPM);
+		if (!theConfiguration.isHPMVerified())
+		{
+			Log(LogLevel::Error) << "Voltaire's Nightmare uses HPM hybridization.";
+			throw std::runtime_error("HPM installation cannot be found in " + theConfiguration.getVic2Path().string() + "/mod/HPM");
+		}
+		theConfiguration.swapInstallationPathToHPM();
+	}
+	if (theConfiguration.getEuroCentrism() != Configuration::EUROCENTRISM::EuroCentric)
+	{
+		Log(LogLevel::Notice) << "VN is auto-enabling Full Colony Annexation and Eurocentric conversion.";
+		theConfiguration.setEurocentrism(Configuration::EUROCENTRISM::EuroCentric);
+	}
+	if (*version < GameVersion("1.31.5"))
+		throw std::runtime_error("VN support requires 1.31 saves or higher.");
 }
 
 void EU4::World::markNewWorldCountries()
@@ -359,63 +377,74 @@ void EU4::World::generateNeoCultures()
 {
 	for (const auto& province: provinces->getAllProvinces())
 	{
+		const auto& superRegionName = regions->getParentSuperRegionName(province.first);
+		if (!superRegionName)
+			continue;
 		for (const auto& popRatio: province.second->getPopRatios())
 		{
-			// Are we operating within native super region for this culture's pop ratio?
-			const auto& superRegionName = regions->getParentSuperRegionName(province.first);
-			if (!superRegionName)
+			if (!isMutatingInSuperRegion(popRatio, *superRegionName))
 				continue;
 			const auto& currentCulture = popRatio.getCulture();
-			if (nativeCultures[*superRegionName].count(currentCulture))
-				continue;
-
-			// Are we already a neoculture? Bail if so.
-			if (!popRatio.getOriginalCulture().empty())
-				continue;
-
-			// Are we within the supergroup? Find out where that culture is native.
-			std::string nativeSuperRegionName;
-			for (const auto& nativeRegion: nativeCultures)
-				if (nativeRegion.second.count(currentCulture))
-					nativeSuperRegionName = nativeRegion.first;
-			if (nativeSuperRegionName.empty())
-			{
-				// This is not unusual. Oromo appear later and are not relevant to us.
-				// For eu4's american, mexican, brazilian and similar, we'll merge them later with our neocultures through culture_maps.txt.
-				continue;
-			}
-			const auto& currentSuperGroup = superGroupMapper.getGroupForSuperRegion(*superRegionName);
-			if (!currentSuperGroup)
-			{
-				Log(LogLevel::Warning) << "Super-Region " << *superRegionName << " has no defined super-group in worlds_supergroups.txt! Fix this!";
-				continue;
-			}
-			const auto& nativeSuperGroup = superGroupMapper.getGroupForSuperRegion(nativeSuperRegionName);
-			if (!nativeSuperGroup)
-			{
-				Log(LogLevel::Warning) << "Super-Region " << nativeSuperRegionName << " has no defined super-group in worlds_supergroups.txt! Fix this!";
-				continue;
-			}
-			if (*nativeSuperGroup == *currentSuperGroup)
-				continue; // Do not mutate within the same super group.
-
-			// Check global cache if we already did this pair.
-			std::string neoCulture;
-			const auto& genItr = generatedCultures.find(std::make_pair(currentCulture, *superRegionName));
-			if (genItr == generatedCultures.end())
-			{
-				// We need to roll sleeves and get to work.
-				neoCulture = generateNeoCulture(*superRegionName, currentCulture);
-				generatedCultures.insert(std::make_pair(std::make_pair(currentCulture, *superRegionName), neoCulture));
-			}
-			else
-			{
-				neoCulture = genItr->second;
-			}
-			// Now update the pop ratio.
+			const auto neoCulture = getOrGenerateNeoCulture(*superRegionName, currentCulture);
 			province.second->updatePopRatioCulture(currentCulture, neoCulture, *superRegionName);
 		}
 	}
+}
+
+bool EU4::World::isMutatingInSuperRegion(const PopRatio& popRatio, const std::string& superRegionName)
+{
+	// Are we operating within native super region for this culture's pop ratio?
+	const auto& currentCulture = popRatio.getCulture();
+	if (nativeCultures[superRegionName].contains(currentCulture))
+		return false;
+
+	// Are we already a neoculture? Bail if so.
+	if (!popRatio.getOriginalCulture().empty())
+		return false;
+
+	// Are we within the supergroup? Find out where that culture is native.
+	const auto& nativeSuperRegionName = getNativeSuperRegionName(currentCulture);
+	if (!nativeSuperRegionName)
+	{
+		// This is not unusual. Oromo appear later and are not relevant to us.
+		// For eu4's american, mexican, brazilian and similar, we'll merge them later with our neocultures through culture_maps.txt.
+		return false;
+	}
+	const auto& currentSuperGroup = superGroupMapper.getGroupForSuperRegion(superRegionName);
+	if (!currentSuperGroup)
+	{
+		Log(LogLevel::Warning) << "Super-Region " << superRegionName << " has no defined super-group in worlds_supergroups.txt! Fix this!";
+		return false;
+	}
+	const auto& nativeSuperGroup = superGroupMapper.getGroupForSuperRegion(*nativeSuperRegionName);
+	if (!nativeSuperGroup)
+	{
+		Log(LogLevel::Warning) << "Super-Region " << *nativeSuperRegionName << " has no defined super-group in worlds_supergroups.txt! Fix this!";
+		return false;
+	}
+	return *nativeSuperGroup != *currentSuperGroup; // Do not mutate within the same super group.
+}
+
+std::optional<std::string> EU4::World::getNativeSuperRegionName(const std::string& cultureName) const
+{
+	std::optional<std::string> nativeSuperRegionName;
+	for (const auto& [superRegionName, cultures]: nativeCultures)
+		if (cultures.contains(cultureName))
+			nativeSuperRegionName = superRegionName;
+	return nativeSuperRegionName;
+}
+
+std::string EU4::World::getOrGenerateNeoCulture(const std::string& superRegionName, const std::string& oldCultureName)
+{
+	// Check global cache if we already did this pair.
+	const auto& genItr = generatedCultures.find(std::make_pair(oldCultureName, superRegionName));
+	if (genItr != generatedCultures.end())
+		return genItr->second;
+
+	// We need to roll sleeves and get to work.
+	auto neoCulture = generateNeoCulture(superRegionName, oldCultureName);
+	generatedCultures.insert(std::make_pair(std::make_pair(oldCultureName, superRegionName), neoCulture));
+	return neoCulture;
 }
 
 std::string EU4::World::generateNeoCulture(const std::string& superRegionName, const std::string& oldCultureName)
@@ -675,50 +704,38 @@ void EU4::World::readCommonCountriesFile(std::istream& in, const std::filesystem
 	while (!in.eof())
 	{
 		std::getline(in, line);
-		auto countryLine = line;
-		if (countryLine.size() >= 6 && countryLine[0] != '#' && countryLine[1] != '#')
-		{
-			// First three characters must be the tag.
-			auto tag = countryLine.substr(0, 3);
-			if (const auto& countryItr = theCountries.find(tag); countryItr != theCountries.end())
-			{
-				const auto& country = countryItr->second;
+		if (line.size() < 6 || line[0] == '#' || line[1] == '#')
+			continue;
 
-				// Dropping comment after line
-				const auto commentPos = countryLine.find('#', 3);
-				if (commentPos != std::string::npos)
-					countryLine = countryLine.substr(0, commentPos);
-
-				const auto equalPos = countryLine.find('=', 3);
-				const auto beginPos = countryLine.find_first_not_of(' ', equalPos + 1);
-				if (equalPos == std::string::npos || beginPos == std::string::npos)
-				{
-					Log(LogLevel::Warning) << "Country line for " << tag << " in common/country_tags is broken: " << line;
-					continue;
-				}
-				const auto endPos = countryLine.find_last_of('\"') + 1;
-				auto fileName = countryLine.substr(beginPos, endPos - beginPos);
-				fileName = commonItems::remQuotes(fileName); // This will clear quotes if any.
-
-				// Parse the country file.
-				auto fullFilename = rootPath / "common" / fileName;
-				auto localFileName = fullFilename.filename();
-				if (commonItems::DoesFileExist(fullFilename))
-				{
-					country->readFromCommonCountry(localFileName, fullFilename);
-				}
-				else
-				{
-					// Try in vanilla if nothing in mods.
-					fullFilename = theConfiguration.getEU4Path() / "common" / fileName;
-					if (commonItems::DoesFileExist(fullFilename))
-						country->readFromCommonCountry(localFileName, fullFilename);
-					else
-						Log(LogLevel::Warning) << "Where is country file for " << tag << ": " << fullFilename.string() << "?";
-				}
-			}
-		}
+		// First three characters must be the tag.
+		if (const auto& countryItr = theCountries.find(line.substr(0, 3)); countryItr != theCountries.end())
+			readCommonCountriesLine(line, *countryItr->second, rootPath);
 	}
+}
+
+void EU4::World::readCommonCountriesLine(const std::string& line, Country& country, const std::filesystem::path& rootPath)
+{
+	// Dropping comment after line
+	const auto countryLine = line.substr(0, line.find('#', 3));
+
+	const auto equalPos = countryLine.find('=', 3);
+	const auto beginPos = countryLine.find_first_not_of(' ', equalPos + 1);
+	if (equalPos == std::string::npos || beginPos == std::string::npos)
+	{
+		Log(LogLevel::Warning) << "Country line for " << country.getTag() << " in common/country_tags is broken: " << line;
+		return;
+	}
+	const auto endPos = countryLine.find_last_of('\"') + 1;
+	const auto fileName = commonItems::remQuotes(countryLine.substr(beginPos, endPos - beginPos)); // This will clear quotes if any.
+
+	// Parse the country file. Try in vanilla if nothing in mods.
+	auto fullFilename = rootPath / "common" / fileName;
+	if (!commonItems::DoesFileExist(fullFilename))
+		fullFilename = theConfiguration.getEU4Path() / "common" / fileName;
+	if (commonItems::DoesFileExist(fullFilename))
+		country.readFromCommonCountry(fullFilename.filename(), fullFilename);
+	else
+		Log(LogLevel::Warning) << "Where is country file for " << country.getTag() << ": " << fullFilename.string() << "?";
 }
 
 void EU4::World::setLocalizations()
@@ -767,20 +784,23 @@ void EU4::World::mergeNations()
 
 	// We must also merge all colonial nations.
 	if (theConfiguration.isVN())
+		mergeColonialNations();
+}
+
+void EU4::World::mergeColonialNations() const
+{
+	mappers::AgreementMapper agreementMapper;
+	for (const auto& agreement: diplomacy)
 	{
-		mappers::AgreementMapper agreementMapper;
-		for (const auto& agreement: diplomacy)
+		if (agreementMapper.isAgreementInColonies(agreement.getAgreementType()))
 		{
-			if (agreementMapper.isAgreementInColonies(agreement.getAgreementType()))
-			{
-				const auto& overlord = getCountry(agreement.getOriginTag());
-				if (!overlord)
-					continue;
-				const auto& colony = getCountry(agreement.getTargetTag());
-				if (!colony)
-					continue;
-				overlord->eatCountry(colony);
-			}
+			const auto& overlord = getCountry(agreement.getOriginTag());
+			if (!overlord)
+				continue;
+			const auto& colony = getCountry(agreement.getTargetTag());
+			if (!colony)
+				continue;
+			overlord->eatCountry(colony);
 		}
 	}
 }

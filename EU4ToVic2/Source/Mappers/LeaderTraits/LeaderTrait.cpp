@@ -33,22 +33,20 @@ bool mappers::LeaderTrait::matches(const int& leaderFire, const int& leaderShock
 {
 	if (leaderFire < fire || leaderShock < shock || leaderManeuver < maneuver || leaderSiege < siege)
 		return false;
+	return other <= 0 || getOtherSum(leaderFire, leaderShock, leaderManeuver, leaderSiege) >= other;
+}
 
+int mappers::LeaderTrait::getOtherSum(const int leaderFire, const int leaderShock, const int leaderManeuver, const int leaderSiege) const
+{
 	// other consists of the sum of all non-required attributes
-	if (other > 0)
-	{
-		auto incOther = 0;
-		if (fire == 0)
-			incOther += leaderFire;
-		if (shock == 0)
-			incOther += leaderShock;
-		if (maneuver == 0)
-			incOther += leaderManeuver;
-		if (siege == 0)
-			incOther += leaderSiege;
-
-		if (incOther < other)
-			return false;
-	}
-	return true;
+	auto otherSum = 0;
+	if (fire == 0)
+		otherSum += leaderFire;
+	if (shock == 0)
+		otherSum += leaderShock;
+	if (maneuver == 0)
+		otherSum += leaderManeuver;
+	if (siege == 0)
+		otherSum += leaderSiege;
+	return otherSum;
 }

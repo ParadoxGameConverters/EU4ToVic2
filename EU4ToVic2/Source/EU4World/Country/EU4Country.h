@@ -8,7 +8,9 @@
 #include "EU4NationalSymbol.h"
 #include "GameVersion.h"
 #include "Parser.h"
+#include <functional>
 #include <memory>
+#include <optional>
 #include <set>
 
 namespace EU4
@@ -127,11 +129,23 @@ class Country: commonItems::parser
 	[[nodiscard]] double getArmyProfessionalism() const { return armyProfessionalism; }
 
   private:
+	using IdeaEffectGetter = std::function<std::optional<int>(const mappers::IdeaEffectMapper&, const std::string&)>;
+
 	void registerKeys(const GameVersion& theVersion);
+	void registerNameAndColorKeys();
+	void registerStatusKeys(const GameVersion& theVersion);
+	void registerRelationAndHistoryKeys();
+
+	void loadAgeScore(std::istream& theStream, const GameVersion& theVersion);
+	void loadGovernment(std::istream& theStream, const GameVersion& theVersion);
+	void loadHistory(std::istream& theStream);
 
 	void determineJapaneseRelations();
 	void determineInvestments(const mappers::IdeaEffectMapper& ideaEffectMapper);
 	void determineLibertyDesire();
+	[[nodiscard]] static double getAverageIdeaEffect(const std::set<std::string>& ideas,
+		 const mappers::IdeaEffectMapper& ideaEffectMapper,
+		 const IdeaEffectGetter& getEffect);
 	void clearProvinces();
 	void clearCores();
 

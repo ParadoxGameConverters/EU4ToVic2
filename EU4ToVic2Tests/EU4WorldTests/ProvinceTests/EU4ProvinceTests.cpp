@@ -570,3 +570,25 @@ TEST(EU4World_ProvinceTests, investmentFactorScalesLinearlyForNegativeInvestment
 
 	ASSERT_NEAR(-11.0, theProvince.getInvestmentFactor(), 0.001);
 }
+
+TEST(EU4World_ProvinceTests, manufactoriesAreCounted)
+{
+	std::stringstream input;
+	input << "buildings = {\n";
+	input << "\tweapons = yes\n";
+	input << "\tfarm_estate = yes\n";
+	input << "\ttemple = yes\n"; // not a manufactory
+	input << "}\n";
+	const EU4::Province theProvince("-1", input);
+
+	ASSERT_EQ(2, theProvince.getManufactoryCount());
+}
+
+TEST(EU4World_ProvinceTests, furnaceIsWorthThreeManufactories)
+{
+	std::stringstream input;
+	input << "buildings = { furnace = yes mills = yes }\n";
+	const EU4::Province theProvince("-1", input);
+
+	ASSERT_EQ(4, theProvince.getManufactoryCount());
+}

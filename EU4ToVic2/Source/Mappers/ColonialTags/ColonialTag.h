@@ -8,6 +8,8 @@ namespace mappers
 typedef struct ColonyStruct
 {
 	[[nodiscard]] bool match(const std::string& eu4Region, const std::string& v2Region, const std::string& cultureGroup) const;
+	[[nodiscard]] static bool qualifierMatches(const std::set<std::string>& qualifiers, const std::string& value);
+
 	std::string tag;
 	std::string hpm;
 	std::set<std::string> EU4Regions;

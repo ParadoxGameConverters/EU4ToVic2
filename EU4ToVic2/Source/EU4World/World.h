@@ -8,6 +8,7 @@
 #include "GameVersion.h"
 #include "IdeaEffects/IdeaEffectMapper.h"
 #include "Localization/EU4Localization.h"
+#include "ModLoader/ModLoader.h"
 #include "Parser.h"
 #include "Provinces/Provinces.h"
 #include "Regions/Regions.h"
@@ -17,6 +18,7 @@
 #include "Wars/EU4War.h"
 #include <map>
 #include <memory>
+#include <optional>
 
 namespace EU4
 {
@@ -46,6 +48,16 @@ class World: commonItems::parser
   private:
 	void registerKeys(const mappers::IdeaEffectMapper& ideaEffectMapper, const commonItems::ConverterVersion& converterVersion);
 
+	void registerMetaKeys(const commonItems::ConverterVersion& converterVersion);
+	void registerWorldKeys(const mappers::IdeaEffectMapper& ideaEffectMapper);
+
+	static void loadRandomSeed(std::string theSeed);
+	void loadVersion(std::istream& theStream, const commonItems::ConverterVersion& converterVersion);
+	static void loadModPaths(std::istream& theStream);
+	void loadModNames(std::istream& theStream);
+	static void loadMods(const Mods& mods);
+	void enableVN() const;
+
 	void verifySave();
 	void loadRevolutionTarget();
 	void addProvinceInfoToCountries();
@@ -54,9 +66,11 @@ class World: commonItems::parser
 	void loadEU4RegionsOldVersion();
 	void readCommonCountries();
 	void readCommonCountriesFile(std::istream& in, const std::filesystem::path& rootPath);
+	static void readCommonCountriesLine(const std::string& line, Country& country, const std::filesystem::path& rootPath);
 	void setLocalizations();
 	void resolveRegimentTypes();
 	void mergeNations();
+	void mergeColonialNations() const;
 	void uniteJapan();
 	void removeEmptyNations();
 	void removeDeadLandlessNations();
@@ -69,6 +83,9 @@ class World: commonItems::parser
 	void generateNeoCultures();
 	void buildPopRatios() const;
 	void calculateIndustry() const;
+	[[nodiscard]] bool isMutatingInSuperRegion(const PopRatio& popRatio, const std::string& superRegionName);
+	[[nodiscard]] std::optional<std::string> getNativeSuperRegionName(const std::string& cultureName) const;
+	std::string getOrGenerateNeoCulture(const std::string& superRegionName, const std::string& oldCultureName);
 	std::string generateNeoCulture(const std::string& superRegionName, const std::string& oldCultureName);
 	void markNewWorldCountries();
 	void importShatteredHreTag();

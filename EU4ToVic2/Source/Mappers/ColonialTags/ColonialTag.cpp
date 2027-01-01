@@ -47,17 +47,10 @@ void mappers::ColonialTag::registerKeys()
 
 bool mappers::ColonyStruct::match(const std::string& eu4Region, const std::string& v2Region, const std::string& cultureGroup) const
 {
-	if (!eu4Region.empty() && !EU4Regions.empty() && !EU4Regions.contains(eu4Region))
-		return false;
-	if (eu4Region.empty() && !EU4Regions.empty())
-		return false;
-	if (!v2Region.empty() && !V2Regions.empty() && !V2Regions.contains(v2Region))
-		return false;
-	if (v2Region.empty() && !V2Regions.empty())
-		return false;
-	if (!cultureGroup.empty() && !cultureGroups.empty() && !cultureGroups.contains(cultureGroup))
-		return false;
-	if (cultureGroup.empty() && !cultureGroups.empty())
-		return false;
-	return true;
+	return qualifierMatches(EU4Regions, eu4Region) && qualifierMatches(V2Regions, v2Region) && qualifierMatches(cultureGroups, cultureGroup);
+}
+
+bool mappers::ColonyStruct::qualifierMatches(const std::set<std::string>& qualifiers, const std::string& value)
+{
+	return qualifiers.empty() || !value.empty() && qualifiers.contains(value);
 }

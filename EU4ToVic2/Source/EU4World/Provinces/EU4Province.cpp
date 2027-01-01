@@ -4,6 +4,7 @@
 #include "Country/EU4Country.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include <algorithm>
 #include <cmath>
 
 EU4::Province::Province(const std::string& numString, std::istream& theStream)
@@ -14,13 +15,27 @@ EU4::Province::Province(const std::string& numString, std::istream& theStream)
 
 	num = 0 - stoi(numString);
 
+	recoverBrokenHistory();
+	overrideCustomNationCulture();
+	overrideCustomNationReligion();
+
+	// for old versions of EU4 (< 1.12), copy tax to production if necessary
+	if (baseProduction == 0.0 && baseTax > 0)
+		baseProduction = baseTax;
+}
+
+void EU4::Province::recoverBrokenHistory()
+{
 	if (!provinceHistory.hasInitializedHistory() && !culture.empty() && !religion.empty())
 	{
 		// recover from broken save data.
 		provinceHistory.setStartingCulture(culture);
 		provinceHistory.setStartingReligion(religion);
 	} // Else it's probably a blank province anyway.
+}
 
+void EU4::Province::overrideCustomNationCulture()
+{
 	// *ATTEMPT* to override messed up custom culture setting. When a custom nation is created, history is DEAD WRONG and contains original
 	// data, as well as original_culture/religion of the vanilla game, which need to be overridden.
 	// Issues and bugs abound, no promises.
@@ -33,16 +48,29 @@ EU4::Province::Province(const std::string& numString, std::istream& theStream)
 		provinceHistory.overrideOriginalCultureInHistory(culture);
 		provinceHistory.setStartingCulture(culture);
 	}
+}
+
+void EU4::Province::overrideCustomNationReligion()
+{
+	// Same troubles as with culture.
 	if (!originalReligion.empty() && !religion.empty() && originalReligion != religion && provinceHistory.hasInitializedHistory() &&
 		 provinceHistory.getLastReligion() && *provinceHistory.getLastReligion() == originalReligion)
 	{
 		provinceHistory.overrideOriginalReligionInHistory(religion);
 		provinceHistory.setStartingReligion(religion);
 	}
+}
 
-	// for old versions of EU4 (< 1.12), copy tax to production if necessary
-	if (baseProduction == 0.0 && baseTax > 0)
-		baseProduction = baseTax;
+int EU4::Province::getManufactoryCount() const
+{
+	static const std::set<std::string> manufactories = {"weapons", "wharf", "textile", "plantations", "tradecompany", "farm_estate", "mills"};
+
+	auto manufactoryCount = static_cast<int>(std::ranges::count_if(manufactories, [this](const std::string& manufactory) {
+		return hasBuilding(manufactory);
+	}));
+	if (hasBuilding("furnace"))
+		manufactoryCount += 3;
+	return manufactoryCount;
 }
 
 void EU4::Province::registerKeys()

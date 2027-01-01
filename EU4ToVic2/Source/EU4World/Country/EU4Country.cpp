@@ -45,6 +45,14 @@ EU4::Country::Country(std::string countryTag, const GameVersion& theVersion, std
 
 void EU4::Country::registerKeys(const GameVersion& theVersion)
 {
+	registerNameAndColorKeys();
+	registerStatusKeys(theVersion);
+	registerRelationAndHistoryKeys();
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU4::Country::registerNameAndColorKeys()
+{
 	registerKeyword("name", [this](const std::string& unused, std::istream& theStream) {
 		name = commonItems::singleString(theStream).getString();
 		// this is win1252 name, so convert to UTF8 before normalizing it.
@@ -72,6 +80,10 @@ void EU4::Country::registerKeys(const GameVersion& theVersion)
 	registerKeyword("colors", [this](const std::string& colorsString, std::istream& theStream) {
 		nationalColors = NationalSymbol(theStream);
 	});
+}
+
+void EU4::Country::registerStatusKeys(const GameVersion& theVersion)
+{
 	registerKeyword("capital", [this](const std::string& unused, std::istream& theStream) {
 		capital = commonItems::singleInt(theStream).getInt();
 	});
@@ -103,12 +115,8 @@ void EU4::Country::registerKeys(const GameVersion& theVersion)
 		score = commonItems::singleDouble(theStream).getDouble();
 	});
 	// Relevant since 1.20 but we only use it for 1.26+
-	registerKeyword("age_score", [this, theVersion](const std::string& unused, std::istream& theStream) {
-		if (theVersion >= GameVersion("1.26.0.0"))
-			for (auto& agScore: commonItems::doubleList(theStream).getDoubles())
-				score += agScore;
-		else
-			commonItems::ignoreItem(unused, theStream);
+	registerKeyword("age_score", [this, theVersion](std::istream& theStream) {
+		loadAgeScore(theStream, theVersion);
 	});
 	registerKeyword("stability", [this](const std::string& unused, std::istream& theStream) {
 		stability = commonItems::singleDouble(theStream).getDouble();
@@ -129,18 +137,13 @@ void EU4::Country::registerKeys(const GameVersion& theVersion)
 		if (!newModifier.getModifier().empty())
 			modifiers.insert(newModifier.getModifier());
 	});
-	registerKeyword("government", [this, theVersion](const std::string& unused, std::istream& theStream) {
-		if (theVersion < GameVersion("1.23.0.0"))
-		{
-			government = commonItems::singleString(theStream).getString();
-		}
-		else
-		{
-			const GovernmentSection theSection(theStream);
-			government = theSection.getGovernment();
-			governmentReforms = theSection.getGovernmentReforms();
-		}
+	registerKeyword("government", [this, theVersion](std::istream& theStream) {
+		loadGovernment(theStream, theVersion);
 	});
+}
+
+void EU4::Country::registerRelationAndHistoryKeys()
+{
 	registerKeyword("active_relations", [this](const std::string& unused, std::istream& theStream) {
 		const EU4Relations activeRelations(theStream);
 		relations = activeRelations.getRelations();
@@ -153,16 +156,17 @@ void EU4::Country::registerKeys(const GameVersion& theVersion)
 		const EU4ActiveIdeas activeIdeas(theStream);
 		nationalIdeas = activeIdeas.getActiveIdeas();
 	});
-	registerRegex("legitimacy|horde_unity|devotion|meritocracy|republican_tradition", [this](const std::string& legitimacyType, std::istream& theStream) {
-		const commonItems::singleDouble theLegitimacy(theStream);
-		if (legitimacyType == "legitimacy" || legitimacyType == "meritocracy")
-			legitimacy = theLegitimacy.getDouble();
-		if (legitimacyType == "horde_unity")
-			hordeUnity = theLegitimacy.getDouble();
-		if (legitimacyType == "devotion")
-			devotion = theLegitimacy.getDouble();
-		if (legitimacyType == "republican_tradition")
-			republicanTradition = theLegitimacy.getDouble();
+	registerRegex("legitimacy|meritocracy", [this](const std::string& unused, std::istream& theStream) {
+		legitimacy = commonItems::getDouble(theStream);
+	});
+	registerKeyword("horde_unity", [this](std::istream& theStream) {
+		hordeUnity = commonItems::getDouble(theStream);
+	});
+	registerKeyword("devotion", [this](std::istream& theStream) {
+		devotion = commonItems::getDouble(theStream);
+	});
+	registerKeyword("republican_tradition", [this](std::istream& theStream) {
+		republicanTradition = commonItems::getDouble(theStream);
 	});
 	registerKeyword("average_autonomy", [this](const std::string& unused, std::istream& theStream) {
 		averageAutonomy = commonItems::singleDouble(theStream).getDouble();
@@ -189,16 +193,7 @@ void EU4::Country::registerKeys(const GameVersion& theVersion)
 		nationalColors.setRevolutionaryColor(commonItems::Color::Factory{}.getColor(theStream));
 	});
 	registerKeyword("history", [this](std::istream& theStream) {
-		const CountryHistory theCountryHistory(theStream);
-		historicalLeaders = theCountryHistory.getLeaders();
-		if (!theCountryHistory.getDynasty().empty())
-		{
-			historicalEntry.lastDynasty = theCountryHistory.getDynasty();
-			if (!theCountryHistory.getRulerName().empty())
-				historicalEntry.lastName = theCountryHistory.getRulerName();
-		}
-		historicalPrimaryCulture = theCountryHistory.getPrimaryCulture();
-		historicalReligion = theCountryHistory.getReligion();
+		loadHistory(theStream);
 	});
 	registerKeyword("leader", [this](const std::string& unused, std::istream& theStream) {
 		const LeaderID idBlock(theStream);
@@ -220,7 +215,42 @@ void EU4::Country::registerKeys(const GameVersion& theVersion)
 	registerKeyword("army_professionalism", [this](const std::string& unused, std::istream& theStream) {
 		armyProfessionalism = commonItems::singleDouble(theStream).getDouble();
 	});
-	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU4::Country::loadAgeScore(std::istream& theStream, const GameVersion& theVersion)
+{
+	const auto& ageScores = commonItems::getDoubles(theStream);
+	if (theVersion < GameVersion("1.26.0.0"))
+		return;
+	for (const auto& ageScore: ageScores)
+		score += ageScore;
+}
+
+void EU4::Country::loadGovernment(std::istream& theStream, const GameVersion& theVersion)
+{
+	if (theVersion < GameVersion("1.23.0.0"))
+	{
+		government = commonItems::getString(theStream);
+		return;
+	}
+
+	const GovernmentSection theSection(theStream);
+	government = theSection.getGovernment();
+	governmentReforms = theSection.getGovernmentReforms();
+}
+
+void EU4::Country::loadHistory(std::istream& theStream)
+{
+	const CountryHistory theCountryHistory(theStream);
+	historicalLeaders = theCountryHistory.getLeaders();
+	if (!theCountryHistory.getDynasty().empty())
+	{
+		historicalEntry.lastDynasty = theCountryHistory.getDynasty();
+		if (!theCountryHistory.getRulerName().empty())
+			historicalEntry.lastName = theCountryHistory.getRulerName();
+	}
+	historicalPrimaryCulture = theCountryHistory.getPrimaryCulture();
+	historicalReligion = theCountryHistory.getReligion();
 }
 
 void EU4::Country::filterLeaders()
@@ -263,163 +293,59 @@ void EU4::Country::determineJapaneseRelations()
 
 void EU4::Country::determineInvestments(const mappers::IdeaEffectMapper& ideaEffectMapper)
 {
-	std::map<std::string, int> appliedIdeas;
-
 	// Let's not do this twice. Merge ideas and reforms, they are all the same anyway.
 	std::set<std::string> mergedIdeas(nationalIdeas);
 	mergedIdeas.insert(governmentReforms.begin(), governmentReforms.end());
 
-	for (const auto& idea: mergedIdeas)
+	const auto investment = [&mergedIdeas, &ideaEffectMapper](const IdeaEffectGetter& getEffect) {
+		return getAverageIdeaEffect(mergedIdeas, ideaEffectMapper, getEffect);
+	};
+
+	// Two upper house shares for the Aristocrats under the sky
+	reactionary = investment(&mappers::IdeaEffectMapper::getReactionaryFromIdea);
+	liberal = investment(&mappers::IdeaEffectMapper::getLiberalFromIdea);
+
+	// Three national values for bureaucrats in their halls of stone
+	liberty = investment(&mappers::IdeaEffectMapper::getLibertyFromIdea);
+	equality = investment(&mappers::IdeaEffectMapper::getEqualityFromIdea);
+	order = investment(&mappers::IdeaEffectMapper::getOrderFromIdea);
+
+	// Five technologies for the Clergymen scribbling with bone
+	army = investment(&mappers::IdeaEffectMapper::getArmyFromIdea);
+	commerce = investment(&mappers::IdeaEffectMapper::getCommerceFromIdea);
+	culture = investment(&mappers::IdeaEffectMapper::getCultureFromIdea);
+	industry = investment(&mappers::IdeaEffectMapper::getIndustryFromIdea);
+	navy = investment(&mappers::IdeaEffectMapper::getNavyFromIdea);
+
+	// Eight political reforms for mortal Farmers doomed to die
+	slavery = investment(&mappers::IdeaEffectMapper::getSlaveryFromIdea);
+	upper_house_composition = investment(&mappers::IdeaEffectMapper::getUpper_house_compositionFromIdea);
+	vote_franchise = investment(&mappers::IdeaEffectMapper::getVote_franchiseFromIdea);
+	voting_system = investment(&mappers::IdeaEffectMapper::getVoting_systemFromIdea);
+	public_meetings = investment(&mappers::IdeaEffectMapper::getPublic_meetingsFromIdea);
+	press_rights = investment(&mappers::IdeaEffectMapper::getPress_rightsFromIdea);
+	trade_unions = investment(&mappers::IdeaEffectMapper::getTrade_unionsFromIdea);
+	political_parties = investment(&mappers::IdeaEffectMapper::getPolitical_partiesFromIdea);
+
+	// One for the Capitalist on his cushy throne
+	literacy = investment(&mappers::IdeaEffectMapper::getLiteracyFromIdea);
+}
+
+double EU4::Country::getAverageIdeaEffect(const std::set<std::string>& ideas,
+	 const mappers::IdeaEffectMapper& ideaEffectMapper,
+	 const IdeaEffectGetter& getEffect)
+{
+	double total = 0;
+	auto appliedIdeas = 0;
+	for (const auto& idea: ideas)
 	{
-		// Two upper house shares for the Aristocrats under the sky
-		if (ideaEffectMapper.getReactionaryFromIdea(idea))
-		{
-			reactionary += *ideaEffectMapper.getReactionaryFromIdea(idea);
-			appliedIdeas["reactionary"]++;
-		}
-		if (ideaEffectMapper.getLiberalFromIdea(idea))
-		{
-			liberal += *ideaEffectMapper.getLiberalFromIdea(idea);
-			appliedIdeas["liberal"]++;
-		}
-
-		// Three national values for bureaucrats in their halls of stone
-		if (ideaEffectMapper.getLibertyFromIdea(idea))
-		{
-			liberty += *ideaEffectMapper.getLibertyFromIdea(idea);
-			appliedIdeas["liberty"]++;
-		}
-		if (ideaEffectMapper.getEqualityFromIdea(idea))
-		{
-			equality += *ideaEffectMapper.getEqualityFromIdea(idea);
-			appliedIdeas["equality"]++;
-		}
-		if (ideaEffectMapper.getOrderFromIdea(idea))
-		{
-			order += *ideaEffectMapper.getOrderFromIdea(idea);
-			appliedIdeas["order"]++;
-		}
-
-		// Five technologies for the Clergymen scribbling with bone
-		if (ideaEffectMapper.getArmyFromIdea(idea))
-		{
-			army += *ideaEffectMapper.getArmyFromIdea(idea);
-			appliedIdeas["army"]++;
-		}
-		if (ideaEffectMapper.getCommerceFromIdea(idea))
-		{
-			commerce += *ideaEffectMapper.getCommerceFromIdea(idea);
-			appliedIdeas["commerce"]++;
-		}
-		if (ideaEffectMapper.getCultureFromIdea(idea))
-		{
-			culture += *ideaEffectMapper.getCultureFromIdea(idea);
-			appliedIdeas["culture"]++;
-		}
-		if (ideaEffectMapper.getIndustryFromIdea(idea))
-		{
-			industry += *ideaEffectMapper.getIndustryFromIdea(idea);
-			appliedIdeas["industry"]++;
-		}
-		if (ideaEffectMapper.getNavyFromIdea(idea))
-		{
-			navy += *ideaEffectMapper.getNavyFromIdea(idea);
-			appliedIdeas["navy"]++;
-		}
-
-		// Eight political reforms for mortal Farmers doomed to die
-		if (ideaEffectMapper.getSlaveryFromIdea(idea))
-		{
-			slavery += *ideaEffectMapper.getSlaveryFromIdea(idea);
-			appliedIdeas["slavery"]++;
-		}
-		if (ideaEffectMapper.getUpper_house_compositionFromIdea(idea))
-		{
-			upper_house_composition += *ideaEffectMapper.getUpper_house_compositionFromIdea(idea);
-			appliedIdeas["upper_house_composition"]++;
-		}
-		if (ideaEffectMapper.getVote_franchiseFromIdea(idea))
-		{
-			vote_franchise += *ideaEffectMapper.getVote_franchiseFromIdea(idea);
-			appliedIdeas["vote_franchise"]++;
-		}
-		if (ideaEffectMapper.getVoting_systemFromIdea(idea))
-		{
-			voting_system += *ideaEffectMapper.getVoting_systemFromIdea(idea);
-			appliedIdeas["voting_system"]++;
-		}
-		if (ideaEffectMapper.getPublic_meetingsFromIdea(idea))
-		{
-			public_meetings += *ideaEffectMapper.getPublic_meetingsFromIdea(idea);
-			appliedIdeas["public_meetings"]++;
-		}
-		if (ideaEffectMapper.getPress_rightsFromIdea(idea))
-		{
-			press_rights += *ideaEffectMapper.getPress_rightsFromIdea(idea);
-			appliedIdeas["press_rights"]++;
-		}
-		if (ideaEffectMapper.getTrade_unionsFromIdea(idea))
-		{
-			trade_unions += *ideaEffectMapper.getTrade_unionsFromIdea(idea);
-			appliedIdeas["trade_unions"]++;
-		}
-		if (ideaEffectMapper.getPolitical_partiesFromIdea(idea))
-		{
-			political_parties += *ideaEffectMapper.getPolitical_partiesFromIdea(idea);
-			appliedIdeas["political_parties"]++;
-		}
-
-		// One for the Capitalist on his cushy throne
-		if (ideaEffectMapper.getLiteracyFromIdea(idea))
-		{
-			literacy += *ideaEffectMapper.getLiteracyFromIdea(idea);
-			appliedIdeas["literacy"]++;
-		}
+		const auto& effect = getEffect(ideaEffectMapper, idea);
+		if (!effect)
+			continue;
+		total += *effect;
+		++appliedIdeas;
 	}
-
-	// We actually need the averages, so.
-
-	if (appliedIdeas["army"])
-		army /= appliedIdeas["army"];
-	if (appliedIdeas["commerce"])
-		commerce /= appliedIdeas["commerce"];
-	if (appliedIdeas["culture"])
-		culture /= appliedIdeas["culture"];
-	if (appliedIdeas["industry"])
-		industry /= appliedIdeas["industry"];
-	if (appliedIdeas["navy"])
-		navy /= appliedIdeas["navy"];
-
-	if (appliedIdeas["slavery"])
-		slavery /= appliedIdeas["slavery"];
-	if (appliedIdeas["upper_house_composition"])
-		upper_house_composition /= appliedIdeas["upper_house_composition"];
-	if (appliedIdeas["vote_franchise"])
-		vote_franchise /= appliedIdeas["vote_franchise"];
-	if (appliedIdeas["voting_system"])
-		voting_system /= appliedIdeas["voting_system"];
-	if (appliedIdeas["public_meetings"])
-		public_meetings /= appliedIdeas["public_meetings"];
-	if (appliedIdeas["press_rights"])
-		press_rights /= appliedIdeas["press_rights"];
-	if (appliedIdeas["trade_unions"])
-		trade_unions /= appliedIdeas["trade_unions"];
-	if (appliedIdeas["political_parties"])
-		political_parties /= appliedIdeas["political_parties"];
-
-	if (appliedIdeas["liberty"])
-		liberty /= appliedIdeas["liberty"];
-	if (appliedIdeas["equality"])
-		equality /= appliedIdeas["equality"];
-	if (appliedIdeas["order"])
-		order /= appliedIdeas["order"];
-	if (appliedIdeas["literacy"])
-		literacy /= appliedIdeas["literacy"];
-
-	if (appliedIdeas["reactionary"])
-		reactionary /= appliedIdeas["reactionary"];
-	if (appliedIdeas["liberal"])
-		liberal /= appliedIdeas["liberal"];
+	return appliedIdeas ? total / appliedIdeas : 0;
 }
 
 void EU4::Country::determineLibertyDesire()
@@ -433,62 +359,37 @@ void EU4::Country::determineLibertyDesire()
 		return;
 
 	const auto& relationship = relations.find(overlord);
-	if (relationship != relations.end())
+	if (relationship == relations.end())
+		return;
+
+	static const std::map<std::string, double> attitudeLibertyDesires = {
+		 {"attitude_rebellious", 95.0},
+		 {"attitude_disloyal", 90.0},
+		 {"attitude_disloyal_vassal", 90.0}, // _vassal for pre-1.14 games
+		 {"attitude_outraged", 85.0},
+		 {"attitude_rivalry", 80.0},
+		 {"attitude_hostile", 75.0},
+		 {"attitude_threatened", 65.0},
+		 {"attitude_neutral", 50.0},
+		 {"attitude_defensive", 35.0},
+		 {"attitude_domineering", 20.0},
+		 {"attitude_protective", 15.0},
+		 {"attitude_allied", 10.0},
+		 {"attitude_friendly", 10.0},
+		 {"attitude_loyal", 5.0},
+		 {"attitude_overlord", 5.0},
+		 {"attitude_vassal", 5.0}, // _vassal for pre-1.14 games
+	};
+
+	const auto& attitude = relationship->second.getAttitude();
+	if (const auto& desire = attitudeLibertyDesires.find(attitude); desire != attitudeLibertyDesires.end())
 	{
-		const auto& attitude = relationship->second.getAttitude();
-		if (attitude == "attitude_rebellious")
-		{
-			libertyDesire = 95.0;
-		}
-		else if (attitude == "attitude_disloyal" || attitude == "attitude_disloyal_vassal") // _vassal for pre-1.14 games
-		{
-			libertyDesire = 90.0;
-		}
-		else if (attitude == "attitude_outraged")
-		{
-			libertyDesire = 85.0;
-		}
-		else if (attitude == "attitude_rivalry")
-		{
-			libertyDesire = 80.0;
-		}
-		else if (attitude == "attitude_hostile")
-		{
-			libertyDesire = 75.0;
-		}
-		else if (attitude == "attitude_threatened")
-		{
-			libertyDesire = 65.0;
-		}
-		else if (attitude == "attitude_neutral")
-		{
-			libertyDesire = 50.0;
-		}
-		else if (attitude == "attitude_defensive")
-		{
-			libertyDesire = 35.0;
-		}
-		else if (attitude == "attitude_domineering")
-		{
-			libertyDesire = 20.0;
-		}
-		else if (attitude == "attitude_protective")
-		{
-			libertyDesire = 15.0;
-		}
-		else if (attitude == "attitude_allied" || attitude == "attitude_friendly")
-		{
-			libertyDesire = 10.0;
-		}
-		else if (attitude == "attitude_loyal" || attitude == "attitude_overlord" || attitude == "attitude_vassal") // _vassal for pre-1.14 games
-		{
-			libertyDesire = 5.0;
-		}
-		else
-		{
-			Log(LogLevel::Warning) << "Unknown attitude type " << attitude << " while setting liberty desire for " << tag;
-			libertyDesire = 95.0;
-		}
+		libertyDesire = desire->second;
+	}
+	else
+	{
+		Log(LogLevel::Warning) << "Unknown attitude type " << attitude << " while setting liberty desire for " << tag;
+		libertyDesire = 95.0;
 	}
 }
 
@@ -571,24 +472,7 @@ void EU4::Country::resolveRegimentTypes(const mappers::UnitTypeMapper& unitTypeM
 void EU4::Country::buildManufactoryCount(const std::map<std::string, std::shared_ptr<Country>>& theCountries)
 {
 	for (const auto& province: provinces)
-	{
-		if (province->hasBuilding("weapons"))
-			++mfgCount;
-		if (province->hasBuilding("wharf"))
-			++mfgCount;
-		if (province->hasBuilding("textile"))
-			++mfgCount;
-		if (province->hasBuilding("plantations"))
-			++mfgCount;
-		if (province->hasBuilding("tradecompany"))
-			++mfgCount;
-		if (province->hasBuilding("farm_estate"))
-			++mfgCount;
-		if (province->hasBuilding("mills"))
-			++mfgCount;
-		if (province->hasBuilding("furnace"))
-			mfgCount += 3;
-	}
+		mfgCount += province->getManufactoryCount();
 	if (!overlord.empty())
 	{
 		const auto transferCount = mfgCount - lround(mfgCount / 2);
