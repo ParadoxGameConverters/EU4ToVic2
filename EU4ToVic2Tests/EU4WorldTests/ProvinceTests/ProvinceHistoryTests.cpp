@@ -195,6 +195,23 @@ TEST(EU4World_Province_HistoryTests, popRatiosCanBeConstructed)
 	ASSERT_NEAR(1, pop1.getLowerRatio() + pop2.getLowerRatio() + pop3.getLowerRatio() + pop4.getLowerRatio(), 0.001);
 }
 
+TEST(EU4World_Province_HistoryTests, conversionToNoReligionIsIgnored)
+{
+	std::stringstream input;
+	input << "culture = shawnee\n";
+	input << "religion = totemism\n";
+	input << "1582.9.14 = { religion = noreligion }\n";
+	input << "1627.8.31 = { religion = anglican }\n";
+	EU4::ProvinceHistory theHistory(input);
+	theHistory.buildPopRatios(0.0025);
+
+	const auto& popRatios = theHistory.getPopRatios();
+
+	ASSERT_EQ(2, popRatios.size());
+	ASSERT_EQ("totemism", popRatios[0].getReligion());
+	ASSERT_EQ("anglican", popRatios[1].getReligion());
+}
+
 TEST(EU4World_Province_HistoryTests, startingCultureCanBeOverridden)
 {
 	std::stringstream input;

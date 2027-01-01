@@ -1085,7 +1085,7 @@ void V2::World::convertProvinces(const EU4::World& sourceWorld, const mappers::T
 			Log(LogLevel::Warning) << "Province " << provinceID << " owner " << province->getOwner() << " has no country.";
 			continue;
 		}
-		if (isAfricaResettable(*ownerCountry->second, eu4ProvinceNumbers, techGroupsMapper, eu4Regions))
+		if (isAfricaResettable(*ownerCountry->second, eu4ProvinceNumbers, techGroupsMapper, sourceWorld))
 		{
 			province->sterilizeProvince();
 			continue;
@@ -1153,7 +1153,7 @@ bool V2::World::assignOwnership(Province& province, const std::set<int>& eu4Prov
 bool V2::World::isAfricaResettable(const Country& owner,
 	 const std::set<int>& eu4ProvinceNumbers,
 	 const mappers::TechGroupsMapper& techGroupsMapper,
-	 const EU4::Regions& eu4Regions) const
+	 const EU4::World& sourceWorld) const
 {
 	if (theConfiguration.getAfricaReset() != Configuration::AFRICARESET::ResetAfrica)
 		return false;
@@ -1161,7 +1161,12 @@ bool V2::World::isAfricaResettable(const Country& owner,
 		return false;
 
 	// A single match will trip the province into sterilization.
-	return std::ranges::any_of(eu4ProvinceNumbers, [this, &eu4Regions](const int eu4ProvinceID) {
+	return std::ranges::any_of(eu4ProvinceNumbers, [this, &sourceWorld](const int eu4ProvinceID) {
+		// Wastelands have no owner, and often no area or region either.
+		if (sourceWorld.getProvince(eu4ProvinceID)->getOwnerString().empty())
+			return false;
+
+		const auto& eu4Regions = sourceWorld.getRegions();
 		const auto& areaName = eu4Regions.getParentAreaName(eu4ProvinceID);
 		const auto& regionName = eu4Regions.getParentRegionName(eu4ProvinceID);
 		const auto& superRegionName = eu4Regions.getParentSuperRegionName(eu4ProvinceID);

@@ -66,7 +66,7 @@ V2::Country prepCountry()
 }
 
 // Initializes CRO from EU4 CRO with the given save data. Idea effects are on a scale from 0 to 10, 5 being neutral.
-V2::Country prepCountry(const std::string& eu4Input, const std::string& ideaEffects = {}, const bool revolutionary = false)
+V2::Country prepCountry(const std::string& eu4Input, const std::string& ideaEffects = {}, const bool revolutionary = false, const bool landed = false)
 {
 	std::stringstream ideaInput;
 	ideaInput << ideaEffects;
@@ -75,6 +75,9 @@ V2::Country prepCountry(const std::string& eu4Input, const std::string& ideaEffe
 	eu4CountriesInput << "CRO = { " << eu4Input << " } TUR = { }\n";
 	const EU4::Countries eu4Countries(GameVersion("1.37"), eu4CountriesInput, ideaEffectMapper);
 	eu4Countries.getTheCountries().at("CRO")->viveLaRevolution(revolutionary);
+	std::stringstream provinceInput;
+	if (landed)
+		eu4Countries.getTheCountries().at("CRO")->addProvince(std::make_shared<EU4::Province>("-131", provinceInput));
 
 	std::stringstream titleInput;
 	std::stringstream regionsInput;
@@ -177,6 +180,23 @@ TEST(V2World_CountryTests, countryIsInitializedFromEU4)
 	ASSERT_THAT(history, HasSubstr("set_country_flag = eu4_country_CRO\n"));
 	auto relations = country;
 	ASSERT_EQ(-100, relations.getRelation("TUR").getRelations());
+}
+
+TEST(V2World_CountryTests, onlyLandedCountriesWarnAboutMissingReligion)
+{
+	const auto logFor = [](const bool landed) {
+		const std::stringstream log;
+		auto* stdOutBuf = std::cout.rdbuf();
+		std::cout.rdbuf(log.rdbuf());
+		const auto country = prepCountry("primary_culture = croatian", {}, false, landed);
+		std::cout.rdbuf(stdOutBuf);
+
+		EXPECT_THAT(outputHistory(country), HasSubstr("religion = dummy_religion\n")); // Resolved in game.
+		return log.str();
+	};
+
+	EXPECT_THAT(logFor(true), HasSubstr("No religion mapping defined for"));
+	EXPECT_THAT(logFor(false), Not(HasSubstr("No religion mapping defined for")));
 }
 
 TEST(V2World_CountryTests, schoolsAndProtestantismImproveLiteracy)

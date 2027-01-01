@@ -118,7 +118,7 @@ class World
 	[[nodiscard]] bool isAfricaResettable(const Country& owner,
 		 const std::set<int>& eu4ProvinceNumbers,
 		 const mappers::TechGroupsMapper& techGroupsMapper,
-		 const EU4::Regions& eu4Regions) const;
+		 const EU4::World& sourceWorld) const;
 	void initializeCountries(const EU4::World& sourceWorld, const mappers::IdeaEffectMapper& ideaEffectMapper);
 	void convertNationalValues();
 	static void assignNationalValue(const std::string& nationalValue,
