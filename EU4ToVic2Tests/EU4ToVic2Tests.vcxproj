@@ -233,6 +233,8 @@
     <ClCompile Include="EU4WorldTests\CountryTests\EU4CountriesTests.cpp" />
     <ClCompile Include="EU4WorldTests\RegionsTests\SuperRegionsTests.cpp" />
     <ClCompile Include="MapperTests\RGORandomization\BucketListTests.cpp" />
+    <ClCompile Include="MapperTests\Pops\PopShapingRegionsTests.cpp" />
+    <ClCompile Include="MapperTests\Pops\PopShapingRegionTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Mocks\Vic2CountryMock.h" />

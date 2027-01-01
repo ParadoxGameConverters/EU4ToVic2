@@ -119,7 +119,7 @@ class Province
 		 bool hreDecentralized,
 		 const std::optional<std::string>& v2HreTag);
 	void doCreatePops(double popWeightRatio,
-		 Country* _owner,
+		 const Country& _owner,
 		 CIV_ALGORITHM popConversionAlgorithm,
 		 const mappers::ProvinceMapper& provinceMapper,
 		 const mappers::CustomPopShaping& popShapeTypes);
@@ -182,12 +182,12 @@ class Province
 		 const mappers::Continents& continentsMapper,
 		 const mappers::ReligionMapper& religionMapper);
 	pop_points getPopPoints_1(const Demographic& demographic, double newPopulation,
-		 const Country* _owner) const; // EU4 1.0-1.11
+		 const Country& _owner) const; // EU4 1.0-1.11
 	pop_points getPopPoints_2(const Demographic& demographic, double newPopulation,
-		 const Country* _owner) const; // EU4 1.12 and newer
+		 const Country& _owner) const; // EU4 1.12 and newer
 	void createPops(const Demographic& demographic,
 		 double popWeightRatio,
-		 const Country* _owner,
+		 const Country& _owner,
 		 CIV_ALGORITHM popConversionAlgorithm,
 		 const mappers::ProvinceMapper& provinceMapper,
 		 const mappers::CustomPopShaping& popShapeTypes);

@@ -102,7 +102,7 @@ double V2::State::getMfgRatio() const
 void V2::State::rebuildNavalBase()
 {
 	// Only one naval base in a state
-	std::shared_ptr<Province> prov = nullptr;
+	std::shared_ptr<Province> prov;
 	auto level = 0;
 	for (const auto& province: provinces)
 	{
