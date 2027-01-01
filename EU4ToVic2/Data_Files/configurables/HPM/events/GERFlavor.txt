@@ -1912,6 +1912,7 @@ country_event = {
                 }
             }
         }
+        NOT = { has_country_flag = vic2_country_GER }
     }
 
     mean_time_to_happen = {
@@ -1925,6 +1926,8 @@ country_event = {
             remove_core = THIS
             add_core = GER
         }
+        set_country_flag = vic2_country_GER
+        set_country_flag = formed_nation
         change_tag = GER
         add_accepted_culture = north_german
         add_accepted_culture = south_german
@@ -2025,6 +2028,7 @@ country_event = {
                 }
             }
         }
+        NOT = { has_country_flag = vic2_country_ERF }
     }
 
     mean_time_to_happen = {
@@ -2055,6 +2059,8 @@ country_event = {
             }
             add_core = ERF
         }
+        set_country_flag = vic2_country_ERF
+        set_country_flag = formed_nation
         change_tag = ERF
         any_pop = {
             limit = {

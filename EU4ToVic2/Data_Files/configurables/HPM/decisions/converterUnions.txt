@@ -1,3 +1,8 @@
+# Formations must not loop (A forms B, B forms A, each time for prestige), so every one of them is guarded by country flags,
+# which stay with the country when its tag changes:
+# - vic2_country_XXX: the country is or has been XXX. The converter sets it for the starting tag, a formation for the new one.
+# - restored_XXX: used instead where a country may regain the tag it started with after falling apart, but only once.
+# - formed_nation: the country formed something by decision, so events in nationalconverter.txt leave its tag alone.
 political_decisions = {
 	nogovernment = { #Fallback for "no gov converted, whoopsie"
 		picture = the_first_vatican_council
@@ -50,6 +55,7 @@ political_decisions = {
 			NOT = { tag = SPQ }
 			NOT = { tag = BYZ }
 			NOT = { tag = PAP }
+			NOT = { has_country_flag = restored_SIC }
 		}
 
 		allow = {
@@ -84,6 +90,8 @@ political_decisions = {
 				remove_core = THIS
 				add_core = SIC
 			}
+			set_country_flag = restored_SIC
+			set_country_flag = formed_nation
 			change_tag = SIC
 			random_country = {
 				limit = {
@@ -114,6 +122,7 @@ political_decisions = {
 		potential = {
 			has_country_flag = vic2_country_KHA
 			NOT = { exists = MGL }
+			NOT = { has_country_flag = vic2_country_MGL }
 		}
 
 		allow = {
@@ -128,6 +137,8 @@ political_decisions = {
 				remove_core = THIS 
 				add_core = MGL
 			}
+			set_country_flag = vic2_country_MGL
+			set_country_flag = formed_nation
 			change_tag = MGL
 		}
 		ai_will_do = {
@@ -706,6 +717,7 @@ political_decisions = {
 			NOT = {
 				exists = CHI
 			}
+			NOT = { has_country_flag = vic2_country_CHI }
 		}	
 		allow = {
 			war = no
@@ -746,6 +758,8 @@ political_decisions = {
 			any_owned = {
 				add_core = CHI
 			}			
+			set_country_flag = vic2_country_CHI
+			set_country_flag = formed_nation
 			change_tag = CHI
 		}
 		ai_will_do = {
@@ -761,6 +775,7 @@ political_decisions = {
 				tag = FRA
 				tag = SPQ
 			}
+			NOT = { has_country_flag = vic2_country_NET }
 		}	
 		allow = {
 			war = no
@@ -797,6 +812,8 @@ political_decisions = {
 				add_core = NET
 			}			
 			
+			set_country_flag = vic2_country_NET
+			set_country_flag = formed_nation
 			change_tag = NET
 		}
 		ai_will_do = {
@@ -825,6 +842,7 @@ political_decisions = {
 					FLA = { exists = no }
 				}
 			}
+			NOT = { has_country_flag = restored_BEL }
 		}	
 		allow = {
 			war = no
@@ -861,6 +879,8 @@ political_decisions = {
 				add_core = BEL
 			}			
 			
+			set_country_flag = restored_BEL
+			set_country_flag = formed_nation
 			change_tag = BEL
 		}
 		ai_will_do = {
@@ -881,6 +901,7 @@ political_decisions = {
 				tag = CAT
 				tag = SPQ
 			}
+			NOT = { has_country_flag = vic2_country_SPA }
 		}	
 		allow = {
 			war = no
@@ -932,6 +953,8 @@ political_decisions = {
 				remove_core = SPC #Carlist Spain
 			}			
 			
+			set_country_flag = vic2_country_SPA
+			set_country_flag = formed_nation
 			change_tag = SPA
 		}
 		ai_will_do = {
@@ -950,6 +973,7 @@ political_decisions = {
 				tag = CRI
 				tag = SPQ
 			}
+			NOT = { has_country_flag = vic2_country_UKR }
 		}	
 		allow = {
 			war = no
@@ -983,6 +1007,8 @@ political_decisions = {
 				add_core = UKR
 			}			
 			
+			set_country_flag = vic2_country_UKR
+			set_country_flag = formed_nation
 			change_tag = UKR
 		}
 		ai_will_do = {
@@ -998,6 +1024,7 @@ political_decisions = {
 				tag = USA
 			}
 			primary_culture = filipino
+			NOT = { has_country_flag = vic2_country_PHL }
 		}	
 		allow = {
 			war = no
@@ -1045,6 +1072,8 @@ political_decisions = {
 				add_core = PHL
 			}			
 			
+			set_country_flag = vic2_country_PHL
+			set_country_flag = formed_nation
 			change_tag = PHL
 		}
 		ai_will_do = {
@@ -1058,6 +1087,7 @@ political_decisions = {
 			NOT = {
 				exists = MLY
 			}
+			NOT = { has_country_flag = vic2_country_MLY }
 		}
 		
 		allow = {
@@ -1091,6 +1121,8 @@ political_decisions = {
 				add_core = MLY
 			}			
 			
+			set_country_flag = vic2_country_MLY
+			set_country_flag = formed_nation
 			change_tag = MLY
 		}
 		ai_will_do = {
@@ -1110,6 +1142,7 @@ political_decisions = {
 				tag = TEX
 				tag = CAL
 			}
+			NOT = { has_country_flag = vic2_country_USA }
 		}	
 		allow = {
 			war = no
@@ -1145,6 +1178,8 @@ political_decisions = {
 				add_core = USA
 			}			
 			
+			set_country_flag = vic2_country_USA
+			set_country_flag = formed_nation
 			change_tag = USA
 		}
 		ai_will_do = {
@@ -1162,6 +1197,7 @@ political_decisions = {
 			NOT = {
 				exists = SAF
 			}
+			NOT = { has_country_flag = vic2_country_SAF }
 		}	
 		allow = {
 			war = no
@@ -1214,6 +1250,8 @@ political_decisions = {
 				add_core = SAF
 			}			
 			
+			set_country_flag = vic2_country_SAF
+			set_country_flag = formed_nation
 			change_tag = SAF
 		}
 		ai_will_do = {
@@ -1227,6 +1265,7 @@ political_decisions = {
 			NOT = {
 				exists = MAD
 			}
+			NOT = { has_country_flag = vic2_country_MAD }
 		}	
 		allow = {
 			war = no
@@ -1259,6 +1298,8 @@ political_decisions = {
 				add_core = MAD
 			}			
 			
+			set_country_flag = vic2_country_MAD
+			set_country_flag = formed_nation
 			change_tag = MAD
 		}
 		ai_will_do = {
@@ -1276,6 +1317,7 @@ political_decisions = {
 			has_country_flag = celestial_emperor
 			NOT = { exists = CHI }
 			NOT = { year = 1880 }
+			NOT = { has_country_flag = vic2_country_CHI }
 		}
 		allow = {
 			OR = {
@@ -1291,6 +1333,8 @@ political_decisions = {
 			}
 		}
 		effect = {
+			set_country_flag = vic2_country_CHI
+			set_country_flag = formed_nation
 			change_tag = CHI
 			clr_country_flag = celestial_emperor
 			any_country = {
@@ -1353,6 +1397,7 @@ political_decisions = {
 				accepted_culture = zzz_religion_ibadi
 				accepted_culture = zzz_religion_kharijite
 			}
+			NOT = { has_country_flag = vic2_country_HYD }
 		}	
 		allow = {
 			war = no
@@ -1365,6 +1410,8 @@ political_decisions = {
 				add_core = HYD
 			}			
 			
+			set_country_flag = vic2_country_HYD
+			set_country_flag = formed_nation
 			change_tag = HYD
 		}
 		ai_will_do = {
@@ -1381,6 +1428,7 @@ political_decisions = {
 			}
 			NOT = { tag = YUG }
 			NOT = { exists = SLO }
+			NOT = { has_country_flag = vic2_country_SLO }
 		}	
 		allow = {
 			war = no
@@ -1394,6 +1442,8 @@ political_decisions = {
 				add_core = SLO
 			}			
 			
+			set_country_flag = vic2_country_SLO
+			set_country_flag = formed_nation
 			change_tag = SLO
 		}
 		ai_will_do = {
@@ -1406,6 +1456,7 @@ political_decisions = {
 			has_country_flag = vic2_country_LTN
 			NOT = { exists = BYZ }
 			NOT = { exists = SPQ }
+			NOT = { has_country_flag = vic2_country_SPQ }
 		}	
 		allow = {
 			war = no
@@ -1419,6 +1470,8 @@ political_decisions = {
 				add_core = SPQ
 			}			
 			
+			set_country_flag = vic2_country_SPQ
+			set_country_flag = formed_nation
 			change_tag = SPQ
 		}
 		ai_will_do = {
@@ -1431,6 +1484,7 @@ political_decisions = {
 			primary_culture = lombard
 			NOT = { exists = LGB }
 			NOT = { exists = LOM }
+			NOT = { has_country_flag = vic2_country_LGB }
 		}
 
 		allow = {
@@ -1445,6 +1499,8 @@ political_decisions = {
 				remove_core = THIS
 				add_core = LGB
 			}
+			set_country_flag = vic2_country_LGB
+			set_country_flag = formed_nation
 			change_tag = LGB
 			random_country = {
 				limit = {
@@ -1558,6 +1614,7 @@ political_decisions = {
 				tag = ENL
 				tag = SCO
 			}
+			NOT = { has_country_flag = vic2_country_IRE }
 		}	
 		allow = {
 			war = no
@@ -1603,6 +1660,8 @@ political_decisions = {
 				add_core = IRE
 			}			
 			
+			set_country_flag = vic2_country_IRE
+			set_country_flag = formed_nation
 			change_tag = IRE
 		}
 		ai_will_do = {
@@ -1621,6 +1680,7 @@ political_decisions = {
 				tag = ITA
 				tag = MCD
 			}
+			NOT = { has_country_flag = vic2_country_GRE }
 		}	
 		allow = {
 			war = no
@@ -1665,6 +1725,8 @@ political_decisions = {
 				add_core = GRE
 			}			
 			
+			set_country_flag = vic2_country_GRE
+			set_country_flag = formed_nation
 			change_tag = GRE
 		}
 		ai_will_do = {
@@ -1691,6 +1753,7 @@ political_decisions = {
 				tag = CHI
 				tag = YUA
 			}
+			NOT = { has_country_flag = vic2_country_TKS }
 		}	
 		allow = {
 			war = no
@@ -1736,6 +1799,8 @@ political_decisions = {
 				add_core = TKS
 			}			
 			
+			set_country_flag = vic2_country_TKS
+			set_country_flag = formed_nation
 			change_tag = TKS
 			add_accepted_culture = turkmen
 			add_accepted_culture = uzbek
@@ -1755,6 +1820,7 @@ political_decisions = {
 				exists = OCC
 				tag = FRA
 			}
+			NOT = { has_country_flag = vic2_country_OCC }
 		}	
 		allow = {
 			war = no
@@ -1804,6 +1870,8 @@ political_decisions = {
 				remove_core = FRA
 			}			
 			
+			set_country_flag = vic2_country_OCC
+			set_country_flag = formed_nation
 			change_tag = OCC
 		}
 		ai_will_do = {
@@ -1821,6 +1889,7 @@ political_decisions = {
 				tag = SPA
 				tag = SPC
 			}
+			NOT = { has_country_flag = vic2_country_SUE }
 		}	
 		allow = {
 			war = no
@@ -1858,6 +1927,8 @@ political_decisions = {
 				remove_core = SPC
 			}			
 			
+			set_country_flag = vic2_country_SUE
+			set_country_flag = formed_nation
 			change_tag = SUE
 		}
 		ai_will_do = {
@@ -1874,6 +1945,7 @@ political_decisions = {
 				tag = SPA
 				tag = SPC
 			}
+			NOT = { has_country_flag = vic2_country_VGO }
 		}	
 		allow = {
 			war = no
@@ -1910,6 +1982,8 @@ political_decisions = {
 				remove_core = SPC
 			}			
 			
+			set_country_flag = vic2_country_VGO
+			set_country_flag = formed_nation
 			change_tag = VGO
 		}
 		ai_will_do = {
@@ -1925,6 +1999,7 @@ political_decisions = {
 				tag = RUS
 				tag = SLA
 			}
+			NOT = { has_country_flag = vic2_country_SIB }
 		}	
 		allow = {
 			war = no
@@ -1960,6 +2035,8 @@ political_decisions = {
 				remove_core = SLA
 			}			
 			
+			set_country_flag = vic2_country_SIB
+			set_country_flag = formed_nation
 			change_tag = SIB
 		}
 		ai_will_do = {
@@ -1971,6 +2048,7 @@ political_decisions = {
 		potential = {
 			capital_scope = { is_core = IDO }
 			NOT = { exists = IDO }
+			NOT = { has_country_flag = vic2_country_IDO }
 		}
 		allow = {
 			war = no
@@ -2001,6 +2079,8 @@ political_decisions = {
 				add_core = IDO
 			}			
 			
+			set_country_flag = vic2_country_IDO
+			set_country_flag = formed_nation
 			change_tag = IDO
 			add_accepted_culture = thai
 			add_accepted_culture = vietnamese
@@ -2024,6 +2104,7 @@ political_decisions = {
 				tag = ENG
 				tag = ENL
 			}
+			NOT = { has_country_flag = vic2_country_AES }
 		}	
 		allow = {
 			war = no
@@ -2060,6 +2141,8 @@ political_decisions = {
 				remove_core = ENL
 			}			
 			
+			set_country_flag = vic2_country_AES
+			set_country_flag = formed_nation
 			change_tag = AES
 		}
 		ai_will_do = {
@@ -2074,6 +2157,7 @@ political_decisions = {
 				exists = FRK
 				tag = FRA
 			}
+			NOT = { has_country_flag = vic2_country_FRK }
 		}	
 		allow = {
 			war = no
@@ -2108,6 +2192,8 @@ political_decisions = {
 				remove_core = FRA
 			}			
 			
+			set_country_flag = vic2_country_FRK
+			set_country_flag = formed_nation
 			change_tag = FRK
 		}
 		ai_will_do = {
@@ -2121,6 +2207,7 @@ political_decisions = {
 			NOT = {
 				exists = ENR
 			}
+			NOT = { has_country_flag = vic2_country_ENR }
 		}
 		
 		allow = {
@@ -2153,6 +2240,8 @@ political_decisions = {
 				add_core = ENR
 			}			
 			
+			set_country_flag = vic2_country_ENR
+			set_country_flag = formed_nation
 			change_tag = ENR
 		}
 		ai_will_do = {
@@ -2166,6 +2255,7 @@ political_decisions = {
 			NOT = {
 				exists = FRR
 			}
+			NOT = { has_country_flag = vic2_country_FRR }
 		}
 		
 		allow = {
@@ -2198,6 +2288,8 @@ political_decisions = {
 				add_core = FRR
 			}			
 			
+			set_country_flag = vic2_country_FRR
+			set_country_flag = formed_nation
 			change_tag = FRR
 		}
 		ai_will_do = {
@@ -2211,6 +2303,7 @@ political_decisions = {
 			NOT = {
 				exists = AUR
 			}
+			NOT = { has_country_flag = vic2_country_AUR }
 		}
 		
 		allow = {
@@ -2243,6 +2336,8 @@ political_decisions = {
 				add_core = AUR
 			}			
 			
+			set_country_flag = vic2_country_AUR
+			set_country_flag = formed_nation
 			change_tag = AUR
 		}
 		ai_will_do = {
@@ -2264,6 +2359,7 @@ political_decisions = {
 			NOT = { tag = SPC }
 			NOT = { tag = FRA }
 			NOT = { tag = SPQ }
+			NOT = { has_country_flag = vic2_country_BSQ }
 		}
 		allow = {
 			war = no
@@ -2294,6 +2390,8 @@ political_decisions = {
 				add_core = BSQ
 				remove_core = SPA
 			}
+			set_country_flag = vic2_country_BSQ
+			set_country_flag = formed_nation
 			change_tag = BSQ
 		}
 		
@@ -2311,6 +2409,7 @@ political_decisions = {
 				capital = 1327
 			}
 			NOT = { exists = NEP }
+			NOT = { has_country_flag = vic2_country_NEP }
 		}	
 		allow = {
 			war = no
@@ -2324,6 +2423,8 @@ political_decisions = {
 			any_owned = {
 				add_core = NEP
 			}		
+			set_country_flag = vic2_country_NEP
+			set_country_flag = formed_nation
 			change_tag = NEP
 		}
 		ai_will_do = {
@@ -2346,6 +2447,7 @@ political_decisions = {
 				tag = TIM
 				tag = ISL
 			}
+			NOT = { has_country_flag = vic2_country_PER }
 		}	
 		allow = {
 			war = no
@@ -2364,6 +2466,8 @@ political_decisions = {
 		
 		effect = {
 			prestige = 10
+			set_country_flag = vic2_country_PER
+			set_country_flag = formed_nation
 			change_tag = PER
 			capital = 1121 #Tehran
 			any_country = {
@@ -2400,6 +2504,7 @@ political_decisions = {
 				tag = SYR
 				tag = ISL
 			}
+			NOT = { has_country_flag = vic2_country_SRN }
 		}	
 		allow = {
 			war = no
@@ -2432,6 +2537,8 @@ political_decisions = {
 				add_core = SRN
 			}			
 			
+			set_country_flag = vic2_country_SRN
+			set_country_flag = formed_nation
 			change_tag = SRN
 		}
 		ai_will_do = {
@@ -2540,6 +2647,7 @@ political_decisions = {
 					}
 				}
 			}
+			NOT = { has_country_flag = vic2_country_LVN }
 		}	
 		allow = {
 			war = no
@@ -2564,6 +2672,8 @@ political_decisions = {
 			VEN = {
 				all_core = { add_core = LVN }
 			}
+			set_country_flag = vic2_country_LVN
+			set_country_flag = formed_nation
 			change_tag = LVN
 			LVN = {
 				add_accepted_culture = lombard
@@ -2713,6 +2823,7 @@ political_decisions = {
 				exists = ITA
 			}
 			NOT = { tag = SPQ }
+			NOT = { has_country_flag = vic2_country_ITP }
 		}
 		
 		allow = {
@@ -2759,6 +2870,8 @@ political_decisions = {
 					add_core = ITP
 				}
 			}
+			set_country_flag = vic2_country_ITP
+			set_country_flag = formed_nation
 			change_tag = ITP
 			capital = 749
 			add_accepted_culture = north_italian
@@ -2824,6 +2937,7 @@ political_decisions = {
 				primary_culture = bazramani
 			}
 			NOT = { exists = SPQ }
+			NOT = { has_country_flag = vic2_country_SPQ }
 		}
 		
 		allow = {
@@ -2881,6 +2995,8 @@ political_decisions = {
 				remove_core = BYZ
 				remove_core = HLR
 			}
+			set_country_flag = vic2_country_SPQ
+			set_country_flag = formed_nation
 			change_tag = SPQ
 			capital = 749
 			add_accepted_culture = latin
@@ -2913,6 +3029,7 @@ political_decisions = {
 				tag = ARA
 				tag = ISL
 			}
+			NOT = { has_country_flag = vic2_country_YEM }
 		}	
 		allow = {
 			war = no
@@ -2923,6 +3040,8 @@ political_decisions = {
 		effect = {
 			prestige = 5
 			any_owned = { add_core = YEM }
+			set_country_flag = vic2_country_YEM
+			set_country_flag = formed_nation
 			change_tag = YEM
 			capital = 1412 #Aden
 		}
@@ -2943,6 +3062,7 @@ political_decisions = {
 				exists = BUR
 				tag = SHA
 			}
+			NOT = { has_country_flag = vic2_country_BUR }
 		}	
 		allow = {
 			war = no
@@ -2960,6 +3080,8 @@ political_decisions = {
 		
 		effect = {
 			prestige = 10
+			set_country_flag = vic2_country_BUR
+			set_country_flag = formed_nation
 			change_tag = BUR
 			any_country = {
 				limit = {
@@ -2991,6 +3113,7 @@ political_decisions = {
 				tag = BUR
 				exists = SHA
 			}
+			NOT = { has_country_flag = vic2_country_SHA }
 		}	
 		allow = {
 			war = no
@@ -3022,6 +3145,8 @@ political_decisions = {
 				add_core = SHA
 			}			
 			
+			set_country_flag = vic2_country_SHA
+			set_country_flag = formed_nation
 			change_tag = SHA
 		}
 		ai_will_do = {
@@ -3038,6 +3163,7 @@ political_decisions = {
 			}
 			NOT = { exists = LBY }
 			civilized = yes
+			NOT = { has_country_flag = vic2_country_LBY }
 		}	
 		allow = {
 			war = no
@@ -3055,6 +3181,8 @@ political_decisions = {
 				add_core = LBY
 			}			
 			
+			set_country_flag = vic2_country_LBY
+			set_country_flag = formed_nation
 			change_tag = LBY
 		}
 		ai_will_do = {
@@ -3068,6 +3196,7 @@ political_decisions = {
 			NOT = { exists = KNY }
 			civilized = yes
 			tag = SWA
+			NOT = { has_country_flag = vic2_country_KNY }
 		}	
 		allow = {
 			war = no
@@ -3080,6 +3209,8 @@ political_decisions = {
 				add_core = KNY
 				remove_core = SWA
 			}
+			set_country_flag = vic2_country_KNY
+			set_country_flag = formed_nation
 			change_tag = KNY
 		}
 		ai_will_do = {
@@ -3129,6 +3260,7 @@ political_decisions = {
 			NOT = {
 				exists = WSF
 			}
+			NOT = { has_country_flag = vic2_country_WSF }
 		}	
 		allow = {
 			war = no
@@ -3187,6 +3319,8 @@ political_decisions = {
 				add_core = WSF
 			}
 			all_core = { remove_core = THIS }
+			set_country_flag = vic2_country_WSF
+			set_country_flag = formed_nation
 			change_tag = WSF
 			any_country = {
 				limit = {
@@ -3275,6 +3409,7 @@ political_decisions = {
 				tag = GBR
 				tag = SPQ
 			}
+			NOT = { has_country_flag = vic2_country_CEL }
 		}	
 		allow = {
 			war = no
@@ -3311,6 +3446,8 @@ political_decisions = {
 			add_accepted_culture = welsh
 			add_accepted_culture = breton
 			
+			set_country_flag = vic2_country_CEL
+			set_country_flag = formed_nation
 			change_tag = CEL
 		}
 		ai_will_do = {
@@ -3329,6 +3466,7 @@ political_decisions = {
 				is_secondary_power = yes
 			}
 			number_of_states = 5
+			NOT = { has_country_flag = vic2_country_TAR }
 		}	
 		allow = {
 			war = no
@@ -3344,6 +3482,8 @@ political_decisions = {
 			all_core = {
 				add_core = TAR
 			}
+			set_country_flag = vic2_country_TAR
+			set_country_flag = formed_nation
 			change_tag = TAR
 		}
 		ai_will_do = {

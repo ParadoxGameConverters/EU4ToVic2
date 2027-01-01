@@ -42,6 +42,7 @@ political_decisions = {
                 tag = VNZ
             }
             NOT = { exists = GCO }
+            NOT = { has_country_flag = restored_GCO }
         }
 
         allow = {
@@ -145,6 +146,8 @@ political_decisions = {
                 }
                 country_event = 11101
             }
+            set_country_flag = restored_GCO
+            set_country_flag = formed_nation
             change_tag = GCO
         }
 

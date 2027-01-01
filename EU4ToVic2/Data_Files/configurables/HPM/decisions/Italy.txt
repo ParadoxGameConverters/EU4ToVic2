@@ -1155,6 +1155,7 @@ political_decisions = {
                     ai = yes
                 }
             }
+            NOT = { has_country_flag = restored_SAR }
         }
 
         allow = {
@@ -1192,6 +1193,8 @@ political_decisions = {
                 }
                 annex_to = THIS
             }
+            set_country_flag = restored_SAR
+            set_country_flag = formed_nation
             change_tag = SAR
             add_accepted_culture = south_italian
             any_pop = {

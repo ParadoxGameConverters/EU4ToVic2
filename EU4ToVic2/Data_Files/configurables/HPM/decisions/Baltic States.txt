@@ -7,6 +7,7 @@ political_decisions = {
             NOT = { tag = PLC }
             NOT = { has_global_flag = baltic_states_formed }
             NOT = { has_country_flag = post_colonial_country }
+            NOT = { has_country_flag = vic2_country_UBD }
         }
 
         allow = {
@@ -50,6 +51,8 @@ political_decisions = {
             add_accepted_culture = latvian
             remove_accepted_culture = russian
             remove_accepted_culture = north_german
+            set_country_flag = vic2_country_UBD
+            set_country_flag = formed_nation
             change_tag = UBD
             random_country = {
                 limit = {

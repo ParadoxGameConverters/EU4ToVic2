@@ -53,6 +53,7 @@ political_decisions = {
 		potential = {
 			tag = CPL
 			has_global_flag = congress_poland
+			NOT = { has_country_flag = restored_POL }
 		}	
 		allow = {
 			war = no
@@ -64,6 +65,8 @@ political_decisions = {
 			prestige = 10
 			clr_global_flag = congress_poland
 			any_owned = { limit = { is_core = CPL } remove_core = CPL add_core = POL }
+			set_country_flag = restored_POL
+			set_country_flag = formed_nation
 			change_tag = POL
 		}
 		ai_will_do = {
@@ -85,6 +88,7 @@ political_decisions = {
 				tag = TUR
 				tag = PER
 			}
+			NOT = { has_country_flag = vic2_country_TCA }
 		}
 		allow = {
 			war = no
@@ -145,6 +149,8 @@ political_decisions = {
 				add_core = TCA
 			}			
 			
+			set_country_flag = vic2_country_TCA
+			set_country_flag = formed_nation
 			change_tag = TCA
 			add_accepted_culture = georgian
 			add_accepted_culture = armenian
@@ -167,6 +173,7 @@ political_decisions = {
 				}
 			}
 			NOT = { year = 1837 }
+			NOT = { has_country_flag = vic2_country_CHI }
 		}	
 		allow = {
 			OR = {
@@ -189,6 +196,8 @@ political_decisions = {
 		
 		effect = {
 			any_owned = { limit = { is_core = QNG } remove_core = QNG add_core = CHI }
+			set_country_flag = vic2_country_CHI
+			set_country_flag = formed_nation
 			change_tag = CHI		
 		}
 		ai_will_do = {

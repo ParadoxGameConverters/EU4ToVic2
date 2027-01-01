@@ -27,6 +27,7 @@ political_decisions = {
                 capital_scope = { continent = oceania }
             }
            
+            NOT = { has_country_flag = vic2_country_SCA }
         }
        
         allow = {
@@ -62,6 +63,8 @@ political_decisions = {
                 }
 				all_core = { add_core = SCA }
 			}
+            set_country_flag = vic2_country_SCA
+            set_country_flag = formed_nation
             change_tag = SCA
             add_accepted_culture = swedish
             add_accepted_culture = danish
@@ -109,6 +112,7 @@ political_decisions = {
 					NOT = { has_country_flag = austrian_greater_germany }
 				}
 			}
+			NOT = { has_country_flag = vic2_country_SGF }
 		}	
 		allow = {
 			war = no
@@ -171,6 +175,8 @@ political_decisions = {
 					}
 				}
 			}
+			set_country_flag = vic2_country_SGF
+			set_country_flag = formed_nation
 			change_tag = SGF
 			any_country = {
 				limit = {
@@ -301,6 +307,7 @@ political_decisions = {
 			tag = AUS
 			NOT = { has_country_flag = austrian_greater_germany }
 			NOT = { has_country_flag = union_is_hre }
+			NOT = { has_country_flag = vic2_country_SGF }
 		}	
 		allow = {
 			war = no
@@ -358,6 +365,8 @@ political_decisions = {
 				add_core = GER
 				add_core = SGF
 			}
+			set_country_flag = vic2_country_SGF
+			set_country_flag = formed_nation
 			change_tag = SGF
 			any_country = {
 				limit = {
@@ -395,6 +404,7 @@ political_decisions = {
 				exists = NGF
 				tag = HLR
 			}
+			NOT = { has_country_flag = vic2_country_NGF }
 		}	
 		allow = {
 			war = no
@@ -441,6 +451,8 @@ political_decisions = {
 				}
 				add_core = NGF
 			}
+			set_country_flag = vic2_country_NGF
+			set_country_flag = formed_nation
 			change_tag = NGF
 			FRA_412 = { add_core = GER }
 			any_country = {
@@ -492,6 +504,7 @@ political_decisions = {
 				tag = WSF
 				tag = ENS
 			}
+			NOT = { has_country_flag = formed_cultural_union }
 		}
 		
 		allow = {
@@ -520,6 +533,8 @@ political_decisions = {
 		}
 		effect = {
 			prestige = 20
+			set_country_flag = formed_cultural_union
+			set_country_flag = formed_nation
 			change_tag = culture
 			any_country = {
 				limit = {
@@ -559,6 +574,7 @@ political_decisions = {
 			}
 			NOT = { exists = GER }
 			NOT = { has_country_flag = union_is_hre }
+			NOT = { has_country_flag = vic2_country_GER }
 		}
 		
 		allow = {
@@ -594,6 +610,8 @@ political_decisions = {
 				remove_core = THIS
 				add_core = GER
 			}
+			set_country_flag = vic2_country_GER
+			set_country_flag = formed_nation
 			change_tag = GER
 			add_accepted_culture = north_german
 			add_accepted_culture = south_german
@@ -724,6 +742,7 @@ political_decisions = {
 			tag = AUS
 			NOT = { exists = GER }
 			NOT = { has_country_flag = union_is_hre }
+			NOT = { has_country_flag = vic2_country_GER }
 		}
 		
 		allow = {
@@ -766,6 +785,8 @@ political_decisions = {
 				remove_core = THIS
 				add_core = GER
 			}
+			set_country_flag = vic2_country_GER
+			set_country_flag = formed_nation
 			change_tag = GER
 			add_accepted_culture = north_german
 			set_global_flag = 3hurrahs
@@ -879,6 +900,7 @@ political_decisions = {
 			NOT = { tag = SPQ }
 			NOT = { tag = PAP }
 			NOT = { tag = ITP }
+			NOT = { has_country_flag = vic2_country_ITA }
 		}
 		
 		allow = {
@@ -920,6 +942,8 @@ political_decisions = {
 		effect = {
 			prestige = 20
 			all_core = { remove_core = THIS }
+			set_country_flag = vic2_country_ITA
+			set_country_flag = formed_nation
 			change_tag = ITA
 			capital = 749
 			add_accepted_culture = north_italian
@@ -963,6 +987,7 @@ political_decisions = {
 				exists = HND
 				tag = HDU
 			}
+			NOT = { has_country_flag = vic2_country_HND }
 		}
 		
 		allow = {
@@ -1011,6 +1036,8 @@ political_decisions = {
 			all_core = { remove_core = THIS }
 			1303 = { add_core = HND }
 			1312 = { add_core = HND }
+			set_country_flag = vic2_country_HND
+			set_country_flag = formed_nation
 			change_tag = HND
 			any_country = {
 				limit = {
@@ -1048,6 +1075,7 @@ political_decisions = {
 				exists = HDU
 				tag = HND
 			}
+			NOT = { has_country_flag = vic2_country_HDU }
 		}
 		
 		allow = {
@@ -1094,6 +1122,8 @@ political_decisions = {
 		effect = {
 			prestige = 20
 			all_core = { remove_core = THIS remove_core = HND add_core = HDU }
+			set_country_flag = vic2_country_HDU
+			set_country_flag = formed_nation
 			change_tag = HDU
 			any_country = {
 				limit = {
@@ -1235,6 +1265,7 @@ political_decisions = {
 			NOT = {
 				exists = GCO
 			}
+			NOT = { has_country_flag = restored_GCO }
 		}	
 		allow = {
 			war = no
@@ -1307,6 +1338,8 @@ political_decisions = {
 			2202 = { add_core = GCO }
 			2203 = { add_core = GCO }
 
+			set_country_flag = restored_GCO
+			set_country_flag = formed_nation
 			change_tag = GCO
 		}
 		
@@ -1323,6 +1356,7 @@ unite_moldavia_wallachia = {
 			exists = WAL
 			exists = MOL
 			NOT = { exists = ROM }
+			NOT = { has_country_flag = vic2_country_ROM }
 		}
 
 		allow = {
@@ -1342,6 +1376,8 @@ unite_moldavia_wallachia = {
 
 		effect = {
 			prestige = 10
+			set_country_flag = vic2_country_ROM
+			set_country_flag = formed_nation
 			change_tag = ROM
 			random_country = {
 				limit = {
@@ -1377,6 +1413,7 @@ unite_moldavia_wallachia = {
 				exists = NGF
 			}
 			revolution_n_counterrevolution = 1
+			NOT = { has_country_flag = vic2_country_NGF }
 		}	
 		allow = {
 			war = no
@@ -1422,6 +1459,8 @@ unite_moldavia_wallachia = {
 				}
 				add_core = NGF
 			}
+			set_country_flag = vic2_country_NGF
+			set_country_flag = formed_nation
 			change_tag = NGF
 			set_country_flag = secondary_union_formation
 			any_country = {
@@ -1466,6 +1505,7 @@ unite_moldavia_wallachia = {
 				#tag = DNB
 			}
 			revolution_n_counterrevolution = 1
+			NOT = { has_country_flag = vic2_country_SGF }
 		}	
 		allow = {
 			war = no
@@ -1512,6 +1552,8 @@ unite_moldavia_wallachia = {
 				}
 				add_core = SGF
 			}
+			set_country_flag = vic2_country_SGF
+			set_country_flag = formed_nation
 			change_tag = SGF
 			set_country_flag = secondary_union_formation
 			any_country = {
@@ -1654,6 +1696,7 @@ unite_moldavia_wallachia = {
 					SLV = { NOT = { vassal_of = CZH } }
 				}
 			}
+			NOT = { has_country_flag = vic2_country_CZE }
 		}
 		
 		allow = {
@@ -1710,6 +1753,8 @@ unite_moldavia_wallachia = {
 			CZH = { prestige = -20 } #Cancels the prestige gain below
 			prestige = 20
 			all_core = { remove_core = THIS }
+			set_country_flag = vic2_country_CZE
+			set_country_flag = formed_nation
 			change_tag = CZE
 			any_country = {
 				limit = {
