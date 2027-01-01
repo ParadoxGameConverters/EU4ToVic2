@@ -508,7 +508,7 @@ void V2::World::addAcceptedCultures(const EU4::Regions& eu4Regions)
 		auto acceptedCultures = country.second->getAcceptedCultures();
 		const auto& cultureGroup = cultureGroupsMapper.getGroupForCulture(primaryCulture);
 		if (!cultureGroup)
-			return;
+			continue;
 		auto cultureGroupCultures = cultureGroup->getCultures();
 		const auto sameGroupThreshold = acceptedCultureThresholdsMapper.getSameGroup();
 		const auto foreignThreshold = acceptedCultureThresholdsMapper.getForeignGroup();
