@@ -39,7 +39,7 @@ link = { tag = DOM eu4region = colonial_the_carribean v2region = HAI_2213 cultur
 link = { tag = HAI eu4region = colonial_the_carribean v2region = HAI_2213 } #Haiti - Capital in and/or owns all of V2 region Haiti
 link = { tag = JAM eu4region = colonial_the_carribean v2region = ENG_203 } # Jamaica
 link = { tag = PRI eu4region = colonial_the_carribean v2region = ENG_2224 cultureGroup = iberian } # Puerto Rico
-link = { tag = CUR eu4region = colonial_the_carribean v2region = ENG_2224 cultureGroup = beneluxian } # Curaçao
+link = { tag = CUR eu4region = colonial_the_carribean v2region = ENG_2224 cultureGroup = germanic } # Curaçao
 link = { tag = WSI eu4region = colonial_the_carribean v2region = ENG_2224 } # West Indies
 link = { tag = CRB eu4region = colonial_the_carribean } #Caribbean - Fallback
 
@@ -97,7 +97,7 @@ link = { tag = CLM eu4region = colonial_colombia } #Colombia
 
 # Guyana
 link = { tag = VNZ eu4region = colonial_guyana cultureGroup = iberian } #Venezuela
-link = { tag = SUR eu4region = colonial_guyana cultureGroup = beneluxian } #Suriname
+link = { tag = SUR eu4region = colonial_guyana cultureGroup = germanic } #Suriname
 link = { tag = CAY eu4region = colonial_guyana cultureGroup = french } #Cayenne/French Guyana
 link = { tag = GUY eu4region = colonial_guyana } #Guyana
 
@@ -124,8 +124,8 @@ link = { tag = HAW v2region = HAW_658 } #Hawaii - Not a colonial tag, but suitab
 #South Africa - Colonial World mod region
 link = { tag = MAD v2region = MAD_2121 } #Madagascar - Capital in and/or owns any V2 region in Madagascar
 link = { tag = MAD v2region = MAD_2117 } #Madagascar - Capital in and/or owns any V2 region in Madagascar
-link = { tag = ORA v2region = ENG_2087 v2region = ENG_2092 v2region = ENG_2096 v2region = ORA_2103 v2region = ZUL_2113 v2region = TRN_2108 cultureGroup = beneluxian } #Oranje - Dutch culture
-link = { tag = TRN v2region = ENG_2087 v2region = ENG_2092 v2region = ENG_2096 v2region = ORA_2103 v2region = ZUL_2113 v2region = TRN_2108 cultureGroup = beneluxian } #Transvaal - Dutch culture
+link = { tag = ORA v2region = ENG_2087 v2region = ENG_2092 v2region = ENG_2096 v2region = ORA_2103 v2region = ZUL_2113 v2region = TRN_2108 cultureGroup = germanic } #Oranje - Dutch culture
+link = { tag = TRN v2region = ENG_2087 v2region = ENG_2092 v2region = ENG_2096 v2region = ORA_2103 v2region = ZUL_2113 v2region = TRN_2108 cultureGroup = germanic } #Transvaal - Dutch culture
 link = { tag = SAF v2region = ENG_2087 v2region = ENG_2092 v2region = ENG_2096 v2region = ORA_2103 v2region = ZUL_2113 v2region = TRN_2108 } #South Africa
 link = { tag = RHO v2region = ENG_2068 } #Southern Rhodesia - Not colonized when converting
 link = { tag = LIB v2region = ENG_1887 } #Liberia

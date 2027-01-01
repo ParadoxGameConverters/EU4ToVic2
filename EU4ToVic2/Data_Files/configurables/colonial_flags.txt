@@ -43,7 +43,7 @@ colonial_canada = {
 	flag = { name = "Vinland" unique = true }
 }
 
-colonial_columbia = {
+colonial_colombia = {
 	flag = { name = "Columbia" }
 	flag = { name = "New Granada" }
 }
