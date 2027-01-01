@@ -141,7 +141,7 @@ country_event = {
 
 	option = { 
 		name = EVTOPTA350003
-		any_core = {
+		all_core = {
 			limit = { empty = yes }
 			secede_province = AOT
 			remove_core = NZL
@@ -164,7 +164,7 @@ country_event = {
 
 	option = { 
 		name = EVTOPTA350003
-		any_core = {
+		all_core = {
 			limit = { empty = yes }
 			secede_province = ABO
 			remove_core = AST
