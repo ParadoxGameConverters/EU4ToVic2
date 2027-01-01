@@ -39,7 +39,6 @@ class World: commonItems::parser
 	[[nodiscard]] const auto& getCultureGroupsMapper() const { return cultureGroupsMapper; }
 	[[nodiscard]] const auto& getProvinces() const { return provinces->getAllProvinces(); }
 	[[nodiscard]] const auto& getHistoricalData() const { return historicalData; }
-	[[nodiscard]] const auto& getNativeCultures() const { return nativeCultures; }
 	[[nodiscard]] const auto& getHREReforms() const { return hreReforms; }
 	[[nodiscard]] bool decentralizedHRE() const { return hreReforms.contains("emperor_reichskrieg"); }
 	[[nodiscard]] const auto& getShatteredHreTag() const { return shatteredHreTag; }

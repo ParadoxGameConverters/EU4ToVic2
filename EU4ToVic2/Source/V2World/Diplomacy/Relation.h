@@ -13,7 +13,6 @@ class Relation
 	Relation(std::string _target, EU4::EU4RelationDetails& oldRelations);
 
 	void setLevel(int lvl);
-	void setRelations(int value) { relations = value; }
 	void increaseRelations(int value) { relations += value; }
 	void setInfluence(int value) { influence = value; }
 	void setAccess(bool access) { militaryAccess = access; }

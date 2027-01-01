@@ -55,7 +55,6 @@ class Province
 	void setRgoType(const std::string& _type) { details.rgoType = _type; }
 	void setOwner(const std::string& _owner) { details.owner = _owner; }
 	void setController(const std::string& _controller) { details.controller = _controller; }
-	void setResettable() { resettable = true; }
 	void clearCores() { details.cores.clear(); }
 	void addVanillaPop(std::shared_ptr<Pop> vanillaPop);
 	void addMinorityPop(std::shared_ptr<Pop> minorityPop);
@@ -66,13 +65,11 @@ class Province
 	void setColonial(const int colonyLevel) { colonial = colonyLevel; }
 	void setTerritorialCore(const bool territory) { territorialCore = territory; }
 	void addCore(const std::string& newCore);
-	void addPopDemographic(const Demographic& d);
 	void replaceCores(const std::set<std::string>& cores) { details.cores = cores; }
 
 	[[nodiscard]] auto hasCore(const std::string& core) const { return details.cores.count(core) > 0; }
 	[[nodiscard]] auto getID() const { return provinceID; }
 	[[nodiscard]] auto isCoastal() const { return coastal; }
-	[[nodiscard]] auto getResettable() const { return resettable; }
 	[[nodiscard]] auto getProvinceWeight() const { return provinceWeight; }
 	[[nodiscard]] auto isTerritorialCore() const { return territorialCore; }
 	[[nodiscard]] auto hasNavalBase() const { return navalBaseLevel > 0; }
@@ -133,7 +130,6 @@ class Province
 	int vanillaPopulation = 0;
 	double slaveProportion = 0.0;
 	bool coastal = false;
-	bool resettable = false;
 	bool territorialCore = false;
 	bool inHRE = false;
 	int colonial = 0;

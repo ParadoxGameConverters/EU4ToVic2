@@ -236,9 +236,6 @@
     <ClCompile Include="MapperTests\Pops\PopShapingRegionsTests.cpp" />
     <ClCompile Include="MapperTests\Pops\PopShapingRegionTests.cpp" />
   </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Mocks\Vic2CountryMock.h" />
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

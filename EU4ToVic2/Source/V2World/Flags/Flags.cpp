@@ -135,8 +135,6 @@ void V2::Flags::mapRandomColonialFlags(std::vector<std::shared_ptr<Country>> col
 
 		if (!flag)
 			continue;
-		if (!flag->getOverlord().empty())
-			continue;
 
 		for (auto failCountryItr = colonialFail.begin(); failCountryItr != colonialFail.end(); ++failCountryItr)
 		{

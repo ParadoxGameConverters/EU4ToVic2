@@ -225,12 +225,6 @@ void Configuration::verifyVic2Path(const std::filesystem::path& path,
 		throw std::runtime_error(path.string() + " does not contain Victoria 2!");
 }
 
-void Configuration::verifyVic2DocumentsPath(const std::filesystem::path& path, bool (*DoesFolderExist)(const std::filesystem::path& path2))
-{
-	if (!DoesFolderExist(path))
-		throw std::runtime_error(path.string() + " does not exist!");
-}
-
 void Configuration::setOutputName()
 {
 	if (incomingOutputName.empty())

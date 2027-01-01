@@ -110,7 +110,6 @@ class Configuration: commonItems::parser
 	[[nodiscard]] const auto& getEU4DocumentsPath() const { return EU4DocumentsPath; }
 	[[nodiscard]] const auto& getVic2Path() const { return Vic2Path; }
 	[[nodiscard]] const auto& getVanillaVic2Path() const { return VanillaVic2Path; }
-	[[nodiscard]] const auto& getResetProvinces() const { return resetProvinces; }
 	[[nodiscard]] const auto& getEU4Version() const { return version; }
 	[[nodiscard]] const auto& getFirstEU4Date() const { return firstEU4Date; }
 	[[nodiscard]] const auto& getLastEU4Date() const { return lastEU4Date; }
@@ -126,7 +125,6 @@ class Configuration: commonItems::parser
 	static void verifyVic2Path(const std::filesystem::path& path,
 		 bool (*DoesFolderExist)(const std::filesystem::path& path2),
 		 bool (*doesFileExist)(const std::filesystem::path& path3));
-	static void verifyVic2DocumentsPath(const std::filesystem::path& path, bool (*DoesFolderExist)(const std::filesystem::path& path2));
 	void setOutputName();
 	void verifyEU4Version(const commonItems::ConverterVersion& converterVersion) const;
 	void verifyVic2Version(const commonItems::ConverterVersion& converterVersion) const;
@@ -137,7 +135,6 @@ class Configuration: commonItems::parser
 	std::filesystem::path EU4DocumentsPath;
 	std::filesystem::path Vic2Path;
 	std::filesystem::path VanillaVic2Path;
-	std::string resetProvinces = "no";
 	double MaxLiteracy = 1.0;
 	LIBERTYDESIRE libertyThreshold = LIBERTYDESIRE::Loyal;
 	POPSHAPES popShaping = POPSHAPES::Vanilla;

@@ -102,11 +102,9 @@ class Country: commonItems::parser
 	[[nodiscard]] const auto& getArmies() const { return armies; }
 	[[nodiscard]] const auto& getColonialRegion() const { return colonialRegion; }
 	[[nodiscard]] const auto& getNationalIdeas() const { return nationalIdeas; }
-	[[nodiscard]] const auto& getHistoricalLeaders() const { return historicalLeaders; }
 	[[nodiscard]] const auto& getMilitaryLeaders() const { return militaryLeaders; }
 	[[nodiscard]] const auto& getHistoricalEntry() const { return historicalEntry; }
 	[[nodiscard]] const auto& getNationalColors() const { return nationalColors; }
-	[[nodiscard]] const auto& getEmbracedInstitutions() const { return embracedInstitutions; }
 	[[nodiscard]] const auto& getProvinces() const { return provinces; }
 	[[nodiscard]] const auto& getCores() const { return cores; }
 	[[nodiscard]] const auto& exportNationalIdeas() const { return nationalIdeas; }

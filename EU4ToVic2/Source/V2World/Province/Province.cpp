@@ -405,25 +405,6 @@ std::optional<std::shared_ptr<V2::Factory>> V2::Province::addFactory(std::shared
 	return std::nullopt;
 }
 
-void V2::Province::addPopDemographic(const Demographic& d)
-{
-	auto combined = false;
-	for (auto& demographic: demographics)
-	{
-		if (demographic.culture == d.culture && demographic.religion == d.religion)
-		{
-			combined = true;
-			demographic.upperRatio += d.upperRatio;
-			demographic.middleRatio += d.middleRatio;
-			demographic.lowerRatio += d.lowerRatio;
-		}
-	}
-	if (!combined)
-	{
-		demographics.push_back(d);
-	}
-}
-
 void V2::Province::determineColonial()
 {
 	if (territorialCore && colonial == 0)
@@ -462,11 +443,6 @@ std::vector<std::string> V2::Province::getCulturesOverThreshold(double percentOf
 
 std::optional<std::pair<int, std::vector<std::shared_ptr<V2::Pop>>>> V2::Province::getPopsForOutput() const
 {
-	// TODO: This functionality is wrong. We don't need vanilla pops but customized pops from surrounding areas.
-	if (resettable && theConfiguration.getResetProvinces() == "yes" && !vanillaPops.empty())
-	{
-		return std::pair(provinceID, vanillaPops);
-	}
 	if (!pops.empty())
 		return std::pair(provinceID, pops);
 	if (!vanillaPops.empty())
