@@ -215,6 +215,8 @@ void V2::World::distributeVNColonies()
 			// Do we even need to do anything?
 			if (province->second->getOwner() == keyProvinceOwner)
 				continue; // We're good.
+			if (colony.isOnlyEmpty() && !province->second->getOwner().empty())
+				continue; // Someone holds it in the save, and they keep it.
 
 			// Try to remove it from old owner if any.
 			if (!province->second->getOwner().empty())

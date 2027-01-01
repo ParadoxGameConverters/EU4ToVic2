@@ -1,5 +1,6 @@
 #include "CountryMappings.h"
 #include "CommonRegexes.h"
+#include "Configuration.h"
 #include "CountryMapping.h"
 #include "CultureGroups/CultureGroup.h"
 #include "CultureGroups/CultureGroupsManager.h"
@@ -26,6 +27,8 @@ mappers::CountryMappings::CountryMappings():
 
 	Log(LogLevel::Info) << "Parsing Country Mapping Rules.";
 	registerKeys();
+	if (theConfiguration.isVN())
+		parseFile("configurables/vn_country_mappings.txt"); // VN rules go first, as the first matching rule wins.
 	parseFile("configurables/country_mappings.txt");
 	clearRegisteredKeywords();
 }
@@ -159,6 +162,10 @@ bool mappers::CountryMappings::attemptStraightMapping(const EU4::Country& countr
 			if (!found)
 				continue;
 		}
+
+		// A rule without a target says this tag isn't who we think it is. VN reuses a lot of EU4 tags for other countries.
+		if (mappingRule.second.getVic2Tag().empty())
+			return false;
 
 		// We have found a solid mapping candidate among existing definitions. However, since our incoming EU4Identifier may be a title,
 		// we need to map against the actual EU4 tag.
