@@ -120,7 +120,7 @@ void Configuration::swapInstallationPathToHPM()
 {
 	VanillaVic2Path = Vic2Path; // necessary for importing province localisations
 	// HPM, with our changes, ships with the converter.
-	Vic2Path = "configurables/HPM";
+	Vic2Path = "configurables/HPM.modded";
 }
 
 void Configuration::verifyEU4Path(const std::filesystem::path& path,
