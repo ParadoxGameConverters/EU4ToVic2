@@ -9564,29 +9564,7 @@ country_event = {
  }
 }
 country_event = {
- id = 1000412
- title = EVTNAME000002
- desc = EVTDESC000002
- picture = "Demonstration"
- 
- trigger = {
-  OR = { primary_culture = noculture primary_culture = dummy }
-  total_pops = 1 capital_scope = {
-   pop_majority_culture = frencharab
-  }
- }
- 
- mean_time_to_happen = {
-  months = 0.001
- }
- 
- option = {
-  name = EVTOPTA000002
-  primary_culture = frencharab
- }
-}
-country_event = {
- id = 1000409
+ id = 1000416
  title = EVTNAME000002
  desc = EVTDESC000002
  picture = "Demonstration"
@@ -9608,7 +9586,7 @@ country_event = {
  }
 }
 country_event = {
- id = 1000410
+ id = 1000417
  title = EVTNAME000002
  desc = EVTDESC000002
  picture = "Demonstration"
@@ -9630,7 +9608,7 @@ country_event = {
  }
 }
 country_event = {
- id = 1000411
+ id = 1000418
  title = EVTNAME000002
  desc = EVTDESC000002
  picture = "Demonstration"
@@ -9850,7 +9828,7 @@ country_event = {
 	}
 }
 country_event = {
-	id = 1001021
+	id = 1000419
 	title = EVTNAME000002
 	desc = EVTDESC000002
 	picture = "Demonstration"
@@ -10070,7 +10048,7 @@ country_event = {
 	}
 }
 country_event = {
-	id = 1002031
+	id = 1000420
 	title = EVTNAME000002
 	desc = EVTDESC000002
 	picture = "Demonstration"
