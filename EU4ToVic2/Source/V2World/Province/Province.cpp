@@ -515,7 +515,7 @@ void V2::Province::doCreatePops(double popWeightRatio,
 		const auto totalTypePopulation = totals[minority->getType()];
 
 		auto thePopsItr = thePops.find(minority->getType());
-		if (thePopsItr != thePops.end())
+		if (thePopsItr != thePops.end() && totalTypePopulation > 0)
 		{
 			for (const auto& popsItr: thePopsItr->second)
 			{
@@ -526,8 +526,10 @@ void V2::Province::doCreatePops(double popWeightRatio,
 				if (newReligion.empty())
 					newReligion = popsItr->getReligion();
 
-				auto newMinority =
-					 std::make_shared<Pop>(minority->getType(), lround(popsItr->getSize() / totalTypePopulation * minority->getSize()), newCulture, newReligion);
+				auto newMinority = std::make_shared<Pop>(minority->getType(),
+					 lround(1.0 * popsItr->getSize() / totalTypePopulation * minority->getSize()),
+					 newCulture,
+					 newReligion);
 				actualMinorities.push_back(newMinority);
 
 				popsItr->changeSize(static_cast<int>(-1.0 * popsItr->getSize() / totalTypePopulation * minority->getSize()));

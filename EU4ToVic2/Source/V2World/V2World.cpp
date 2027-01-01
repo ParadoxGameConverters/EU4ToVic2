@@ -508,7 +508,7 @@ void V2::World::addAcceptedCultures(const EU4::Regions& eu4Regions)
 		auto acceptedCultures = country.second->getAcceptedCultures();
 		const auto& cultureGroup = cultureGroupsMapper.getGroupForCulture(primaryCulture);
 		if (!cultureGroup)
-			return;
+			continue;
 		auto cultureGroupCultures = cultureGroup->getCultures();
 		const auto sameGroupThreshold = acceptedCultureThresholdsMapper.getSameGroup();
 		const auto foreignThreshold = acceptedCultureThresholdsMapper.getForeignGroup();
@@ -1989,7 +1989,7 @@ void V2::World::outputLocalisation(const EU4::EU4Localization& localization) con
 			locName = "Name Missing"; // if it's not there, where the hell is it...
 		output << dynCulture << ";";
 		for (auto i = 0; i < 13; i++)
-			output << *locName << ";";
+			output << commonItems::convertUTF8ToWin1252(*locName) << ";";
 		output << "x\n";
 	}
 	output.close();

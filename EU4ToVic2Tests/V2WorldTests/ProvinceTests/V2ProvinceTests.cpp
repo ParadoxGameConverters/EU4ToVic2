@@ -476,6 +476,29 @@ TEST(V2World_ProvinceTests, uncivilizedOwnersHaveFewerBureaucratsAndNoFactoryPop
 	ASSERT_FALSE(sizes.contains("capitalists"));
 }
 
+TEST(V2World_ProvinceTests, minoritiesAreCarvedOutOfConvertedPops)
+{
+	const auto province = prepProvince(1);
+	province->addVanillaPop(std::make_shared<V2::Pop>("farmers", 10000, "vanilla_culture", "vanilla_religion"));
+	province->addMinorityPop(std::make_shared<V2::Pop>("farmers", 1000, "", "jewish"));
+	convertProvince(*province, {prepEU4Province(1), prepEU4Province(2, "history = { culture = croatian religion = protestant }")});
+	V2::Country owner;
+	owner.setCivilized(true);
+	owner.addProvince(province);
+
+	owner.setupPops(1, V2::CIV_ALGORITHM::newer, prepProvinceMapper(), prepPopShaping());
+
+	std::map<std::string, int> farmers;
+	for (const auto& pop: province->getPops("farmers"))
+	{
+		ASSERT_EQ("croat", pop->getCulture());
+		farmers[pop->getReligion()] = pop->getSize();
+	}
+	ASSERT_EQ(1000, farmers.at("jewish"));
+	ASSERT_EQ(farmers.at("catholic"), farmers.at("noreligion")); // Both majorities gave half.
+	ASSERT_NEAR(10000, province->getTotalPopulation(), 10);
+}
+
 TEST(V2World_ProvinceTests, slavesAreTakenFromFarmers)
 {
 	const auto province = prepProvince(1);
