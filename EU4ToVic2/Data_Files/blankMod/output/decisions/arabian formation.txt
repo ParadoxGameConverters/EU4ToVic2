@@ -61,7 +61,7 @@ political_decisions = {
 						vassal_of = THIS
 					}
 				}
-				annex = FROM
+				annex_to = THIS
 			}
 			add_accepted_culture = union
 			any_country = {

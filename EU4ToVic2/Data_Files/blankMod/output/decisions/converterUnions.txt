@@ -102,7 +102,7 @@ political_decisions = {
 						vassal_of = THIS
 					}
 				}
-				FROM = { inherit = THIS }
+				annex_to = THIS
 			}
 			any_country = {
 				limit = {
@@ -1478,7 +1478,7 @@ political_decisions = {
 						vassal_of = THIS
 					}
 				}
-				LGB = { inherit = THIS }
+				annex_to = THIS
 			}
 			any_country = {
 				limit = {
