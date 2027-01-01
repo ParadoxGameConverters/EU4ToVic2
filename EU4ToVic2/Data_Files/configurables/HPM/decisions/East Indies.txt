@@ -877,6 +877,7 @@ political_decisions = {
 
         allow = {
             nationalism_n_imperialism = 1
+            1445 = { empty = no }
             NOT = { 1445 = { owner = { has_country_modifier = in_bankrupcy } } }
             OR = {
                 money = 100000
