@@ -1,5 +1,5 @@
 country_event = { 
-	id = 850001 
+	id = 250001 
 	title = EVTNAME250001
 	desc = EVTDESC250001
 	is_triggered_only = yes 
@@ -1134,7 +1134,7 @@ country_event = {
 		NOT = { exists = IMG }
 		NOT = { number_of_states = 6 }
 		capital_scope = {
-			region = 1532
+			region = CHI_1532
 		}
 		OR = {
 			primary_culture = manchu
@@ -1728,7 +1728,7 @@ country_event = {
 		NOT = { tag = CHI }
 		NOT = { tag = MNG }
 		NOT = { tag = YUA }
-		NOT = { exists = XSM }
+		NOT = { exists = XBI }
 		NOT = { number_of_states = 6 }
 		capital_scope = {
 			OR = {
@@ -1756,8 +1756,8 @@ country_event = {
 	option = { 
 		name = EVTOPTA550xxx
 		prestige = 10
-		any_owned = { add_core = XSM }
-		change_tag = XSM
+		any_owned = { add_core = XBI }
+		change_tag = XBI
 		set_global_flag = xibei_clique
 	}
 }

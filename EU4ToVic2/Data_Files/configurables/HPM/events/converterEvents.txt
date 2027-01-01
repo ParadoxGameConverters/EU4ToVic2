@@ -133,7 +133,7 @@ country_event = {
 
 	trigger = { 
 		tag = AOT
-		is_year = 1900
+		year = 1900
 		any_core = { empty = yes }
 	}
 
@@ -156,7 +156,7 @@ country_event = {
 
 	trigger = { 
 		tag = ABO
-		is_year = 1900
+		year = 1900
 		any_core = { empty = yes }
 	}
 
@@ -1765,7 +1765,7 @@ country_event = {
 		NOT = { tag = CHI }
 		NOT = { tag = MNG }
 		NOT = { tag = YUA }
-		NOT = { exists = XSM }
+		NOT = { exists = XBI }
 		NOT = { number_of_states = 6 }
 		capital_scope = {
 			OR = {
@@ -1793,8 +1793,8 @@ country_event = {
 	option = { 
 		name = EVTOPTA550xxx
 		prestige = 10
-		any_owned = { add_core = XSM }
-		change_tag = XSM
+		any_owned = { add_core = XBI }
+		change_tag = XBI
 		set_global_flag = xibei_clique
 	}
 }

@@ -529,7 +529,7 @@ political_decisions = {
 			1394 = { add_core = SWK } #Sarawak
 			1395 = { add_core = SWK }
 			CHI_1578 = { add_core = SZC } #Sichuan
-			CHI_1579 = { add_core = SZC }
+			CHI_1581 = { add_core = SZC }
 			JAP_1088 = { add_core = EZO } #Ezo Republic
 			ENG_2513 = { add_core = SNZ } #South Island
 			778 = { add_core = FIU } #Fiume
@@ -2989,7 +2989,7 @@ political_decisions = {
 			is_greater_power = no
 			primary_culture = bedouin
 			capital_scope = {
-				region = 1173 #Yemen
+				region = YEM_1173 #Yemen
 			}
 			NOT = {
 				exists = YEM

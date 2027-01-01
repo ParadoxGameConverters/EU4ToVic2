@@ -424,7 +424,7 @@ political_decisions = {
 						is_vassal = no
 					}
 				}
-				country_event = 98650
+				country_event = 11101
 			}
 			any_country = {
 				limit = {
