@@ -71,6 +71,69 @@ TEST(Mappers_CountryMappingsTests, titleNameGuesstimatesCanBeMapped)
 	ASSERT_EQ("DEN", match);
 }
 
+TEST(Mappers_CountryMappingsTests, linkWithoutTargetKeepsReusedTagAwayFromTheOriginalCountry)
+{
+	std::stringstream v2RegionsStream;
+	std::stringstream colonialTagStream;
+	std::stringstream titleMapperStream;
+	titleMapperStream << R"()";
+	std::stringstream mainInput;
+	mainInput << "link = { eu4 = SIA } # Rumelia\n";
+	mainInput << "link = { eu4 = SIA v2 = SIA } # Siam\n";
+	mappers::CountryMappings mapper(mainInput, titleMapperStream, v2RegionsStream, colonialTagStream);
+
+	std::stringstream ieInput;
+	mappers::IdeaEffectMapper ideaEffectMapper(ieInput);
+	GameVersion version(0, 0, 0, 0);
+	std::stringstream countryInput;
+	countryInput << "SIA = {}";
+	EU4::Countries countries(version, countryInput, ideaEffectMapper);
+
+	const Configuration testConfiguration;
+	std::stringstream colonialInput;
+	std::stringstream provinceInput;
+	provinceInput << "0.0.0.0 = {}";
+	mappers::ProvinceMapper provinceMapper(provinceInput, colonialInput, testConfiguration);
+
+	std::stringstream cgInput;
+	auto cultureGroupsMapper = std::make_shared<mappers::CultureGroupsManager>(cgInput);
+	mapper.createMappings(cultureGroupsMapper, countries.getTheCountries(), provinceMapper);
+
+	EXPECT_EQ("X00", mapper.getV2Tag("SIA"));
+}
+
+TEST(Mappers_CountryMappingsTests, linkWithoutTargetStillMapsCountryByName)
+{
+	std::stringstream v2RegionsStream;
+	std::stringstream colonialTagStream;
+	std::stringstream titleMapperStream;
+	titleMapperStream << R"(link = { name = "rumelia" title = k_rumelia })";
+	std::stringstream mainInput;
+	mainInput << "link = { eu4 = SIA } # Rumelia\n";
+	mainInput << "link = { eu4 = SIA v2 = SIA } # Siam\n";
+	mainInput << "link = { eu4 = k_rumelia v2 = RML }\n";
+	mappers::CountryMappings mapper(mainInput, titleMapperStream, v2RegionsStream, colonialTagStream);
+
+	std::stringstream ieInput;
+	mappers::IdeaEffectMapper ideaEffectMapper(ieInput);
+	GameVersion version(0, 0, 0, 0);
+	std::stringstream countryInput;
+	countryInput << R"(SIA = { name = "Rumelia" })";
+	EU4::Countries countries(version, countryInput, ideaEffectMapper);
+
+	const Configuration testConfiguration;
+	std::stringstream colonialInput;
+	std::stringstream provinceInput;
+	provinceInput << "0.0.0.0 = {}";
+	mappers::ProvinceMapper provinceMapper(provinceInput, colonialInput, testConfiguration);
+
+	std::stringstream cgInput;
+	auto cultureGroupsMapper = std::make_shared<mappers::CultureGroupsManager>(cgInput);
+	mapper.createMappings(cultureGroupsMapper, countries.getTheCountries(), provinceMapper);
+
+	EXPECT_EQ("RML", mapper.getV2Tag("SIA"));
+}
+
 TEST(Mappers_CountryMappingsTests, unmatchedLinksMapToDynamicTags)
 {
 	std::stringstream titleMapperStream;

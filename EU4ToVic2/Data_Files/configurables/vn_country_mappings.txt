@@ -1,0 +1,64 @@
+﻿# Country mappings for Voltaire's Nightmare, used on top of country_mappings.txt and ahead of it.
+
+# VN reuses EU4 tags for other countries. SIA is Siam in EU4 and Rumelia in VN.
+# A link without v2 tells the converter to ignore the tag, and go by the country's name instead. If the name tells us nothing, country gets a new tag.
+
+link = { eu4 = AAA } # Alessandria
+link = { eu4 = ARN } # Arnsberg, not Arendaronon
+link = { eu4 = ATA } # Arta, not Atahachi
+link = { eu4 = BLU } # Belluno
+link = { eu4 = BNE } # Benevento, not Bone
+link = { eu4 = BRS } # Borsod, not Barus
+link = { eu4 = BYT } # Bytom, not Bayreuth
+link = { eu4 = CHB } # Chairbre
+link = { eu4 = CSC } # Cherasco, not Cascadia
+link = { eu4 = DRZ } # Durazzo
+link = { eu4 = FAD } # Al-Fadl, not Fadl
+link = { eu4 = FRL } # Forlì
+link = { eu4 = GUR } # Guria, not Fada N'gourma
+link = { eu4 = HBN } # Heilbronn
+link = { eu4 = INN } # Inntal, not Innu
+link = { eu4 = KSI } # Karesi, not Kasihta
+link = { eu4 = KSK } # Kursk, not Kaskaskia
+link = { eu4 = LBV } # Lombardy-Venetia, not Landshut
+link = { eu4 = MLG } # Mingrelia, not Malgana
+link = { eu4 = MUZ } # Münzenberg
+link = { eu4 = ONE } # Oneglia, not Oneida
+link = { eu4 = PCH } # Parchim, not Pacaha
+link = { eu4 = PRT } # Prato
+link = { eu4 = ROT } # Rottenmünster, not Rothenburg
+link = { eu4 = SAM } # Semba, not Samoa
+link = { eu4 = SEG } # Schaumberg
+link = { eu4 = SIA } # Rumelia, not Siam
+link = { eu4 = SIR } # Sieradz
+link = { eu4 = SMB } # Schauenburg, not Sambas
+link = { eu4 = SMM } # Stavelot-Malmedy
+link = { eu4 = SNA } # Sarsina, not Sonora
+link = { eu4 = SWR } # Saarwerden
+link = { eu4 = THD } # Thoreda
+link = { eu4 = TOL } # Toul-Stadt
+link = { eu4 = TRO } # Opava
+link = { eu4 = TRV } # Treviso, not Travancore
+link = { eu4 = VNL } # Veinala, not Vanua Levu
+link = { eu4 = WAI } # Vaiga, not Waitaha
+link = { eu4 = WGD } # Wernigerode, not Wagadugu
+
+# VN countries that exist in HPM under a different tag, or have no rule in country_mappings.txt.
+link = { eu4 = ABK v2 = ABK } # Abkhazia
+link = { eu4 = ADR v2 = ADO } # Andorra
+link = { eu4 = BBN v2 = BNB } # Baban
+link = { eu4 = CYR v2 = CYR } # Cyrenaica
+link = { eu4 = HKK v2 = BDN } # Hakkâri
+link = { eu4 = HZS v2 = SGM } # Sigmaringen
+link = { eu4 = KRD v2 = KDS } # Kurdistan
+link = { eu4 = KUW v2 = KWT } # Kuwait
+link = { eu4 = LBG v2 = LBG } # Limburg
+link = { eu4 = MCO v2 = MNC } # Monaco
+link = { eu4 = MKH v2 = MKN } # Mukriyan
+link = { eu4 = NCH v2 = NEH } # Neuchâtel
+link = { eu4 = PML v2 = PML } # Pomerelia
+link = { eu4 = RMG v2 = RMG } # Romagna
+link = { eu4 = SMX v2 = SMR } # San Marino
+link = { eu4 = SVG v2 = SCH } # Schleswig
+link = { eu4 = TST v2 = TRE } # Trieste
+link = { eu4 = ZLX v2 = HOH } # Hohenzollern
