@@ -171,26 +171,55 @@ class Province
 		double aristocrats = 0;
 	};
 
+	void importHRECore(const std::vector<std::shared_ptr<EU4::Province>>& provinceSources, bool hreDecentralized, const std::optional<std::string>& v2HreTag);
+	void importColonialStatus(const std::vector<std::shared_ptr<EU4::Province>>& provinceSources);
+	void importBuildings(const std::vector<std::shared_ptr<EU4::Province>>& provinceSources);
+	[[nodiscard]] static int countNavalBases(const EU4::Province& oldProvince);
+	[[nodiscard]] static int countForts(const EU4::Province& oldProvince);
+
 	void determineDemographics(const EU4::Regions& eu4Regions,
-		 std::vector<EU4::PopRatio>& popRatios,
-		 int eu4ProvID,
-		 const std::string& oldOwnerTag,
-		 int destNum,
+		 const EU4::Province& sourceProvince,
 		 double provPopRatio,
 		 mappers::CultureMapper& cultureMapper,
 		 const mappers::CultureMapper& slaveCultureMapper,
 		 const mappers::Continents& continentsMapper,
 		 const mappers::ReligionMapper& religionMapper);
+	[[nodiscard]] std::string determineCulture(const EU4::Regions& eu4Regions,
+		 const EU4::PopRatio& popRatio,
+		 const EU4::Province& sourceProvince,
+		 mappers::CultureMapper& cultureMapper);
+	[[nodiscard]] std::string determineNeoCulture(const EU4::Regions& eu4Regions,
+		 const EU4::PopRatio& popRatio,
+		 const EU4::Province& sourceProvince,
+		 mappers::CultureMapper& cultureMapper);
+	[[nodiscard]] std::string determineReligion(const EU4::PopRatio& popRatio, const mappers::ReligionMapper& religionMapper) const;
+	[[nodiscard]] std::string determineSlaveCulture(const EU4::Regions& eu4Regions,
+		 const EU4::PopRatio& popRatio,
+		 const EU4::Province& sourceProvince,
+		 const mappers::CultureMapper& slaveCultureMapper,
+		 const mappers::Continents& continentsMapper) const;
 	pop_points getPopPoints_1(const Demographic& demographic, double newPopulation,
 		 const Country& _owner) const; // EU4 1.0-1.11
 	pop_points getPopPoints_2(const Demographic& demographic, double newPopulation,
 		 const Country& _owner) const; // EU4 1.12 and newer
+	[[nodiscard]] int getBuildingLevel(const std::vector<std::pair<std::string, int>>& buildingLevels) const;
+	void applyIdeas(pop_points& pts) const;
+	void applyAristocracy(pop_points& pts) const;
+	void addIndustryPoints(pop_points& pts,
+		 const Demographic& demographic,
+		 double newPopulation,
+		 const Country& _owner,
+		 int clerksPerFactory,
+		 int craftsmenPerFactory) const;
 	void createPops(const Demographic& demographic,
 		 double popWeightRatio,
 		 const Country& _owner,
 		 CIV_ALGORITHM popConversionAlgorithm,
-		 const mappers::ProvinceMapper& provinceMapper,
 		 const mappers::CustomPopShaping& popShapeTypes);
+	[[nodiscard]] long calculateNewPopulation(double popWeightRatio, const mappers::CustomPopShaping& popShapeTypes) const;
+	[[nodiscard]] mappers::ShapingType getShapingType(const mappers::CustomPopShaping& popShapeTypes) const;
+	int createPop(const std::string& type, double population, double points, const Demographic& demographic);
+	void addMinorities();
 	void combinePops();
 	void determineColonial();
 	static bool popSortBySizePredicate(std::shared_ptr<Pop> pop1, std::shared_ptr<Pop> pop2);

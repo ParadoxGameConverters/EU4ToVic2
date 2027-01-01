@@ -81,6 +81,7 @@ class World
 	std::map<std::string, std::string> localisations;
 
 	[[nodiscard]] std::optional<std::string> determineProvinceOwnership(const std::set<int>& eu4ProvinceNumbers, const EU4::World& sourceWorld) const;
+	[[nodiscard]] static bool hasFullCore(const std::vector<std::shared_ptr<EU4::Province>>& claims);
 	[[nodiscard]] std::shared_ptr<Province> getProvince(int provID) const;
 	[[nodiscard]] std::shared_ptr<Country> getCountry(const std::string& tag) const;
 	[[nodiscard]] unsigned int countCivilizedNations() const;
@@ -92,7 +93,15 @@ class World
 	static std::set<std::filesystem::path> discoverProvinceFilenames();
 
 	void dropStates(const mappers::TechGroupsMapper& techGroupsMapper);
+	[[nodiscard]] static bool hasCoreOrCivilizedPeople(const State& state, const std::string& tag, const mappers::TechGroupsMapper& techGroupsMapper);
 	void dropCores();
+	void dropProvinceCores(Province& province, const std::map<std::string, std::set<std::string>>& cultureCache, const std::set<std::string>& deadCache) const;
+	[[nodiscard]] bool isCoreSurviving(const std::string& core,
+		 const Province& province,
+		 const std::string& dominantCulture,
+		 const std::map<std::string, std::set<std::string>>& cultureCache,
+		 const std::set<std::string>& deadCache) const;
+	[[nodiscard]] bool isOnCapitalContinent(const std::string& tag, const Province& province) const;
 	void importProvinces();
 	void shuffleRgos();
 	void importDefaultPops();
@@ -103,16 +112,35 @@ class World
 	void initializeCultureMappers();
 	void convertCountries(const EU4::World& sourceWorld, const mappers::IdeaEffectMapper& ideaEffectMapper);
 	void convertProvinces(const EU4::World& sourceWorld, const mappers::TechGroupsMapper& techGroupsMapper, const EU4::Regions& eu4Regions);
+	[[nodiscard]] static std::vector<std::shared_ptr<EU4::Province>> getProvinceSources(const std::set<int>& eu4ProvinceNumbers, const EU4::World& sourceWorld);
+	[[nodiscard]] static bool isMappingValid(const Province& province, const std::set<int>& eu4ProvinceNumbers);
+	bool assignOwnership(Province& province, const std::set<int>& eu4ProvinceNumbers, const EU4::World& sourceWorld) const;
+	[[nodiscard]] bool isAfricaResettable(const Country& owner,
+		 const std::set<int>& eu4ProvinceNumbers,
+		 const mappers::TechGroupsMapper& techGroupsMapper,
+		 const EU4::Regions& eu4Regions) const;
 	void initializeCountries(const EU4::World& sourceWorld, const mappers::IdeaEffectMapper& ideaEffectMapper);
 	void convertNationalValues();
+	static void assignNationalValue(const std::string& nationalValue,
+		 const std::list<std::pair<std::shared_ptr<Country>, double>>& candidates,
+		 int countriesLeft,
+		 std::set<std::shared_ptr<Country>>& countriesToSet);
 	void convertPrestige();
 	void addAllPotentialCountries();
 	void setupStates();
+	[[nodiscard]] std::vector<std::shared_ptr<Province>> getStateNeighbors(const Province& province) const;
 	void convertUncivReforms(const EU4::World& sourceWorld, const mappers::TechGroupsMapper& techGroupsMapper);
+	void convertLandlessReforms();
 	void convertTechs();
 	void allocateFactories(const EU4::World& sourceWorld);
+	[[nodiscard]] std::deque<std::pair<double, std::shared_ptr<Country>>> weighIndustries(const EU4::World& sourceWorld) const;
+	[[nodiscard]] static bool canIndustrialize(const Country& country);
+	static double restrictIndustries(std::deque<std::pair<double, std::shared_ptr<Country>>>& weightedCountries);
+	static void distributeFactories(std::vector<std::pair<int, std::shared_ptr<Country>>>& factoryCounts, std::deque<std::shared_ptr<Factory>>& factoryList);
+	static bool placeFactory(Country& country, std::deque<std::shared_ptr<Factory>>& factoryList);
 	void setupPops(const EU4::World& sourceWorld);
 	void addUnions(bool hreDecentralized, const std::shared_ptr<Country>& emperor);
+	void addUnionCores(Province& province, const std::string& culture, bool imperialCulture) const;
 	void decentralizeHRE(bool hreDecentralized, const std::shared_ptr<Country>& emperor);
 	void convertArmies();
 	void output(const commonItems::ConverterVersion& converterVersion, const EU4::EU4Localization& localization) const;
@@ -122,8 +150,15 @@ class World
 	void modifyDefines() const;
 	void outputCommonCountries() const;
 	void outputLocalisation(const EU4::EU4Localization& localization) const;
+	void outputCountryNames(const std::filesystem::path& localisationPath) const;
+	void outputProvinceNames(const std::filesystem::path& localisationPath) const;
+	void outputDynCultureNames(const std::filesystem::path& localisationPath, const EU4::EU4Localization& localization) const;
 	void outputProvinces() const;
 	void outputCountries() const;
+	static bool copyVic2File(const std::filesystem::path& file);
+	void outputCountryHistory(const Country& country) const;
+	void outputCountryCommons(const Country& country) const;
+	static void outputCountryOOB(const Country& country);
 	void outputWars() const;
 	void outputHistory() const;
 	void outputCultures() const;
@@ -133,12 +168,22 @@ class World
 	void convertWars(const EU4::World& sourceWorld);
 	void transcribeHistoricalData();
 	void transcribeNeoCultures();
+	[[nodiscard]] static std::string combineNames(const std::optional<std::string>& cultureName, const std::optional<std::string>& regionAdjective);
 	void modifyPrimaryAndAcceptedCultures();
+	void acceptNeoCultures(Country& country, const std::map<std::string, std::string>& generatedNeoCultures) const;
 	void addAcceptedCultures(const EU4::Regions& eu4Regions);
+	[[nodiscard]] static std::map<std::string, long> takeCensus(const Country& country, bool coresOnly);
+	[[nodiscard]] static long getTotalPopulation(const std::map<std::string, long>& census);
+	[[nodiscard]] std::set<std::string> getRelevantCultures(const Country& country,
+		 const std::map<std::string, long>& census,
+		 const mappers::CultureGroup& cultureGroup) const;
+	bool acceptOverlordCulture(const Country& colony, std::set<std::string>& acceptedCultures, const EU4::Regions& eu4Regions) const;
 	void addReligionCulture();
 	void convertCountryFlags();
 	void updateDeadNations();
 	void copyHpmFiles() const;
+	static void overwriteFiles(const std::filesystem::path& source, const std::filesystem::path& destination, const std::set<std::string>& skippedFiles = {});
+	static void addMissingFiles(const std::filesystem::path& source, const std::filesystem::path& destination);
 	void updateCountryDetails();
 	void outputGTFO(std::map<std::string, std::shared_ptr<Country>> countries) const;
 	void outputReturnCores(std::map<std::string, std::shared_ptr<V2::Country>> countries) const;
@@ -147,6 +192,9 @@ class World
 	std::string customizeFile(const std::string& filePath, const std::regex& oldRegex, const std::string& newString);
 	void outputDynamicContent() const;
 	void distributeVNColonies();
+	[[nodiscard]] std::shared_ptr<Country> getVNColonyOwner(const mappers::VNColonialMapping& colony) const;
+	[[nodiscard]] static bool isVNReassignable(const Province& province, const std::string& newOwnerTag, bool onlyEmpty);
+	void reassignVNProvince(const std::shared_ptr<Province>& province, const std::shared_ptr<Country>& newOwner) const;
 	void addSetupDecisions();
 
 	mappers::ProvinceMapper provinceMapper;

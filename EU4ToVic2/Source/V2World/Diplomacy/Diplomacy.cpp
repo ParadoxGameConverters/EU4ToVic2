@@ -13,81 +13,22 @@ void V2::Diplomacy::convertDiplomacy(std::vector<EU4::EU4Agreement> eu4agreement
 {
 	for (auto& agreement: eu4agreements)
 	{
-		auto EU4Tag1 = agreement.getOriginTag();
-		auto ifV2Tag1 = countryMapper.getV2Tag(EU4Tag1);
-		if (!ifV2Tag1)
-			continue;
-		auto V2Tag1 = *ifV2Tag1;
-
-		auto EU4Tag2 = agreement.getTargetTag();
-		auto ifV2Tag2 = countryMapper.getV2Tag(EU4Tag2);
-		if (!ifV2Tag2)
-			continue;
-		auto V2Tag2 = *ifV2Tag2;
-
-		const auto& country1 = countries.find(V2Tag1);
-		const auto& country2 = countries.find(V2Tag2);
-		if (country1 == countries.end())
-		{
-			Log(LogLevel::Warning) << "Vic2 country " << V2Tag1 << " used in diplomatic agreement doesn't exist";
-			continue;
-		}
-		if (country2 == countries.end())
-		{
-			Log(LogLevel::Warning) << "Vic2 country " << V2Tag2 << " used in diplomatic agreement doesn't exist";
-			continue;
-		}
-
-		// Stop creating relations for/with nations that didn't survive province conversion!
-		if (country1->second->getProvinces().empty())
-			continue;
-		if (country2->second->getProvinces().empty())
+		const auto& country1 = getLivingCountry(agreement.getOriginTag(), countryMapper, countries);
+		const auto& country2 = getLivingCountry(agreement.getTargetTag(), countryMapper, countries);
+		if (!country1 || !country2)
 			continue;
 
-		auto& r1 = country1->second->getRelation(V2Tag2);
-		auto& r2 = country2->second->getRelation(V2Tag1);
+		auto& r1 = country1->getRelation(country2->getTag());
+		auto& r2 = country2->getRelation(country1->getTag());
 
 		if (agreementMapper.isAgreementInColonies(agreement.getAgreementType()))
 		{
-			std::map<Configuration::LIBERTYDESIRE, double> libertyMap = {
-				 {Configuration::LIBERTYDESIRE::Loyal, 50.0},
-				 {Configuration::LIBERTYDESIRE::Disloyal, 95.0},
-				 {Configuration::LIBERTYDESIRE::Rebellious, 100.0},
-			};
-
-			// Do we annex or not?
-			if (theConfiguration.getAbsorbColonies() == Configuration::ABSORBCOLONIES::AbsorbAll ||
-				 theConfiguration.getAbsorbColonies() == Configuration::ABSORBCOLONIES::AbsorbSome &&
-					  country2->second->getSourceCountry()->getLibertyDesire() < libertyMap[theConfiguration.getLibertyThreshold()])
-			{
-				Log(LogLevel::Info) << " - " << country1->second->getTag() << " is absorbing " << country2->second->getTag() << " ("
-										  << country2->second->getSourceCountry()->getLibertyDesire() << " vs " << libertyMap[theConfiguration.getLibertyThreshold()]
-										  << " liberty desire)";
-				country1->second->absorbColony(*country2->second);
+			if (absorbColony(*country1, *country2))
 				continue;
-			}
-
-			Log(LogLevel::Info) << " - " << country1->second->getTag() << " is not absorbing " << country2->second->getTag() << " ("
-									  << country2->second->getSourceCountry()->getLibertyDesire() << " vs " << libertyMap[theConfiguration.getLibertyThreshold()]
-									  << " liberty desire)";
-			country2->second->setColonyOverlord(V2Tag1);
+			country2->setColonyOverlord(country1->getTag());
 		}
 
-		if (agreementMapper.isAgreementInOnesiders(agreement.getAgreementType()))
-		{
-			processOnesider(r1);
-		}
-
-		if (agreementMapper.isAgreementInDoublesiders(agreement.getAgreementType()))
-		{
-			processDoublesider(r1, r2);
-		}
-
-		if (agreementMapper.isAgreementInTributaries(agreement.getAgreementType()))
-		{
-			processTributary(r1, r2);
-		}
-
+		convertRelations(agreement.getAgreementType(), r1, r2);
 		if (agreementMapper.isAgreementInVassals(agreement.getAgreementType()))
 		{
 			// Yeah, we don't do marches, clients or all that. Or personal unions. PUs are a second relation
@@ -95,20 +36,70 @@ void V2::Diplomacy::convertDiplomacy(std::vector<EU4::EU4Agreement> eu4agreement
 			// However, vanilla Vic2 has PU end dates based on historical events, and we don't simulate those (for now).
 			agreement.setAgreementType("vassal");
 			processVassal(r1, r2);
-			storeDevValues(*country1->second, *country2->second);
+			storeDevValues(*country1, *country2);
 		}
 
 		// In essence we should only recognize 3 diplomacy categories and these are it.
 		if (agreement.getAgreementType() == "alliance" || agreement.getAgreementType() == "vassal" || agreement.getAgreementType() == "guarantee")
 		{
 			// copy agreement
-			Agreement v2agreement(V2Tag1, V2Tag2, agreement.getAgreementType(), agreement.getStartDate());
+			Agreement v2agreement(country1->getTag(), country2->getTag(), agreement.getAgreementType(), agreement.getStartDate());
 			agreements.push_back(v2agreement);
 		}
 	}
 
 	reduceVassalPrestige(countries);
 	convertRelationsToInfluence(countries);
+}
+
+std::shared_ptr<V2::Country> V2::Diplomacy::getLivingCountry(const std::string& eu4Tag,
+	 const mappers::CountryMappings& countryMapper,
+	 const std::map<std::string, std::shared_ptr<Country>>& countries)
+{
+	const auto& v2Tag = countryMapper.getV2Tag(eu4Tag);
+	if (!v2Tag)
+		return nullptr;
+	const auto& country = countries.find(*v2Tag);
+	if (country == countries.end())
+	{
+		Log(LogLevel::Warning) << "Vic2 country " << *v2Tag << " used in diplomatic agreement doesn't exist";
+		return nullptr;
+	}
+
+	// Stop creating relations for/with nations that didn't survive province conversion!
+	if (country->second->getProvinces().empty())
+		return nullptr;
+	return country->second;
+}
+
+bool V2::Diplomacy::absorbColony(Country& overlord, Country& colony)
+{
+	static const std::map<Configuration::LIBERTYDESIRE, double> libertyMap = {
+		 {Configuration::LIBERTYDESIRE::Loyal, 50.0},
+		 {Configuration::LIBERTYDESIRE::Disloyal, 95.0},
+		 {Configuration::LIBERTYDESIRE::Rebellious, 100.0},
+	};
+	const auto libertyDesire = colony.getSourceCountry()->getLibertyDesire();
+	const auto libertyThreshold = libertyMap.at(theConfiguration.getLibertyThreshold());
+
+	// Do we annex or not?
+	const auto absorbing = theConfiguration.getAbsorbColonies() == Configuration::ABSORBCOLONIES::AbsorbAll ||
+								  theConfiguration.getAbsorbColonies() == Configuration::ABSORBCOLONIES::AbsorbSome && libertyDesire < libertyThreshold;
+	Log(LogLevel::Info) << " - " << overlord.getTag() << (absorbing ? " is absorbing " : " is not absorbing ") << colony.getTag() << " (" << libertyDesire
+							  << " vs " << libertyThreshold << " liberty desire)";
+	if (absorbing)
+		overlord.absorbColony(colony);
+	return absorbing;
+}
+
+void V2::Diplomacy::convertRelations(const std::string& agreementType, Relation& r1, Relation& r2) const
+{
+	if (agreementMapper.isAgreementInOnesiders(agreementType))
+		processOnesider(r1);
+	if (agreementMapper.isAgreementInDoublesiders(agreementType))
+		processDoublesider(r1, r2);
+	if (agreementMapper.isAgreementInTributaries(agreementType))
+		processTributary(r1, r2);
 }
 
 void V2::Diplomacy::storeDevValues(const Country& country1, const Country& country2)

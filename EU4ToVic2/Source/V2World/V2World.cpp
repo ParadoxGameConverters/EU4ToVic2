@@ -10,6 +10,7 @@
 #include "Flags/Flags.h"
 #include "Log.h"
 #include "OSCompatibilityLayer.h"
+#include <algorithm>
 #include <cfloat>
 #include <filesystem>
 #include <fstream>
@@ -176,32 +177,15 @@ void V2::World::distributeVNColonies()
 
 	for (const auto& colony: vnColonialMapper.getVNColonies())
 	{
-		if (!colony.getKeyProvince())
-		{
-			Log(LogLevel::Warning) << "VN Colony " << colony.getName() << " has no key province defined!";
-			continue; // Mapping error.
-		}
-		const auto& keyProvince = provinces.find(colony.getKeyProvince());
-		if (keyProvince == provinces.end())
-		{
-			Log(LogLevel::Warning) << "VN Colony " << colony.getName() << " has invalid key province defined!";
-			continue; // Mapping error.
-		}
-		const auto& keyProvinceOwner = keyProvince->second->getOwner();
-		if (keyProvinceOwner.empty())
-		{
-			Log(LogLevel::Warning) << "VN Colony " << colony.getName() << " has no key province owner!";
-			continue; // Save error.
-		}
-		const auto& overlordCountry = countries.find(keyProvinceOwner);
-		if (overlordCountry == countries.end())
-		{
-			Log(LogLevel::Warning) << "VN Colony " << colony.getName() << " has uninitialized key province owner!";
-			continue; // God knows what went wrong there.
-		}
+		const auto& overlordCountry = getVNColonyOwner(colony);
+		if (!overlordCountry)
+			continue;
+		const auto& keyProvinceOwner = overlordCountry->getTag();
 
-		bool assignmentRun = false;
-		bool clearRun = false;
+		// For russia and similar we decolonize unless key province owned by specific tag.
+		const auto decolonizing = !colony.getDecolonizeBlocker().empty() && keyProvinceOwner != colony.getDecolonizeBlocker();
+		auto provincesChanged = false;
+
 		// Let's reassign the provinces.
 		for (const auto& provinceID: colony.getProvinces())
 		{
@@ -213,39 +197,62 @@ void V2::World::distributeVNColonies()
 			}
 
 			// Do we even need to do anything?
-			if (province->second->getOwner() == keyProvinceOwner)
-				continue; // We're good.
-			if (colony.isOnlyEmpty() && !province->second->getOwner().empty())
-				continue; // Someone holds it in the save, and they keep it.
+			if (!isVNReassignable(*province->second, keyProvinceOwner, colony.isOnlyEmpty()))
+				continue;
 
-			// Try to remove it from old owner if any.
-			if (!province->second->getOwner().empty())
-			{
-				const auto& oldOwner = countries.find(province->second->getOwner());
-				if (oldOwner != countries.end())
-					oldOwner->second->removeProvinceID(province->first);
-			}
-
-			// For russia and similar we decolonize unless key province owned by specific tag.
-			if (!colony.getDecolonizeBlocker().empty() && keyProvinceOwner != colony.getDecolonizeBlocker())
-			{
-				province->second->setOwner(std::string());
-				province->second->setController(std::string());
-				clearRun = true;
-			}
-			else
-			{
-				province->second->setOwner(keyProvinceOwner);
-				province->second->setController(keyProvinceOwner);
-				overlordCountry->second->addProvince(province->second);
-				assignmentRun = true;
-			}
+			reassignVNProvince(province->second, decolonizing ? nullptr : overlordCountry);
+			provincesChanged = true;
 		}
-		if (assignmentRun)
-			Log(LogLevel::Info) << "-- VN colony " << colony.getName() << " reassigned to " << keyProvinceOwner;
-		if (clearRun)
-			Log(LogLevel::Info) << "-- VN colony " << colony.getName() << " cleared.";
+		if (provincesChanged)
+			Log(LogLevel::Info) << "-- VN colony " << colony.getName() << (decolonizing ? " cleared." : " reassigned to " + keyProvinceOwner);
 	}
+}
+
+std::shared_ptr<V2::Country> V2::World::getVNColonyOwner(const mappers::VNColonialMapping& colony) const
+{
+	if (!colony.getKeyProvince())
+	{
+		Log(LogLevel::Warning) << "VN Colony " << colony.getName() << " has no key province defined!";
+		return nullptr; // Mapping error.
+	}
+	const auto& keyProvince = provinces.find(colony.getKeyProvince());
+	if (keyProvince == provinces.end())
+	{
+		Log(LogLevel::Warning) << "VN Colony " << colony.getName() << " has invalid key province defined!";
+		return nullptr; // Mapping error.
+	}
+	const auto& keyProvinceOwner = keyProvince->second->getOwner();
+	if (keyProvinceOwner.empty())
+	{
+		Log(LogLevel::Warning) << "VN Colony " << colony.getName() << " has no key province owner!";
+		return nullptr; // Save error.
+	}
+	const auto& overlordCountry = countries.find(keyProvinceOwner);
+	if (overlordCountry == countries.end())
+	{
+		Log(LogLevel::Warning) << "VN Colony " << colony.getName() << " has uninitialized key province owner!";
+		return nullptr; // God knows what went wrong there.
+	}
+	return overlordCountry->second;
+}
+
+bool V2::World::isVNReassignable(const Province& province, const std::string& newOwnerTag, const bool onlyEmpty)
+{
+	if (province.getOwner() == newOwnerTag)
+		return false;											  // We're good.
+	return !onlyEmpty || province.getOwner().empty(); // Someone may hold it in the save, and they keep it.
+}
+
+void V2::World::reassignVNProvince(const std::shared_ptr<Province>& province, const std::shared_ptr<Country>& newOwner) const
+{
+	// Try to remove it from old owner if any.
+	if (const auto& oldOwner = countries.find(province->getOwner()); oldOwner != countries.end())
+		oldOwner->second->removeProvinceID(province->getID());
+
+	province->setOwner(newOwner ? newOwner->getTag() : std::string());
+	province->setController(newOwner ? newOwner->getTag() : std::string());
+	if (newOwner)
+		newOwner->addProvince(province);
 }
 
 void V2::World::localizeProvinces()
@@ -336,58 +343,28 @@ void V2::World::dropStates(const mappers::TechGroupsMapper& techGroupsMapper)
 	// This function DROPS states to territory status if they do not contain civilized people.
 	// If the owner is uncivilized, it RISES any states to states and will fastforward any colonies in progress to full states too.
 
-	for (const auto& country: countries)
+	for (const auto& [tag, country]: countries)
 	{
-		// Are we uncivilized?
-		if (!country.second->isCivilized())
+		for (const auto& state: country->getStates())
 		{
-			// State everything.
-			for (const auto& state: country.second->getStates())
+			// Uncivilized state everything. Others go state by state, where a single province with our core or with civilized people is sufficient.
+			if (!country->isCivilized() || hasCoreOrCivilizedPeople(*state, tag, techGroupsMapper))
 				state->setProvincesAsStates();
-		}
-		else
-		{
-			// We go state by state.
-			for (const auto& state: country.second->getStates())
-			{
-				// First we look for cores and state the state if it contains containing our core(s).
-				auto hasCore = false;
-				for (const auto& province: state->getProvinces())
-				{
-					if (province->hasCore(country.first))
-						hasCore = true;
-				}
-				if (hasCore)
-				{
-					state->setProvincesAsStates();
-					continue;
-				}
-
-				// Otherwise, we need to look at the population. Do we have a westernization score for the dominant culture?
-				auto hasCivilizedPeople = false;
-				for (const auto& province: state->getProvinces())
-				{
-					const auto& majorityCulture = province->getDominantCulture();
-					if (majorityCulture)
-					{
-						const auto score = techGroupsMapper.getWesternizationFromCulture(*majorityCulture);
-						if (score == 10)
-							hasCivilizedPeople = true;
-					}
-				}
-				if (hasCivilizedPeople)
-				{
-					// A single province in a state containing civilized people is sufficient.
-					state->setProvincesAsStates();
-				}
-				else
-				{
-					// We didn't find cores nor civilized people (or lack westernization scores), so we're dropping state to territory.
-					state->setProvincesAsTerritories();
-				}
-			}
+			else
+				state->setProvincesAsTerritories();
 		}
 	}
+}
+
+bool V2::World::hasCoreOrCivilizedPeople(const State& state, const std::string& tag, const mappers::TechGroupsMapper& techGroupsMapper)
+{
+	return std::ranges::any_of(state.getProvinces(), [&tag, &techGroupsMapper](const std::shared_ptr<Province>& province) {
+		if (province->hasCore(tag))
+			return true;
+		// Otherwise, we need to look at the population. Do we have a westernization score for the dominant culture?
+		const auto& majorityCulture = province->getDominantCulture();
+		return majorityCulture && techGroupsMapper.getWesternizationFromCulture(*majorityCulture) == 10;
+	});
 }
 
 void V2::World::dropCores()
@@ -401,14 +378,14 @@ void V2::World::dropCores()
 	// This is quicker if we first build a country/culture cache and then check against it then iterate through
 	// every province and do multiple unneeded checks.
 
-	std::map<std::string, std::set<std::string>> theCache; // tag, accepted cultures cache
-	std::set<std::string> deadCache;								 // dead countries where we need to preserve cores as they have no cultures.
+	std::map<std::string, std::set<std::string>> cultureCache; // tag, accepted cultures cache
+	std::set<std::string> deadCache;									  // dead countries where we need to preserve cores as they have no cultures.
 
 	for (const auto& country: countries)
 	{
-		theCache[country.first] = country.second->getAcceptedCultures();
+		cultureCache[country.first] = country.second->getAcceptedCultures();
 		if (!country.second->getPrimaryCulture().empty())
-			theCache[country.first].insert(country.second->getPrimaryCulture());
+			cultureCache[country.first].insert(country.second->getPrimaryCulture());
 
 		// Take heed - dead countries are both those that are bonafide dead as well as those that died during conversion.
 		if (country.second->getProvinces().empty())
@@ -416,59 +393,64 @@ void V2::World::dropCores()
 	}
 
 	for (const auto& province: provinces | std::views::values)
+		dropProvinceCores(*province, cultureCache, deadCache);
+}
+
+void V2::World::dropProvinceCores(Province& province,
+	 const std::map<std::string, std::set<std::string>>& cultureCache,
+	 const std::set<std::string>& deadCache) const
+{
+	if (province.getCores().empty()) // Don't waste time
+		return;
+
+	if (theConfiguration.isVN() && province.getEU4IDs().empty()) // do not touch out-of-scope provinces for VN!
+		return;
+
+	const auto dominantCulture = province.getDominantCulture();
+	if (!dominantCulture) // Let's not drop anything if we don't know what should remain.
+		return;
+
+	std::set<std::string> survivingCores;
+	for (const auto& core: province.getCores())
+		if (isCoreSurviving(core, province, *dominantCulture, cultureCache, deadCache))
+			survivingCores.insert(core);
+	if (province.getHRECore())
+		survivingCores.insert(*province.getHRECore());
+	province.replaceCores(survivingCores);
+}
+
+bool V2::World::isCoreSurviving(const std::string& core,
+	 const Province& province,
+	 const std::string& dominantCulture,
+	 const std::map<std::string, std::set<std::string>>& cultureCache,
+	 const std::set<std::string>& deadCache) const
+{
+	// Dead countries take priority.
+	if (deadCache.contains(core))
 	{
-		if (province->getCores().empty()) // Don't waste time
-			continue;
-
-		if (theConfiguration.isVN() && province->getEU4IDs().empty()) // do not touch out-of-scope provinces for VN!
-			continue;
-
-		const auto dominantCulture = province->getDominantCulture();
-		if (!dominantCulture) // Let's not drop anything if we don't know what should remain.
-			continue;
-		std::set<std::string> survivingCores;
-
-		for (const auto& core: province->getCores())
-		{
-			// Dead countries take priority.
-			if (deadCache.contains(core))
-			{
-				if (theConfiguration.getRemoveType() == Configuration::DEADCORES::AllCores)
-					continue; // no dead ones, thank you.
-				if (theConfiguration.getRemoveType() == Configuration::DEADCORES::LeaveAll)
-				{
-					survivingCores.insert(core); // inserting automatically.
-					continue;
-				}
-				// Otherwise, check for culture below as normal.
-			}
-
-			// Is this owner core on a province of it's continent?
-			if (core == province->getOwner())
-			{
-				if (countries.contains(core) && provinces.contains(countries.at(core)->getCapital()))
-				{
-					auto capital = countries.at(core)->getCapital();
-					auto capitalContinent = provinces.at(capital)->getContinent();
-					if (province->getContinent() == capitalContinent)
-					{
-						survivingCores.insert(core); // We don't delete our owned cores on same continent.
-						continue;
-					}
-				}
-			}
-
-			const auto& cacheItr = theCache.find(core);
-			if (cacheItr == theCache.end())
-				continue; // Dropping unrecognized core;
-			// This province has core's (tag's) accepted culture, we can retain this core.
-			if (cacheItr->second.contains(*dominantCulture))
-				survivingCores.insert(cacheItr->first);
-		}
-		if (province->getHRECore())
-			survivingCores.insert(*province->getHRECore());
-		province->replaceCores(survivingCores);
+		if (theConfiguration.getRemoveType() == Configuration::DEADCORES::AllCores)
+			return false; // no dead ones, thank you.
+		if (theConfiguration.getRemoveType() == Configuration::DEADCORES::LeaveAll)
+			return true;
+		// Otherwise, check for culture below as normal.
 	}
+
+	// We don't delete our owned cores on same continent.
+	if (core == province.getOwner() && isOnCapitalContinent(core, province))
+		return true;
+
+	// If this province has core's (tag's) accepted culture, we can retain this core. Unrecognized cores are dropped.
+	const auto& cacheItr = cultureCache.find(core);
+	return cacheItr != cultureCache.end() && cacheItr->second.contains(dominantCulture);
+}
+
+bool V2::World::isOnCapitalContinent(const std::string& tag, const Province& province) const
+{
+	const auto& country = countries.find(tag);
+	if (country == countries.end())
+		return false;
+	const auto& capital = provinces.find(country->second->getCapital());
+	return capital != provinces.end() && province.getContinent() == capital->second->getContinent();
 }
 
 void V2::World::addAcceptedCultures(const EU4::Regions& eu4Regions)
@@ -477,107 +459,113 @@ void V2::World::addAcceptedCultures(const EU4::Regions& eu4Regions)
 	// We will do a census among our full cores and add only those accepted cultures that are relevant to us, eu4 and cultural
 	// unions be damned. Vic2 cultural unions are exceptions and WILL add accepted cultures.
 
-	for (const auto& country: countries)
+	for (const auto& [tag, country]: countries)
 	{
-		if (country.second->getProvinces().empty())
-			continue;								// don't disturb the dead
-		std::map<std::string, long> census; // culture, population.
+		if (country->getProvinces().empty())
+			continue; // don't disturb the dead
 
-		// First, the census.
-		for (const auto& province: country.second->getProvinces())
-		{
-			if (!province.second->hasCore(country.first))
-				continue; // We don't census EU4/Vic2 territories.
-
-			const auto& pops = province.second->getPopsForOutput();
-			if (!pops)
-				continue;
-			for (const auto& pop: pops->second)
-			{
-				const auto culture = pop->getCulture();
-				const auto size = pop->getSize();
-				census[culture] += size;
-			}
-		}
-
-		long totalPopulation = 0;
-		for (const auto& entry: census)
-			totalPopulation += entry.second;
-		if (!totalPopulation)
+		// First, the census. We don't census EU4/Vic2 territories.
+		const auto& census = takeCensus(*country, true);
+		if (!getTotalPopulation(census))
 			continue;
 
-		const auto& primaryCulture = country.second->getPrimaryCulture();
-		auto acceptedCultures = country.second->getAcceptedCultures();
+		const auto& primaryCulture = country->getPrimaryCulture();
 		const auto& cultureGroup = cultureGroupsMapper.getGroupForCulture(primaryCulture);
 		if (!cultureGroup)
 			continue;
-		auto cultureGroupCultures = cultureGroup->getCultures();
-		const auto sameGroupThreshold = acceptedCultureThresholdsMapper.getSameGroup();
-		const auto foreignThreshold = acceptedCultureThresholdsMapper.getForeignGroup();
 
-		for (const auto& culture: census)
-		{
-			if (culture.first == primaryCulture)
-				continue;
-
-			const auto& cultureItr = cultureGroupCultures.find(culture.first);
-			const auto ratio = static_cast<double>(culture.second) / totalPopulation;
-			if (cultureItr != cultureGroupCultures.end())
-			{
-				// This is a sameGroupCulture
-				if (ratio >= sameGroupThreshold)
-					acceptedCultures.insert(culture.first);
-			}
-			else
-			{
-				if (ratio >= foreignThreshold)
-					acceptedCultures.insert(culture.first);
-			}
-		}
-
-		// Now we look at vic2 cultural union exceptions.
-		if (unionTagsMapper.isTagUnionfull(country.first))
-		{
-			// We'll add all cultures from unions.txt that consider this tag its cultural union.
-			for (const auto& culture: culturalUnionMapper->getCulturesForCore(country.first))
-			{
-				if (culture != primaryCulture)
-					acceptedCultures.insert(culture);
-			}
-		}
+		auto acceptedCultures = country->getAcceptedCultures();
+		const auto& relevantCultures = getRelevantCultures(*country, census, *cultureGroup);
+		acceptedCultures.insert(relevantCultures.begin(), relevantCultures.end());
 
 		// Do we own any pops of primary culture? If not, swap prim for accepted and fall back.
 		if (!census.contains(primaryCulture) || census.at(primaryCulture) == 0)
 		{
 			acceptedCultures.insert(primaryCulture);
-			country.second->setPrimaryCulture("dummy");
+			country->setPrimaryCulture("dummy");
 		}
 
 		// finally, for colonial nations, we need to ensure their overlord's mutated culture is accepted, to ease
 		// cases where minority expulsion created monstrosities.
+		if (!country->getColonyOverlord().empty() && !acceptOverlordCulture(*country, acceptedCultures, eu4Regions))
+			continue;
 
-		if (!country.second->getColonyOverlord().empty())
-		{
-			const auto& overlordTag = country.second->getColonyOverlord();
-			const auto& overlordItr = countries.find(overlordTag);
-			if (overlordItr == countries.end())
-			{
-				Log(LogLevel::Warning) << country.first << " has an invalid overlord: " << overlordTag; // huh
-				continue;
-			}
-			if (!overlordItr->second->getSourceCountry() || !country.second->getSourceCountry())
-				continue;
-			const auto& overlordPrimaryCulture = overlordItr->second->getSourceCountry()->getPrimaryCulture();
-			const auto& overlordReligion = overlordItr->second->getSourceCountry()->getReligion();
-			const auto& capital = country.second->getSourceCountry()->getCapital();
-			const auto& eu4Tag = country.second->getSourceCountry()->getTag();
-			const auto& overlordMutatedCulture = cultureMapper.cultureMatch(eu4Regions, overlordPrimaryCulture, overlordReligion, capital, eu4Tag);
-			if (overlordMutatedCulture && primaryCulture != *overlordMutatedCulture)
-				acceptedCultures.insert(*overlordMutatedCulture);
-		}
-
-		country.second->setAcceptedCultures(acceptedCultures);
+		country->setAcceptedCultures(acceptedCultures);
 	}
+}
+
+std::map<std::string, long> V2::World::takeCensus(const Country& country, const bool coresOnly)
+{
+	std::map<std::string, long> census; // culture, population.
+	for (const auto& province: country.getProvinces() | std::views::values)
+	{
+		if (coresOnly && !province->hasCore(country.getTag()))
+			continue;
+
+		const auto& pops = province->getPopsForOutput();
+		if (!pops)
+			continue;
+		for (const auto& pop: pops->second)
+			census[pop->getCulture()] += pop->getSize();
+	}
+	return census;
+}
+
+long V2::World::getTotalPopulation(const std::map<std::string, long>& census)
+{
+	long totalPopulation = 0;
+	for (const auto& population: census | std::views::values)
+		totalPopulation += population;
+	return totalPopulation;
+}
+
+std::set<std::string> V2::World::getRelevantCultures(const Country& country,
+	 const std::map<std::string, long>& census,
+	 const mappers::CultureGroup& cultureGroup) const
+{
+	const auto totalPopulation = getTotalPopulation(census);
+	std::set<std::string> relevantCultures;
+	for (const auto& [culture, population]: census)
+	{
+		const auto threshold =
+			 cultureGroup.containsCulture(culture) ? acceptedCultureThresholdsMapper.getSameGroup() : acceptedCultureThresholdsMapper.getForeignGroup();
+		if (static_cast<double>(population) / totalPopulation >= threshold)
+			relevantCultures.insert(culture);
+	}
+
+	// Now we look at vic2 cultural union exceptions.
+	if (unionTagsMapper.isTagUnionfull(country.getTag()))
+	{
+		// We'll add all cultures from unions.txt that consider this tag its cultural union.
+		const auto& unionCultures = culturalUnionMapper->getCulturesForCore(country.getTag());
+		relevantCultures.insert(unionCultures.begin(), unionCultures.end());
+	}
+
+	relevantCultures.erase(country.getPrimaryCulture());
+	return relevantCultures;
+}
+
+bool V2::World::acceptOverlordCulture(const Country& colony, std::set<std::string>& acceptedCultures, const EU4::Regions& eu4Regions) const
+{
+	const auto& overlordItr = countries.find(colony.getColonyOverlord());
+	if (overlordItr == countries.end())
+	{
+		Log(LogLevel::Warning) << colony.getTag() << " has an invalid overlord: " << colony.getColonyOverlord(); // huh
+		return false;
+	}
+	const auto& overlordSource = overlordItr->second->getSourceCountry();
+	const auto& colonySource = colony.getSourceCountry();
+	if (!overlordSource || !colonySource)
+		return false;
+
+	const auto& overlordMutatedCulture = cultureMapper.cultureMatch(eu4Regions,
+		 overlordSource->getPrimaryCulture(),
+		 overlordSource->getReligion(),
+		 colonySource->getCapital(),
+		 colonySource->getTag());
+	if (overlordMutatedCulture && colony.getPrimaryCulture() != *overlordMutatedCulture)
+		acceptedCultures.insert(*overlordMutatedCulture);
+	return true;
 }
 
 void V2::World::modifyPrimaryAndAcceptedCultures()
@@ -592,86 +580,64 @@ void V2::World::modifyPrimaryAndAcceptedCultures()
 	// multiple cultures mutate into single neoculture and only in some places, in others
 	// they can transform into different base vic2 cultures.
 	// We're updating primary/accepted only for significant global neoculture population (>15%).
-	for (const auto& country: countries)
+	for (const auto& country: countries | std::views::values)
 	{
-		if (country.second->getProvinces().empty())
+		if (country->getProvinces().empty())
 			continue; // don't disturb the dead
-
-		std::map<std::string, long> census;								// culture, population.
-		std::map<std::string, std::string> generatedNeoCultures; // orig culture, neoculture mapping
 
 		// for countries without neocultures, stop wasting time.
 		// Yankee, americano or vinlander are NOT neocultures.
-		for (const auto& province: country.second->getProvinces())
+		std::map<std::string, std::string> generatedNeoCultures; // orig culture, neoculture mapping
+		for (const auto& province: country->getProvinces() | std::views::values)
 		{
-			if (!province.second->getGeneratedNeoCultures().empty())
-			{
-				auto tempCultures = province.second->getGeneratedNeoCultures();
-				generatedNeoCultures.insert(tempCultures.begin(), tempCultures.end());
-			}
+			const auto& provinceNeoCultures = province->getGeneratedNeoCultures();
+			generatedNeoCultures.insert(provinceNeoCultures.begin(), provinceNeoCultures.end());
 		}
 		if (generatedNeoCultures.empty())
 			continue;
 
-		// do a census
-		for (const auto& province: country.second->getProvinces())
-		{
-			const auto& pops = province.second->getPopsForOutput();
-			if (!pops)
-				continue;
-			for (const auto& pop: pops->second)
-			{
-				const auto culture = pop->getCulture();
-				const auto size = pop->getSize();
-				census[culture] += size;
-			}
-		}
-
-		long totalPopulation = 0;
-		for (const auto& entry: census)
-			totalPopulation += entry.second;
-
-		// Was any of the original eu4 cultures that mutated into neocultures a source for our current prim/acc cultures?
-		auto primEU4Culture = country.second->getEU4PrimaryCulture();
-		auto primV2Culture = country.second->getPrimaryCulture();
-		auto accV2Cultures = country.second->getAcceptedCultures();
-
-		const auto& primIter = generatedNeoCultures.find(primEU4Culture);
-		if (primIter != generatedNeoCultures.end())
-		{
-			// is this our primary population now? Do we have modified pops overwhelming unmodified ones?
-			if (census[generatedNeoCultures[primEU4Culture]] > census[primV2Culture])
-			{
-				// accept the reality of change. This can also happen if a small motherland integrates a large colony.
-				accV2Cultures.insert(primV2Culture);
-				primV2Culture = generatedNeoCultures[primEU4Culture];
-			}
-			else if (census[generatedNeoCultures[primEU4Culture]] > acceptedCultureThresholdsMapper.getSameGroup() * totalPopulation)
-			{
-				// Well, at least it's an accepted culture now. This is very possible if the motherland
-				// assimilated a small colony on conversion.
-				accV2Cultures.insert(generatedNeoCultures[primEU4Culture]);
-			}
-		}
-		// Onto accepted cultures. This is simpler because we only add, no need to remove source cultures;
-		// This is essentially like adding texans, americano or italoamericano to accepted cultures in usa.
-		for (const auto& entry: census)
-		{
-			for (const auto& genCulture: generatedNeoCultures)
-			{
-				if (entry.first == genCulture.second) // this is a neoculture.
-				{
-					if (entry.second > acceptedCultureThresholdsMapper.getSameGroup() * totalPopulation && entry.first != primV2Culture)
-					{
-						accV2Cultures.insert(entry.first);
-					}
-				}
-			}
-		}
-		// store and done.
-		country.second->setPrimaryCulture(primV2Culture);
-		country.second->setAcceptedCultures(accV2Cultures);
+		acceptNeoCultures(*country, generatedNeoCultures);
 	}
+}
+
+void V2::World::acceptNeoCultures(Country& country, const std::map<std::string, std::string>& generatedNeoCultures) const
+{
+	auto census = takeCensus(country, false);
+	const auto neoCultureThreshold = acceptedCultureThresholdsMapper.getSameGroup() * getTotalPopulation(census);
+
+	auto primV2Culture = country.getPrimaryCulture();
+	auto accV2Cultures = country.getAcceptedCultures();
+
+	// Was any of the original eu4 cultures that mutated into neocultures a source for our current prim/acc cultures?
+	const auto& primIter = generatedNeoCultures.find(country.getEU4PrimaryCulture());
+	if (primIter != generatedNeoCultures.end())
+	{
+		const auto& primNeoCulture = primIter->second;
+		// is this our primary population now? Do we have modified pops overwhelming unmodified ones?
+		if (census[primNeoCulture] > census[primV2Culture])
+		{
+			// accept the reality of change. This can also happen if a small motherland integrates a large colony.
+			accV2Cultures.insert(primV2Culture);
+			primV2Culture = primNeoCulture;
+		}
+		else if (census[primNeoCulture] > neoCultureThreshold)
+		{
+			// Well, at least it's an accepted culture now. This is very possible if the motherland
+			// assimilated a small colony on conversion.
+			accV2Cultures.insert(primNeoCulture);
+		}
+	}
+	// Onto accepted cultures. This is simpler because we only add, no need to remove source cultures;
+	// This is essentially like adding texans, americano or italoamericano to accepted cultures in usa.
+	for (const auto& neoCulture: generatedNeoCultures | std::views::values)
+	{
+		const auto& censusItr = census.find(neoCulture);
+		if (censusItr != census.end() && censusItr->second > neoCultureThreshold && neoCulture != primV2Culture)
+			accV2Cultures.insert(neoCulture);
+	}
+	// store and done.
+	country.setPrimaryCulture(primV2Culture);
+	country.setAcceptedCultures(accV2Cultures);
 }
 
 void V2::World::transcribeNeoCultures()
@@ -692,44 +658,22 @@ void V2::World::transcribeNeoCultures()
 		workString = workString.substr(0, position);
 
 		position = workString.find("_" + culture.second);
-		auto regionBit = culture.second;
-		auto cultureBit = workString.substr(0, position);
+		const auto cultureBit = workString.substr(0, position);
+		const auto regionBit = culture.second + "_adj";
 
 		auto localizationLine = culture.first + ";";
-		auto incLoc = regionLocalizations.getEnglishFor(cultureBit);
-		if (incLoc)
-			localizationLine += *incLoc + " ";
-		incLoc = regionLocalizations.getEnglishFor(regionBit + "_adj");
-		if (incLoc)
-			localizationLine += *incLoc;
-		localizationLine += ";";
-
-		incLoc = regionLocalizations.getFrenchFor(cultureBit);
-		if (incLoc)
-			localizationLine += *incLoc + " ";
-		incLoc = regionLocalizations.getFrenchFor(regionBit + "_adj");
-		if (incLoc)
-			localizationLine += *incLoc;
-		localizationLine += ";";
-
-		incLoc = regionLocalizations.getGermanFor(cultureBit);
-		if (incLoc)
-			localizationLine += *incLoc + " ";
-		incLoc = regionLocalizations.getGermanFor(regionBit + "_adj");
-		if (incLoc)
-			localizationLine += *incLoc;
-		localizationLine += ";;";
-
-		incLoc = regionLocalizations.getSpanishFor(cultureBit);
-		if (incLoc)
-			localizationLine += *incLoc + " ";
-		incLoc = regionLocalizations.getSpanishFor(regionBit + "_adj");
-		if (incLoc)
-			localizationLine += *incLoc;
-		localizationLine += ";;;;;;;;;X";
+		localizationLine += combineNames(regionLocalizations.getEnglishFor(cultureBit), regionLocalizations.getEnglishFor(regionBit)) + ";";
+		localizationLine += combineNames(regionLocalizations.getFrenchFor(cultureBit), regionLocalizations.getFrenchFor(regionBit)) + ";";
+		localizationLine += combineNames(regionLocalizations.getGermanFor(cultureBit), regionLocalizations.getGermanFor(regionBit)) + ";;";
+		localizationLine += combineNames(regionLocalizations.getSpanishFor(cultureBit), regionLocalizations.getSpanishFor(regionBit)) + ";;;;;;;;;X";
 
 		neoCultureLocalizations.insert(localizationLine);
 	}
+}
+
+std::string V2::World::combineNames(const std::optional<std::string>& cultureName, const std::optional<std::string>& regionAdjective)
+{
+	return (cultureName ? *cultureName + " " : "") + regionAdjective.value_or("");
 }
 
 
@@ -1015,36 +959,12 @@ void V2::World::convertNationalValues()
 	}
 	equalityCountries.sort(scoresSorter);
 
-	// hardcoded so 5 countries will get to be equality oriented. Not really worth the trouble to put in a config file.
-	auto equalityLeft = MAX_EQUALITY_COUNTRIES;
-	for (const auto& equalCountry: equalityCountries)
-	{
-		if (equalityLeft < 1)
-			break;
-		const auto& countryToSetItr = countriesToSet.find(equalCountry.first);
-		if (countryToSetItr != countriesToSet.end())
-		{
-			countriesToSet.erase(countryToSetItr);
-			equalCountry.first->setNationalValue("nv_equality");
-			equalityLeft--;
-		}
-	}
-
-	// also hardcoded to 20 countries.
 	libertyCountries.sort(scoresSorter);
-	auto libertyLeft = MAX_LIBERTY_COUNTRIES;
-	for (const auto& libertyCountry: libertyCountries)
-	{
-		if (libertyLeft < 1)
-			break;
-		const auto& countryToSetItr = countriesToSet.find(libertyCountry.first);
-		if (countryToSetItr != countriesToSet.end())
-		{
-			countriesToSet.erase(countryToSetItr);
-			libertyCountry.first->setNationalValue("nv_liberty");
-			libertyLeft--;
-		}
-	}
+
+	// hardcoded so 5 countries will get to be equality oriented. Not really worth the trouble to put in a config file.
+	assignNationalValue("nv_equality", equalityCountries, MAX_EQUALITY_COUNTRIES, countriesToSet);
+	// also hardcoded to 20 countries.
+	assignNationalValue("nv_liberty", libertyCountries, MAX_LIBERTY_COUNTRIES, countriesToSet);
 
 	// The rest will default anyway.
 
@@ -1054,6 +974,23 @@ void V2::World::convertNationalValues()
 		for (const auto& [unused, country]: countries)
 		{
 			country->setHpmNationalValues();
+		}
+	}
+}
+
+void V2::World::assignNationalValue(const std::string& nationalValue,
+	 const std::list<std::pair<std::shared_ptr<Country>, double>>& candidates,
+	 int countriesLeft,
+	 std::set<std::shared_ptr<Country>>& countriesToSet)
+{
+	for (const auto& country: candidates | std::views::keys)
+	{
+		if (countriesLeft < 1)
+			break;
+		if (countriesToSet.erase(country) > 0)
+		{
+			country->setNationalValue(nationalValue);
+			countriesLeft--;
 		}
 	}
 }
@@ -1124,110 +1061,43 @@ void V2::World::convertProvinces(const EU4::World& sourceWorld, const mappers::T
 		v2HreTag = countryMapper.getV2Tag(*eu4HreTag);
 	}
 
-	for (const auto& province: provinces)
+	for (const auto& [provinceID, province]: provinces)
 	{
-		auto eu4ProvinceNumbers = provinceMapper.getEU4ProvinceNumbers(province.first);
+		const auto& eu4ProvinceNumbers = provinceMapper.getEU4ProvinceNumbers(provinceID);
 
 		// This is an override for VN. Province logic there for provinces out of scope (and without mappings) is different.
 		// We'll be using default, historical HPM data for those. There will be no determining province ownership or similar.
 		// This does assume all provinces *inside* scope are 100% mapped and no errors.
 		if (eu4ProvinceNumbers.empty() && theConfiguration.isVN())
 		{
-			const auto& possibleOwner = province.second->getOwner();
-			if (!possibleOwner.empty())
-			{
-				// do we have a tag that matches this?
-				const auto& ownerCountry = countries.find(possibleOwner);
-				if (ownerCountry != countries.end())
-					ownerCountry->second->addProvince(province.second);
-				// if not, it's historically uncolonized and we need not bother.
-			}
+			// If there is no such country, it's historically uncolonized and we need not bother.
+			if (const auto& ownerCountry = countries.find(province->getOwner()); ownerCountry != countries.end())
+				ownerCountry->second->addProvince(province);
 			continue; // Forget processing, move on to next province.
 		}
 
-		if (eu4ProvinceNumbers.empty())
+		if (!isMappingValid(*province, eu4ProvinceNumbers) || !assignOwnership(*province, eu4ProvinceNumbers, sourceWorld))
 		{
-			Log(LogLevel::Warning) << "No mappings found for V2 province " << province.first << " (" << province.second->getName() << ")";
-			// We leave it to defaults
-			province.second->sterilizeProvince();
-			continue;
-		}
-		if (std::count(eu4ProvinceNumbers.begin(), eu4ProvinceNumbers.end(), 0) > 0)
-		{
-			Log(LogLevel::Warning) << "Invalid mapping found for V2 province " << province.first << " (" << province.second->getName() << ")";
-			// We have a buggy mapping somewhere. Better drop.
-			province.second->sterilizeProvince();
+			// Buggy mapping or probably un-colonized province; blank it and leave it to defaults.
+			province->sterilizeProvince();
 			continue;
 		}
 
-		auto eu4Owner = determineProvinceOwnership(eu4ProvinceNumbers, sourceWorld);
-		if (!eu4Owner)
-		{
-			// Probably un-colonized province; blank it and leave it to defaults.
-			province.second->sterilizeProvince();
-			continue;
-		}
-		// For controller we're FAR less picky. Scroll through the provinces and see if anyone has majority.
-		auto eu4Controller = determineProvinceControllership(eu4ProvinceNumbers, sourceWorld);
-
-		// Remap owner to something V2 can understand
-		auto possibleOwner = countryMapper.getV2Tag(*eu4Owner);
-		if (!possibleOwner)
-			throw std::runtime_error("Error mapping EU4 province owner " + *eu4Owner + " to a Vic2 tag! (V2 Province " + std::to_string(province.first) + ")");
-		auto owner = *possibleOwner;
-
-		std::string controller;
-		const auto possibleController = eu4Controller ? countryMapper.getV2Tag(*eu4Controller) : std::nullopt;
-		if (!possibleController)
-			controller = owner; // there is no controller, or it was annexed but not purged from foreign provinces.
-		else
-			controller = *possibleController;
-
-		province.second->setOwner(owner);
-		province.second->setController(controller);
-
-		const auto& ownerCountry = countries.find(owner);
+		const auto& ownerCountry = countries.find(province->getOwner());
 		if (ownerCountry == countries.end())
 		{
-			Log(LogLevel::Warning) << "Province " << province.first << " owner " << owner << " has no country.";
+			Log(LogLevel::Warning) << "Province " << provinceID << " owner " << province->getOwner() << " has no country.";
 			continue;
 		}
-		if (theConfiguration.getAfricaReset() == Configuration::AFRICARESET::ResetAfrica)
+		if (isAfricaResettable(*ownerCountry->second, eu4ProvinceNumbers, techGroupsMapper, eu4Regions))
 		{
-			if (africaResetMapper.isTechResettable(techGroupsMapper.getWesternizationFromTechGroup(ownerCountry->second->getSourceCountry()->getTechGroup())))
-			{
-				auto resetProvince = false;
-				// A single match will trip the province into sterilization.
-				for (const auto& origProvinceID: eu4ProvinceNumbers)
-				{
-					const auto& areaName = eu4Regions.getParentAreaName(origProvinceID);
-					const auto& regionName = eu4Regions.getParentRegionName(origProvinceID);
-					const auto& superRegionName = eu4Regions.getParentSuperRegionName(origProvinceID);
-					if (!areaName || !regionName || !superRegionName)
-						continue;
-					if (africaResetMapper.isRegionResettable(*areaName) || africaResetMapper.isRegionResettable(*regionName) ||
-						 africaResetMapper.isRegionResettable(*superRegionName))
-						resetProvince = true;
-				}
-				if (resetProvince)
-				{
-					province.second->sterilizeProvince();
-					continue;
-				}
-			}
+			province->sterilizeProvince();
+			continue;
 		}
 
-		if (ownerCountry != countries.end())
-		{
-			ownerCountry->second->addProvince(province.second);
-		}
+		ownerCountry->second->addProvince(province);
 
-		// Grab the province sources. We're ALLOWING foreign sources so that we get mixed populations on borders.
-		std::vector<std::shared_ptr<EU4::Province>> filteredSources;
-		for (const auto& eu4provID: eu4ProvinceNumbers)
-			filteredSources.emplace_back(sourceWorld.getProvince(eu4provID));
-
-		province.second->convertFromOldProvince(filteredSources,
+		province->convertFromOldProvince(getProvinceSources(eu4ProvinceNumbers, sourceWorld),
 			 sourceWorld.getCountries(),
 			 sourceWorld.getRegions(),
 			 cultureMapper,
@@ -1239,6 +1109,71 @@ void V2::World::convertProvinces(const EU4::World& sourceWorld, const mappers::T
 			 sourceWorld.decentralizedHRE(),
 			 v2HreTag);
 	}
+}
+
+std::vector<std::shared_ptr<EU4::Province>> V2::World::getProvinceSources(const std::set<int>& eu4ProvinceNumbers, const EU4::World& sourceWorld)
+{
+	// We're ALLOWING foreign sources so that we get mixed populations on borders.
+	std::vector<std::shared_ptr<EU4::Province>> provinceSources;
+	for (const auto& eu4ProvinceID: eu4ProvinceNumbers)
+		provinceSources.emplace_back(sourceWorld.getProvince(eu4ProvinceID));
+	return provinceSources;
+}
+
+bool V2::World::isMappingValid(const Province& province, const std::set<int>& eu4ProvinceNumbers)
+{
+	if (eu4ProvinceNumbers.empty())
+	{
+		Log(LogLevel::Warning) << "No mappings found for V2 province " << province.getID() << " (" << province.getName() << ")";
+		return false;
+	}
+	if (eu4ProvinceNumbers.contains(0))
+	{
+		Log(LogLevel::Warning) << "Invalid mapping found for V2 province " << province.getID() << " (" << province.getName() << ")";
+		return false;
+	}
+	return true;
+}
+
+bool V2::World::assignOwnership(Province& province, const std::set<int>& eu4ProvinceNumbers, const EU4::World& sourceWorld) const
+{
+	const auto& eu4Owner = determineProvinceOwnership(eu4ProvinceNumbers, sourceWorld);
+	if (!eu4Owner)
+		return false;
+	// For controller we're FAR less picky. Scroll through the provinces and see if anyone has majority.
+	const auto& eu4Controller = determineProvinceControllership(eu4ProvinceNumbers, sourceWorld);
+
+	// Remap owner to something V2 can understand
+	const auto& owner = countryMapper.getV2Tag(*eu4Owner);
+	if (!owner)
+		throw std::runtime_error("Error mapping EU4 province owner " + *eu4Owner + " to a Vic2 tag! (V2 Province " + std::to_string(province.getID()) + ")");
+	const auto& controller = eu4Controller ? countryMapper.getV2Tag(*eu4Controller) : std::nullopt;
+
+	province.setOwner(*owner);
+	province.setController(controller.value_or(*owner)); // there may be no controller, or it was annexed but not purged from foreign provinces.
+	return true;
+}
+
+bool V2::World::isAfricaResettable(const Country& owner,
+	 const std::set<int>& eu4ProvinceNumbers,
+	 const mappers::TechGroupsMapper& techGroupsMapper,
+	 const EU4::Regions& eu4Regions) const
+{
+	if (theConfiguration.getAfricaReset() != Configuration::AFRICARESET::ResetAfrica)
+		return false;
+	if (!africaResetMapper.isTechResettable(techGroupsMapper.getWesternizationFromTechGroup(owner.getSourceCountry()->getTechGroup())))
+		return false;
+
+	// A single match will trip the province into sterilization.
+	return std::ranges::any_of(eu4ProvinceNumbers, [this, &eu4Regions](const int eu4ProvinceID) {
+		const auto& areaName = eu4Regions.getParentAreaName(eu4ProvinceID);
+		const auto& regionName = eu4Regions.getParentRegionName(eu4ProvinceID);
+		const auto& superRegionName = eu4Regions.getParentSuperRegionName(eu4ProvinceID);
+		if (!areaName || !regionName || !superRegionName)
+			return false;
+		return africaResetMapper.isRegionResettable(*areaName) || africaResetMapper.isRegionResettable(*regionName) ||
+				 africaResetMapper.isRegionResettable(*superRegionName);
+	});
 }
 
 std::optional<std::string> V2::World::determineProvinceOwnership(const std::set<int>& eu4ProvinceNumbers, const EU4::World& sourceWorld) const
@@ -1255,14 +1190,8 @@ std::optional<std::string> V2::World::determineProvinceOwnership(const std::set<
 		if (ownerTag.empty())
 			continue; // Don't touch un-colonized provinces.
 		theClaims[ownerTag].push_back(eu4province);
-		if (development.contains(ownerTag))
-			development[ownerTag] += lround(eu4province->getTotalDevelopment());
-		else
-			development.emplace(ownerTag, lround(eu4province->getTotalDevelopment()));
-		if (tax.contains(ownerTag))
-			tax[ownerTag] += lround(eu4province->getBaseTax());
-		else
-			tax.emplace(ownerTag, lround(eu4province->getBaseTax()));
+		development[ownerTag] += lround(eu4province->getTotalDevelopment());
+		tax[ownerTag] += lround(eu4province->getBaseTax());
 	}
 	// Let's see who the lucky winner is.
 	std::string winner;
@@ -1276,7 +1205,7 @@ std::optional<std::string> V2::World::determineProvinceOwnership(const std::set<
 			maxDev = share;
 			maxTax = tax[tag];
 		}
-		if (share == maxDev && tag != winner)
+		else if (share == maxDev)
 		{
 			// We have a tie
 			if (tax[tag] > maxTax)
@@ -1284,21 +1213,23 @@ std::optional<std::string> V2::World::determineProvinceOwnership(const std::set<
 				winner = tag;
 				maxTax = tax[tag];
 			}
-			else if (tax[tag] == maxTax)
+			else if (tax[tag] == maxTax && hasFullCore(theClaims[tag]))
 			{
-				// Shit. Check for core?
-				for (const auto& claim: theClaims[tag])
-					if (!claim->isTerritorialCore())
-					{
-						// It's a full core of someone. Might as well take it. Will not resolve further ties, thank you.
-						winner = tag;
-					}
+				// It's a full core of someone. Might as well take it. Will not resolve further ties, thank you.
+				winner = tag;
 			}
 		}
 	}
 	if (winner.empty())
 		return std::nullopt;
 	return std::move(winner);
+}
+
+bool V2::World::hasFullCore(const std::vector<std::shared_ptr<EU4::Province>>& claims)
+{
+	return std::ranges::any_of(claims, [](const std::shared_ptr<EU4::Province>& claim) {
+		return !claim->isTerritorialCore();
+	});
 }
 
 std::optional<std::string> V2::World::determineProvinceControllership(const std::set<int>& eu4ProvinceNumbers, const EU4::World& sourceWorld)
@@ -1338,9 +1269,7 @@ void V2::World::setupStates()
 	{
 		auto owner = province->getOwner();
 		if (owner.empty() || provinceInState.contains(provId))
-		{
 			continue;
-		}
 
 		// We are breaking states apart according to colonial status. This is so primitives can retain
 		// their full states next to colonizers who have colonial provinces in the same state.
@@ -1352,17 +1281,12 @@ void V2::World::setupStates()
 
 		provinceInState.insert(provId);
 
-		auto neighborIds = stateMapper.getAllProvincesInState(provId);
-		for (const auto& neighborId: neighborIds)
+		for (const auto& neighbor: getStateNeighbors(*province))
 		{
-			const auto& neighborItr = provinces.find(neighborId);
-			if (neighborItr == provinces.end())
-				continue;
-			const auto& neighbor = neighborItr->second;
-			if (neighborId != provId && !provinceInState.contains(neighborId) && owner == neighbor->getOwner() && isColony == neighbor->isColony())
+			if (!provinceInState.contains(neighbor->getID()))
 			{
 				newState->addProvince(neighbor);
-				provinceInState.insert(neighborId);
+				provinceInState.insert(neighbor->getID());
 			}
 		}
 		newState->rebuildNavalBase();
@@ -1372,6 +1296,20 @@ void V2::World::setupStates()
 			iter2->second->addState(newState, portProvincesMapper);
 		}
 	}
+}
+
+std::vector<std::shared_ptr<V2::Province>> V2::World::getStateNeighbors(const Province& province) const
+{
+	std::vector<std::shared_ptr<Province>> neighbors;
+	for (const auto& neighborID: stateMapper.getAllProvincesInState(province.getID()))
+	{
+		const auto& neighborItr = provinces.find(neighborID);
+		if (neighborItr == provinces.end() || neighborID == province.getID())
+			continue;
+		if (province.getOwner() == neighborItr->second->getOwner() && province.isColony() == neighborItr->second->isColony())
+			neighbors.push_back(neighborItr->second);
+	}
+	return neighbors;
 }
 
 void V2::World::convertUncivReforms(const EU4::World& sourceWorld, const mappers::TechGroupsMapper& techGroupsMapper)
@@ -1411,6 +1349,11 @@ void V2::World::convertUncivReforms(const EU4::World& sourceWorld, const mappers
 		country.second->convertUncivReforms(techGroupAlgorithm, topTech, topInstitutions, techGroupsMapper);
 	}
 
+	convertLandlessReforms();
+}
+
+void V2::World::convertLandlessReforms()
+{
 	// inherit civilization level for landless countries from their capital's owner
 	for (const auto& country: countries)
 	{
@@ -1451,6 +1394,45 @@ void V2::World::convertTechs()
 
 void V2::World::allocateFactories(const EU4::World& sourceWorld)
 {
+	auto weightedCountries = weighIndustries(sourceWorld);
+	if (weightedCountries.empty())
+	{
+		Log(LogLevel::Warning) << "No countries are able to accept factories? What's the state of tech in this world?";
+		return;
+	}
+
+	const auto totalIndWeight = restrictIndustries(weightedCountries);
+	if (totalIndWeight == 0.0)
+	{
+		Log(LogLevel::Warning) << "No factories for anyone! Industry levels are too unified - are you converting a starting date?";
+		return;
+	}
+
+	// remove nations that won't have enough industrial score for even one factory
+	auto factoryList = factoryTypeMapper.buildFactories();
+	while (lround(weightedCountries.begin()->first / totalIndWeight * static_cast<double>(factoryList.size())) < 1.0)
+	{
+		weightedCountries.pop_front();
+		if (weightedCountries.empty())
+		{
+			Log(LogLevel::Warning) << "These are all primitives! No factories for anyone!";
+			return;
+		}
+	}
+
+	// determine how many factories each eligible nation gets
+	std::vector<std::pair<int, std::shared_ptr<Country>>> factoryCounts;
+	for (const auto& country: weightedCountries)
+	{
+		int factories = lround(country.first / totalIndWeight * static_cast<double>(factoryList.size()));
+		factoryCounts.emplace_back(std::pair<int, std::shared_ptr<Country>>(factories, country.second));
+	}
+
+	distributeFactories(factoryCounts, factoryList);
+}
+
+std::deque<std::pair<double, std::shared_ptr<V2::Country>>> V2::World::weighIndustries(const EU4::World& sourceWorld) const
+{
 	// determine average production tech
 	double admMean = 0;
 	auto num = 1;
@@ -1477,42 +1459,27 @@ void V2::World::allocateFactories(const EU4::World& sourceWorld)
 
 	// give all extant civilized nations an industrial score
 	std::deque<std::pair<double, std::shared_ptr<Country>>> weightedCountries;
-	for (const auto& country: countries)
+	for (const auto& country: countries | std::views::values)
 	{
-		if (!country.second->isCivilized())
-			continue;
-
-		const auto& sourceCountry = country.second->getSourceCountry();
-		if (!sourceCountry)
-			continue;
-		if (country.second->getProvinces().empty())
-			continue;
-		if (country.second->getIndustryFactor() <= 0) // ignore countries set to have no industry.
+		if (!canIndustrialize(*country))
 			continue;
 
 		// modified manufactory weight follows diminishing returns curve y = x^(3/4)+log((x^2)/5+1)
+		const auto& sourceCountry = country->getSourceCountry();
 		const auto manuCount = sourceCountry->getManufactoryCount();
 		const auto manuWeight = pow(manuCount, 0.75) + log1p(static_cast<double>(pow(manuCount, 2)) / 5.0);
 		const auto manuDensity = sourceCountry->getManufactoryDensity();
 
 		auto industryWeight = (sourceCountry->getAdmTech() - admMean) * 5; // above-average admin
 		industryWeight += manuWeight * manuDensity;								 // many and dense manufactories
-		if (country.second->getSourceCountry() && institutions.contains(country.second->getSourceCountry()->getTag()))
-			industryWeight += (institutions[country.second->getSourceCountry()->getTag()] - topInstitutions) * 10.0; // not lagging in institutions
-		industryWeight += (static_cast<double>(country.second->getProvinces().size()) - provinceMean) / 10;			// above-average country size.
-		industryWeight *= country.second->getIndustryFactor();
+		if (const auto& institutionItr = institutions.find(sourceCountry->getTag()); institutionItr != institutions.end())
+			industryWeight += (institutionItr->second - topInstitutions) * 10.0;								// not lagging in institutions
+		industryWeight += (static_cast<double>(country->getProvinces().size()) - provinceMean) / 10; // above-average country size.
+		industryWeight *= country->getIndustryFactor();
 
 		// having one manufactory and average tech is not enough; you must have more than one, or above-average tech
 		if (industryWeight > 1.0)
-		{
-			weightedCountries.emplace_back(std::pair<double, std::shared_ptr<Country>>(industryWeight, country.second));
-		}
-	}
-
-	if (weightedCountries.empty())
-	{
-		Log(LogLevel::Warning) << "No countries are able to accept factories? What's the state of tech in this world?";
-		return;
+			weightedCountries.emplace_back(industryWeight, country);
 	}
 
 	sort(weightedCountries.begin(),
@@ -1520,7 +1487,17 @@ void V2::World::allocateFactories(const EU4::World& sourceWorld)
 		 [](const std::pair<double, std::shared_ptr<Country>>& country1, const std::pair<double, std::shared_ptr<Country>>& country2) {
 			 return country1.first > country2.first;
 		 });
+	return weightedCountries;
+}
 
+bool V2::World::canIndustrialize(const Country& country)
+{
+	// ignore countries set to have no industry.
+	return country.isCivilized() && country.getSourceCountry() && !country.getProvinces().empty() && country.getIndustryFactor() > 0;
+}
+
+double V2::World::restrictIndustries(std::deque<std::pair<double, std::shared_ptr<Country>>>& weightedCountries)
+{
 	// allow a maximum of 15 (plus any tied at fifteenth place) countries to receive factories
 	std::deque<std::pair<double, std::shared_ptr<Country>>> restrictCountries;
 	auto threshold = 1.0;
@@ -1534,56 +1511,23 @@ void V2::World::allocateFactories(const EU4::World& sourceWorld)
 		totalIndWeight += country.first;
 		threshold = country.first;
 	}
-
-	if (totalIndWeight == 0.0)
-	{
-		Log(LogLevel::Warning) << "No factories for anyone! Industry levels are too unified - are you converting a starting date?";
-		return;
-	}
-
 	weightedCountries.swap(restrictCountries);
+	return totalIndWeight;
+}
 
-	// remove nations that won't have enough industrial score for even one factory
-	auto factoryList = factoryTypeMapper.buildFactories();
-	while (lround(weightedCountries.begin()->first / totalIndWeight * static_cast<double>(factoryList.size())) < 1.0)
-	{
-		weightedCountries.pop_front();
-		if (weightedCountries.empty())
-		{
-			Log(LogLevel::Warning) << "These are all primitives! No factories for anyone!";
-			return;
-		}
-	}
-
-	// determine how many factories each eligible nation gets
-	std::vector<std::pair<int, std::shared_ptr<Country>>> factoryCounts;
-	for (const auto& country: weightedCountries)
-	{
-		int factories = lround(country.first / totalIndWeight * static_cast<double>(factoryList.size()));
-		factoryCounts.emplace_back(std::pair<int, std::shared_ptr<Country>>(factories, country.second));
-	}
-
-	// allocate the factories
+void V2::World::distributeFactories(std::vector<std::pair<int, std::shared_ptr<Country>>>& factoryCounts, std::deque<std::shared_ptr<Factory>>& factoryList)
+{
 	auto lastReceptiveCountry = std::prev(factoryCounts.end());
 	auto citr = factoryCounts.begin();
 	while (!factoryList.empty())
 	{
-		auto accepted = false;
-		if (citr->first > 0) // can take more factories
+		const auto accepted = citr->first > 0 && placeFactory(*citr->second, factoryList);
+		if (accepted)
 		{
-			for (auto qitr = factoryList.begin(); qitr != factoryList.end(); ++qitr)
-			{
-				if (citr->second->addFactory(*qitr))
-				{
-					--(citr->first);
-					lastReceptiveCountry = citr;
-					accepted = true;
-					factoryList.erase(qitr);
-					break;
-				}
-			}
+			--(citr->first);
+			lastReceptiveCountry = citr;
 		}
-		if (!accepted && citr == lastReceptiveCountry)
+		else if (citr == lastReceptiveCountry)
 		{
 			break;
 		}
@@ -1592,6 +1536,19 @@ void V2::World::allocateFactories(const EU4::World& sourceWorld)
 			citr = factoryCounts.begin(); // loop around to beginning
 		}
 	}
+}
+
+bool V2::World::placeFactory(Country& country, std::deque<std::shared_ptr<Factory>>& factoryList)
+{
+	for (auto factoryItr = factoryList.begin(); factoryItr != factoryList.end(); ++factoryItr)
+	{
+		if (country.addFactory(*factoryItr))
+		{
+			factoryList.erase(factoryItr);
+			return true;
+		}
+	}
+	return false;
 }
 
 void V2::World::setupPops(const EU4::World& sourceWorld)
@@ -1644,42 +1601,30 @@ void V2::World::addUnions(bool hreDecentralized, const std::shared_ptr<Country>&
 	if (emperor)
 		emperorCultureGroup = cultureGroupsMapper.getGroupForCulture(emperor->getPrimaryCulture());
 
-	for (const auto& province: provinces)
+	for (const auto& province: provinces | std::views::values)
 	{
-		if (theConfiguration.isVN() && province.second->getEU4IDs().empty())
+		if (theConfiguration.isVN() && province->getEU4IDs().empty())
 			continue; // Don't touch OOS VN provinces.
-		if (!province.second->wasColony())
-		{
-			auto cultures = province.second->getCulturesOverThreshold(0.5);
-			for (const auto& culture: cultures)
-			{
-				auto unionCores = culturalUnionMapper->getCoresForCulture(culture);
-				auto nationalCores = culturalNationalitiesMapper->getCoresForCulture(culture);
-				if (hreDecentralized && emperor && emperorCultureGroup && emperorCultureGroup->containsCulture(culture))
-					unionCores.clear();
+		if (province->wasColony())
+			continue;
 
-				switch (theConfiguration.getCoreHandling())
-				{
-					case Configuration::COREHANDLES::DropNational:
-						for (const auto& core: unionCores)
-							province.second->addCore(core);
-						break;
-					case Configuration::COREHANDLES::DropUnions:
-						for (const auto& core: nationalCores)
-							province.second->addCore(core);
-						break;
-					case Configuration::COREHANDLES::DropNone:
-						for (const auto& core: unionCores)
-							province.second->addCore(core);
-						for (const auto& core: nationalCores)
-							province.second->addCore(core);
-						break;
-					case Configuration::COREHANDLES::DropAll:
-						break;
-				}
-			}
+		for (const auto& culture: province->getCulturesOverThreshold(0.5))
+		{
+			const auto imperialCulture = hreDecentralized && emperorCultureGroup && emperorCultureGroup->containsCulture(culture);
+			addUnionCores(*province, culture, imperialCulture);
 		}
 	}
+}
+
+void V2::World::addUnionCores(Province& province, const std::string& culture, const bool imperialCulture) const
+{
+	if (theConfiguration.getCoreHandling() != Configuration::COREHANDLES::DropUnions && !imperialCulture)
+		for (const auto& core: culturalUnionMapper->getCoresForCulture(culture))
+			province.addCore(core);
+
+	if (theConfiguration.getCoreHandling() != Configuration::COREHANDLES::DropNational)
+		for (const auto& core: culturalNationalitiesMapper->getCoresForCulture(culture))
+			province.addCore(core);
 }
 
 void V2::World::decentralizeHRE(bool hreDecentralized, const std::shared_ptr<Country>& emperor)
@@ -1954,6 +1899,13 @@ void V2::World::outputLocalisation(const EU4::EU4Localization& localization) con
 	auto localisationPath = "output" / theConfiguration.getOutputName() / "localisation";
 	std::filesystem::create_directories(localisationPath);
 
+	outputCountryNames(localisationPath);
+	outputProvinceNames(localisationPath);
+	outputDynCultureNames(localisationPath, localization);
+}
+
+void V2::World::outputCountryNames(const std::filesystem::path& localisationPath) const
+{
 	std::ofstream output(localisationPath / "0_Names.csv", std::ofstream::app);
 	if (!output.is_open())
 		throw std::runtime_error("Could not update localization text file.");
@@ -1966,9 +1918,12 @@ void V2::World::outputLocalisation(const EU4::EU4Localization& localization) con
 		}
 	}
 	output.close();
+}
 
+void V2::World::outputProvinceNames(const std::filesystem::path& localisationPath) const
+{
 	Log(LogLevel::Info) << "<- Writing Province Localizations";
-	output.open(localisationPath / "0_ProvinceNames.csv");
+	std::ofstream output(localisationPath / "0_ProvinceNames.csv");
 	if (!output.is_open())
 		throw std::runtime_error("Could not write province localizations.");
 	for (const auto& [provinceID, name]: localizedProvinces)
@@ -1979,9 +1934,12 @@ void V2::World::outputLocalisation(const EU4::EU4Localization& localization) con
 		output << "x\n";
 	}
 	output.close();
+}
 
+void V2::World::outputDynCultureNames(const std::filesystem::path& localisationPath, const EU4::EU4Localization& localization) const
+{
 	Log(LogLevel::Info) << "<- Writing Mutated Fauna";
-	output.open(localisationPath / "0_Dyncultures.csv");
+	std::ofstream output(localisationPath / "0_Dyncultures.csv");
 	if (!output.is_open())
 		throw std::runtime_error("Could not write dynculture localizations.");
 	output << "KEY;ENGLISH;FRENCH;GERMAN;POLISH;SPANISH;ITALIAN;HUNGARIAN;CZECH;HUNGARIAN;DUTCH;PORTUGUESE;RUSSIAN;FINNISH;X\n";
@@ -2038,76 +1996,63 @@ void V2::World::outputProvinces() const
 
 void V2::World::outputCountries() const
 {
-	for (const auto& country: countries)
+	for (const auto& [tag, country]: countries)
 	{
+		const auto historyFile = "history/countries" / clipCountryFileName(country->getFilename());
+		const auto commonsFile = "common/countries" / clipCountryFileName(country->getCommonCountryFile());
+		const auto oobFile = std::filesystem::path("history/units") / (tag + "_OOB.txt");
+
 		// VN override: for extant countries outside VN scope we'll not be outputting anything, but copying over HPM defaults.
 		// since success isn't guaranteed, we'll retain option for manual dump.
+		const auto copying = theConfiguration.isVN() && country->isCountryOutsideVNScope(provinceMapper);
+		const auto historyDone = copying && copyVic2File(historyFile);
+		const auto commonsDone = copying && copyVic2File(commonsFile);
+		const auto oobDone = copying && copyVic2File(oobFile);
 
-		bool commonsDone = false;
-		bool historyDone = false;
-		bool oobDone = false;
-
-		if (theConfiguration.isVN())
-		{
-			if (country.second->isCountryOutsideVNScope(provinceMapper))
-			{
-				auto filePath = theConfiguration.getVic2Path() / "history/countries" / clipCountryFileName(country.second->getFilename());
-				auto outPath = "output" / theConfiguration.getOutputName() / "history/countries" / clipCountryFileName(country.second->getFilename());
-				if (commonItems::DoesFileExist(filePath))
-				{
-					std::filesystem::copy_file(filePath, outPath, std::filesystem::copy_options::overwrite_existing);
-					historyDone = true;
-				}
-
-				filePath = theConfiguration.getVic2Path() / "common/countries" / clipCountryFileName(country.second->getCommonCountryFile());
-				outPath = "output" / theConfiguration.getOutputName() / "common/countries" / clipCountryFileName(country.second->getCommonCountryFile());
-				if (commonItems::DoesFileExist(filePath))
-				{
-					std::filesystem::copy_file(filePath, outPath, std::filesystem::copy_options::overwrite_existing);
-					commonsDone = true;
-				}
-
-				filePath = theConfiguration.getVic2Path() / "history/units" / (country.first + "_OOB.txt");
-				outPath = "output" / theConfiguration.getOutputName() / "history/units" / (country.first + "_OOB.txt");
-				if (commonItems::DoesFileExist(filePath))
-				{
-					std::filesystem::copy_file(filePath, outPath, std::filesystem::copy_options::overwrite_existing);
-					oobDone = true;
-				}
-			}
-		}
-
-		// Country file
-		if (!country.second->isDynamicCountry() && !historyDone)
-		{
-			std::ofstream output("output" / theConfiguration.getOutputName() / "history/countries" / clipCountryFileName(country.second->getFilename()));
-			if (!output.is_open())
-				throw std::runtime_error("Could not create country history file " + clipCountryFileName(country.second->getFilename()).string());
-			output << *country.second;
-			output.close();
-		}
-
-		// commons file
+		if (!country->isDynamicCountry() && !historyDone)
+			outputCountryHistory(*country);
 		if (!commonsDone)
-		{
-			std::ofstream commons("output" / theConfiguration.getOutputName() / "common/countries" / clipCountryFileName(country.second->getCommonCountryFile()));
-			if (!commons.is_open())
-				throw std::runtime_error("Could not open output/" + theConfiguration.getOutputName().string() + "/common/countries/" +
-												 clipCountryFileName(country.second->getCommonCountryFile()).string());
-			country.second->outputCommons(commons);
-			commons.close();
-		}
-
-		// OOB
+			outputCountryCommons(*country);
 		if (!oobDone)
-		{
-			std::ofstream output("output" / theConfiguration.getOutputName() / "history/units" / (country.first + "_OOB.txt"));
-			if (!output.is_open())
-				throw std::runtime_error("Could not create OOB file " + country.first + "_OOB.txt");
-			country.second->outputOOB(output);
-			output.close();
-		}
+			outputCountryOOB(*country);
 	}
+}
+
+bool V2::World::copyVic2File(const std::filesystem::path& file)
+{
+	const auto sourcePath = theConfiguration.getVic2Path() / file;
+	if (!commonItems::DoesFileExist(sourcePath))
+		return false;
+	std::filesystem::copy_file(sourcePath, "output" / theConfiguration.getOutputName() / file, std::filesystem::copy_options::overwrite_existing);
+	return true;
+}
+
+void V2::World::outputCountryHistory(const Country& country) const
+{
+	std::ofstream output("output" / theConfiguration.getOutputName() / "history/countries" / clipCountryFileName(country.getFilename()));
+	if (!output.is_open())
+		throw std::runtime_error("Could not create country history file " + clipCountryFileName(country.getFilename()).string());
+	output << country;
+	output.close();
+}
+
+void V2::World::outputCountryCommons(const Country& country) const
+{
+	std::ofstream commons("output" / theConfiguration.getOutputName() / "common/countries" / clipCountryFileName(country.getCommonCountryFile()));
+	if (!commons.is_open())
+		throw std::runtime_error("Could not open output/" + theConfiguration.getOutputName().string() + "/common/countries/" +
+										 clipCountryFileName(country.getCommonCountryFile()).string());
+	country.outputCommons(commons);
+	commons.close();
+}
+
+void V2::World::outputCountryOOB(const Country& country)
+{
+	std::ofstream output("output" / theConfiguration.getOutputName() / "history/units" / (country.getTag() + "_OOB.txt"));
+	if (!output.is_open())
+		throw std::runtime_error("Could not create OOB file " + country.getTag() + "_OOB.txt");
+	country.outputOOB(output);
+	output.close();
 }
 
 void V2::World::modifyDefines() const
@@ -2260,107 +2205,49 @@ void V2::World::copyHpmFiles() const
 {
 	Log(LogLevel::Info) << "<- Copying HPM files";
 	const auto& hpm = theConfiguration.getVic2Path();
+	const std::filesystem::path configurables = "configurables/HPM";
 	const auto& out = "output" / theConfiguration.getOutputName();
+	const auto overwrite = std::filesystem::copy_options::overwrite_existing;
 
-	std::filesystem::copy(hpm / "map", out / "map", std::filesystem::copy_options::overwrite_existing | std::filesystem::copy_options::recursive);
-	std::filesystem::copy_file("configurables/HPM/map/default.map", out / "map/default.map", std::filesystem::copy_options::overwrite_existing);
+	std::filesystem::copy(hpm / "map", out / "map", overwrite | std::filesystem::copy_options::recursive);
+	std::filesystem::copy_file(configurables / "map/default.map", out / "map/default.map", overwrite);
 	std::ofstream defaultMap(out / "map/default.map", std::ios_base::app);
 	defaultMap << "\ndefinitions = \"../mod/" << theConfiguration.getOutputName().string() << "/map/definition.csv\"\n";
 	defaultMap.close();
 
-	// gfx/interface
-	std::filesystem::copy(hpm / "gfx/interface/leaders", out / "gfx/interface/leaders", std::filesystem::copy_options::overwrite_existing);
-	const auto& gfxInterfaceFiles = commonItems::GetAllFilesInFolder(hpm / "gfx/interface");
-	for (const auto& file: gfxInterfaceFiles)
-	{
-		if (file.filename().string() == "icon_religion.dds")
-			continue;
-		std::filesystem::copy_file(hpm / "gfx/interface" / file, out / "gfx/interface" / file, std::filesystem::copy_options::overwrite_existing);
-	}
+	// gfx & interface
+	std::filesystem::copy(hpm / "gfx/interface/leaders", out / "gfx/interface/leaders", overwrite);
+	overwriteFiles(hpm / "gfx/interface", out / "gfx/interface", {"icon_religion.dds"});
+	std::filesystem::copy(hpm / "gfx/anims", out / "gfx/anims", overwrite);
+	overwriteFiles(hpm / "interface", out / "interface", {"general_gfx.gfx"});
 
-	// gfx/anims
-	std::filesystem::copy(hpm / "gfx/anims", out / "gfx/anims", std::filesystem::copy_options::overwrite_existing);
-
-	// interface
-	const auto& interfaceFiles = commonItems::GetAllFilesInFolder(hpm / "interface");
-	for (const auto& file: interfaceFiles)
-	{
-		if (file.filename().string() == "general_gfx.gfx")
-			continue;
-		std::filesystem::copy_file(hpm / "interface" / file, out / "interface" / file, std::filesystem::copy_options::overwrite_existing);
-	}
-
-	std::filesystem::copy(hpm / "localisation", out / "localisation", std::filesystem::copy_options::overwrite_existing);
+	std::filesystem::copy(hpm / "localisation", out / "localisation", overwrite);
 
 	// technologies & inventions
 	std::filesystem::remove_all(out / "technologies");
-	std::filesystem::copy("configurables/HPM/technologies", out / "technologies");
-	std::filesystem::copy(hpm / "inventions", out / "inventions", std::filesystem::copy_options::overwrite_existing);
-	std::filesystem::copy(hpm / "gfx/pictures/tech", out / "gfx/pictures/tech", std::filesystem::copy_options::overwrite_existing);
+	std::filesystem::copy(configurables / "technologies", out / "technologies");
+	std::filesystem::copy(hpm / "inventions", out / "inventions", overwrite);
+	std::filesystem::copy(hpm / "gfx/pictures/tech", out / "gfx/pictures/tech", overwrite);
 
 	// events & decisions
-	for (const auto& file: commonItems::GetAllFilesInFolder(hpm / "events"))
-	{
-		std::filesystem::remove(out / "events" / file);
-		std::filesystem::copy_file(hpm / "events" / file, out / "events" / file);
-	}
-	for (const auto& file: commonItems::GetAllFilesInFolder("configurables/HPM/events"))
-	{
-		std::filesystem::remove(out / "events" / file);
-		std::filesystem::copy_file("configurables/HPM/events" / file, out / "events" / file);
-	}
-	for (const auto& file: commonItems::GetAllFilesInFolder(hpm / "decisions"))
-	{
-		std::filesystem::remove(out / "decisions" / file);
-		std::filesystem::copy_file(hpm / "decisions" / file, out / "decisions" / file);
-	}
-	for (const auto& file: commonItems::GetAllFilesInFolder("configurables/HPM/decisions"))
-	{
-		std::filesystem::remove(out / "decisions" / file);
-		std::filesystem::copy_file("configurables/HPM/decisions" / file, out / "decisions" / file);
-	}
+	overwriteFiles(hpm / "events", out / "events");
+	overwriteFiles(configurables / "events", out / "events");
+	overwriteFiles(hpm / "decisions", out / "decisions");
+	overwriteFiles(configurables / "decisions", out / "decisions");
 
 	// common
-	for (const auto& file: commonItems::GetAllFilesInFolder(hpm / "common"))
-	{
-		if (file == "cb_types.txt" || file == "rebel_types.txt")
-			std::filesystem::remove(out / "common" / file);
-		else if (commonItems::DoesFileExist(out / "common" / file))
-			continue;
-		std::filesystem::copy_file(hpm / "common" / file, out / "common" / file);
-	}
-	for (const auto& file: commonItems::GetAllFilesInFolder("configurables/HPM/common/countries"))
-	{
-		std::filesystem::remove(out / "common/countries" / file);
-		std::filesystem::copy_file("configurables/HPM/common/countries" / file, out / "common/countries" / file);
-	}
+	std::filesystem::copy_file(hpm / "common/cb_types.txt", out / "common/cb_types.txt", overwrite);
+	std::filesystem::copy_file(hpm / "common/rebel_types.txt", out / "common/rebel_types.txt", overwrite);
+	addMissingFiles(hpm / "common", out / "common");
+	overwriteFiles(configurables / "common/countries", out / "common/countries");
 
-	std::filesystem::copy(hpm / "battleplans", out / "battleplans", std::filesystem::copy_options::overwrite_existing);
-	std::filesystem::copy(hpm / "poptypes", out / "poptypes", std::filesystem::copy_options::overwrite_existing);
-	std::filesystem::copy(hpm / "units", out / "units", std::filesystem::copy_options::overwrite_existing);
+	std::filesystem::copy(hpm / "battleplans", out / "battleplans", overwrite);
+	std::filesystem::copy(hpm / "poptypes", out / "poptypes", overwrite);
+	std::filesystem::copy(hpm / "units", out / "units", overwrite);
 
-	// news
-	const auto& newsFiles = commonItems::GetAllFilesInFolder(hpm / "news");
-	for (const auto& file: newsFiles)
-	{
-		if (commonItems::DoesFileExist(out / "news" / file))
-			continue;
-		std::filesystem::copy_file(hpm / "news" / file, out / "news" / file);
-	}
-
-	// flags
-	for (const auto& file: commonItems::GetAllFilesInFolder("configurables/HPM/gfx/flags"))
-	{
-		std::filesystem::remove(out / "gfx/flags" / file);
-		std::filesystem::copy_file("configurables/HPM/gfx/flags" / file, out / "gfx/flags" / file);
-	}
-
-	// localisation
-	for (const auto& file: commonItems::GetAllFilesInFolder("configurables/HPM/localisation"))
-	{
-		std::filesystem::remove(out / "localisation" / file);
-		std::filesystem::copy_file("configurables/HPM/localisation" / file, out / "localisation" / file);
-	}
+	addMissingFiles(hpm / "news", out / "news");
+	overwriteFiles(configurables / "gfx/flags", out / "gfx/flags");
+	overwriteFiles(configurables / "localisation", out / "localisation");
 
 	// flag for vic2tohoi4
 	std::ofstream flagFile(out / "hybridization.txt");
@@ -2371,6 +2258,27 @@ void V2::World::copyHpmFiles() const
 	}
 	flagFile << "HPM";
 	flagFile.close();
+}
+
+void V2::World::overwriteFiles(const std::filesystem::path& source, const std::filesystem::path& destination, const std::set<std::string>& skippedFiles)
+{
+	for (const auto& file: commonItems::GetAllFilesInFolder(source))
+	{
+		if (skippedFiles.contains(file.filename().string()))
+			continue;
+		std::filesystem::remove(destination / file); // overwriting would keep the letter case of the old filename.
+		std::filesystem::copy_file(source / file, destination / file);
+	}
+}
+
+void V2::World::addMissingFiles(const std::filesystem::path& source, const std::filesystem::path& destination)
+{
+	for (const auto& file: commonItems::GetAllFilesInFolder(source))
+	{
+		if (commonItems::DoesFileExist(destination / file))
+			continue;
+		std::filesystem::copy_file(source / file, destination / file);
+	}
 }
 
 void V2::World::updateCountryDetails()

@@ -35,22 +35,7 @@ std::ostream& V2::operator<<(std::ostream& output, const Country& country)
 	output << "pensions = no_pensions\n";
 	output << "school_reforms = no_schools\n";
 
-	if (country.reforms)
-	{
-		output << *country.reforms;
-	}
-	else
-	{
-		output << "# Political Reforms\n";
-		output << "slavery=yes_slavery\n";
-		output << "vote_franschise=none_voting\n"; // leave typo alone!
-		output << "upper_house_composition=appointed\n";
-		output << "voting_system=jefferson_method\n";
-		output << "public_meetings=yes_meeting\n";
-		output << "press_rights=censored_press\n";
-		output << "trade_unions=no_trade_unions\n";
-		output << "political_parties=underground_parties\n";
-	}
+	country.outputPoliticalReforms(output);
 
 	output << "\n";
 	output << "ruling_party = " << country.details.rulingParty << "\n";
@@ -80,51 +65,66 @@ std::ostream& V2::operator<<(std::ostream& output, const Country& country)
 	}
 	output << "prestige=" << country.details.prestige << "\n";
 
-	if (!country.decisions.empty())
-	{
-		output << "\n";
-		output << "# Decisions\n";
-		output << "1.1.1 = {\n";
-		for (const auto& decision: country.decisions)
-		{
-			output << "\tdecision = " << decision << "\n";
-		}
-		output << "}\n";
-	}
+	country.outputDecisions(output);
 
 	// output << "	schools=\"%s\"\n", techSchool.c_str());
 
 	output << "oob = \"" << (country.tag + "_OOB.txt") << "\"\n";
 
-	if (country.details.holyRomanEmperor)
-	{
-		output << "set_country_flag = emperor_hre\n";
-	}
-	else if (country.details.inHRE)
-	{
-		output << "set_country_flag = member_hre\n";
-	}
-	if (country.details.celestialEmperor)
-	{
-		output << "set_country_flag = celestial_emperor\n";
-	}
-	for (const auto& flag: country.details.countryFlags)
-	{
-		output << "set_country_flag = " << flag << "\n";
-	}
-	for (const auto& decision: country.modCommons.getDecisions())
-	{
-		output << "decision = " << decision << "\n";
-	}
-	output << "set_country_flag = vic2_country_" << country.tag << "\n";
-	if (country.getSourceCountry() && !country.getSourceCountry()->getTag().empty())
-	{
-		output << "set_country_flag = eu4_country_" << country.getSourceCountry()->getTag() << "\n";
-	}
+	country.outputCountryFlags(output);
 	return output;
 }
 
-void V2::Country::outputCommons(std::ostream& output)
+void V2::Country::outputPoliticalReforms(std::ostream& output) const
+{
+	if (reforms)
+	{
+		output << *reforms;
+		return;
+	}
+
+	output << "# Political Reforms\n";
+	output << "slavery=yes_slavery\n";
+	output << "vote_franschise=none_voting\n"; // leave typo alone!
+	output << "upper_house_composition=appointed\n";
+	output << "voting_system=jefferson_method\n";
+	output << "public_meetings=yes_meeting\n";
+	output << "press_rights=censored_press\n";
+	output << "trade_unions=no_trade_unions\n";
+	output << "political_parties=underground_parties\n";
+}
+
+void V2::Country::outputDecisions(std::ostream& output) const
+{
+	if (decisions.empty())
+		return;
+
+	output << "\n";
+	output << "# Decisions\n";
+	output << "1.1.1 = {\n";
+	for (const auto& decision: decisions)
+		output << "\tdecision = " << decision << "\n";
+	output << "}\n";
+}
+
+void V2::Country::outputCountryFlags(std::ostream& output) const
+{
+	if (details.holyRomanEmperor)
+		output << "set_country_flag = emperor_hre\n";
+	else if (details.inHRE)
+		output << "set_country_flag = member_hre\n";
+	if (details.celestialEmperor)
+		output << "set_country_flag = celestial_emperor\n";
+	for (const auto& flag: details.countryFlags)
+		output << "set_country_flag = " << flag << "\n";
+	for (const auto& decision: modCommons.getDecisions())
+		output << "decision = " << decision << "\n";
+	output << "set_country_flag = vic2_country_" << tag << "\n";
+	if (getSourceCountry() && !getSourceCountry()->getTag().empty())
+		output << "set_country_flag = eu4_country_" << getSourceCountry()->getTag() << "\n";
+}
+
+void V2::Country::outputCommons(std::ostream& output) const
 {
 	output << "graphical_culture = ";
 	if (!modCommons.getGraphicalCulture().empty())
@@ -141,24 +141,14 @@ void V2::Country::outputCommons(std::ostream& output)
 	else if (!details.colorString.empty())
 		output << "color " << details.colorString << "\n";
 
-	if (!modCommons.getParties().empty())
-	{
-		for (const auto& party: modCommons.getParties())
-			output << party;
-	}
-	else
-	{
-		for (const auto& party: details.parties)
-			output << party;
-	}
+	for (const auto& party: getActiveParties())
+		output << party;
 
-	if (modCommons.getUnitNames())
-		output << *modCommons.getUnitNames();
-	else if (details.unitNames)
-		output << *details.unitNames;
+	if (const auto& unitNames = getUnitNames(); unitNames)
+		output << *unitNames;
 }
 
-void V2::Country::outputOOB(std::ostream& output)
+void V2::Country::outputOOB(std::ostream& output) const
 {
 	output << "#Sphere of Influence\n";
 	output << "\n";

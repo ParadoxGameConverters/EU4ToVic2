@@ -4,155 +4,67 @@
 
 V2::UncivReforms::UncivReforms(const int westernizationProgress, const double milFocus, const double socioEcoFocus, Country& country, bool hpm)
 {
-	std::array<int, 16> westernizationCost = {};
-	westernizationCost[0] = 15;
-	westernizationCost[1] = 15;
-	westernizationCost[2] = 15;
-	westernizationCost[3] = 20;
-	westernizationCost[4] = 15;
-	westernizationCost[5] = 15;
-	westernizationCost[6] = 20;
-	westernizationCost[7] = 25;
-
-	westernizationCost[8] = 10;
-	westernizationCost[9] = 10;
-	westernizationCost[10] = 10;
-	westernizationCost[11] = 10;
-	westernizationCost[12] = 10;
-	westernizationCost[13] = 10;
-	westernizationCost[14] = 10;
-	westernizationCost[15] = 10;
-
 	// Get all valid socio-economic reforms
-	auto socioEconProgress = westernizationProgress * socioEcoFocus;
-	for (unsigned int i = 0; i < 8; i++)
-	{
-		if (socioEconProgress >= westernizationCost[i] - 0.001)
-		{
-			reforms[i] = true;
-			socioEconProgress -= westernizationCost[i];
-		}
-		else
-		{
-			reforms[i] = false;
-		}
-	}
+	const auto socioEconProgress = enactReforms(0, 8, westernizationProgress * socioEcoFocus);
 
 	// Get all valid military reforms
 	auto milProgress = westernizationProgress * milFocus;
 	if (hpm)
 	{
-		if (milProgress >= westernizationCost[9] - 0.001)
-		{
-			reforms[9] = true; // yes_foreign_weapons
-			milProgress -= westernizationCost[9];
-		}
-
-		if (milProgress >= westernizationCost[8] - 0.001)
-		{
-			reforms[8] = true; // yes_foreign_training
-		}
+		milProgress = enactReforms(9, 10, milProgress); // yes_foreign_weapons
+		enactReforms(8, 9, milProgress);						// yes_foreign_training
 	}
 	else
 	{
-		for (unsigned int i = 8; i < 16; i++)
-		{
-			if (milProgress >= westernizationCost[i] - 0.001)
-			{
-				reforms[i] = true;
-				milProgress -= westernizationCost[i];
-			}
-			else
-			{
-				reforms[i] = false;
-			}
-		}
+		milProgress = enactReforms(8, 16, milProgress);
+
+		// Use remaining progress to get any reforms in preferred category
+		auto remainingProgress = socioEconProgress + milProgress;
+		if (socioEconProgress >= milProgress)
+			remainingProgress = enactReforms(0, 8, remainingProgress);
+		else
+			remainingProgress = enactReforms(8, 16, remainingProgress);
+
+		// Use any remaining progress to get any possible reforms
+		enactReforms(0, 16, remainingProgress);
 	}
 
-	// Use remaining progress to get any reforms in preferred category
-	auto remainingProgress = socioEconProgress + milProgress;
+	applyReformEffects(country);
+}
 
-	if (hpm) // No progress transfer
-	{
-		remainingProgress = 0;
-	}
+double V2::UncivReforms::enactReforms(const size_t firstReform, const size_t endReform, double progress)
+{
+	static constexpr std::array westernizationCost = {15, 15, 15, 20, 15, 15, 20, 25, 10, 10, 10, 10, 10, 10, 10, 10};
 
-	if (socioEconProgress >= milProgress)
+	for (auto i = firstReform; i < endReform; i++)
 	{
-		for (unsigned int i = 0; i < 8; i++)
-		{
-			if (reforms[i] == true)
-			{
-				continue;
-			}
-			if (remainingProgress >= westernizationCost[i] - 0.001)
-			{
-				reforms[i] = true;
-				remainingProgress -= westernizationCost[i];
-			}
-		}
-	}
-	else
-	{
-		for (unsigned int i = 8; i < 16; i++)
-		{
-			if (reforms[i] == true)
-			{
-				continue;
-			}
-			if (remainingProgress >= westernizationCost[i] - 0.001)
-			{
-				reforms[i] = true;
-				remainingProgress -= westernizationCost[i];
-			}
-		}
-	}
-
-	// Use any remaining progress to get any possible reforms
-	for (unsigned int i = 0; i < 16; i++)
-	{
-		if (reforms[i] == true)
-		{
-			continue;
-		}
-		if (remainingProgress >= westernizationCost[i] - 0.001)
+		if (!reforms[i] && progress >= westernizationCost[i] - 0.001)
 		{
 			reforms[i] = true;
-			remainingProgress -= westernizationCost[i];
+			progress -= westernizationCost[i];
 		}
 	}
+	return progress;
+}
 
-	// Implement special effects from reforms
-	if (reforms[5] == true)
-	{
+void V2::UncivReforms::applyReformEffects(Country& country) const
+{
+	if (reforms[5])
 		country.addRailroadtoCapitalState();
-	}
-
-	if (reforms[9] == true)
-	{
+	if (reforms[9])
 		country.addTech("flintlock_rifles");
-	}
-
-	if (reforms[10] == true)
+	if (reforms[10])
 	{
 		country.addTech("post_napoleonic_thought");
-		auto provinces = country.getProvinces();
-		auto provItr = provinces.find(country.getCapital());
+		const auto& provinces = country.getProvinces();
+		const auto& provItr = provinces.find(country.getCapital());
 		if (provItr != provinces.end())
-		{
 			provItr->second->setFortLevel(2);
-		}
 	}
-
-	if (reforms[11] == true)
-	{
+	if (reforms[11])
 		country.addTech("military_staff_system");
-	}
-
-	if (reforms[15] == true)
-	{
+	if (reforms[15])
 		country.addTech("post_nelsonian_thought");
-	}
 }
 
 void V2::UncivReforms::adoptForeignWeapons(Country& country)

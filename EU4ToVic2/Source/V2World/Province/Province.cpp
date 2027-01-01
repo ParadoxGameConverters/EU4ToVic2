@@ -122,91 +122,9 @@ void V2::Province::convertFromOldProvince(const std::vector<std::shared_ptr<EU4:
 	for (const auto& oldProvince: provinceSources)
 		eu4IDs.insert(oldProvince->getNum());
 
-	// Single HRE province is enough
-	for (const auto& oldProvince: provinceSources)
-	{
-		if (oldProvince->inHre())
-		{
-			inHRE = true;
-			if (!hreDecentralized)
-			{
-				if (v2HreTag)
-				{
-					addCore(*v2HreTag);
-					details.hreCore = *v2HreTag;
-				}
-				else
-				{
-					addCore("HLR");
-					details.hreCore = "HLR";
-				}
-			}
-		}
-	}
-
-	territorialCore = false; // A single territorial core will be sufficient to trip this.
-	for (const auto& oldProvince: provinceSources)
-	{
-		if (!oldProvince->isCity())
-		{
-			colonial = 1;
-			territorialCore = true;
-		}
-		else if (oldProvince->isTerritorialCore())
-		{
-			colonial = 2;
-			territorialCore = true;
-		}
-		else
-		{
-			colonial = 0;
-		}
-	}
-	// Single colonized province is enough
-	for (const auto& oldProvince: provinceSources)
-		if (oldProvince->wasColonized())
-			wasColonised = true;
-
-	// For buildings, we go with averages.
-	for (const auto& oldProvince: provinceSources)
-	{
-		// TODO: Dump buildings and values into own parser - duplication at EU4::Country
-		if (oldProvince->hasBuilding("weapons"))
-			++mfgCount;
-		if (oldProvince->hasBuilding("wharf"))
-			++mfgCount;
-		if (oldProvince->hasBuilding("textile"))
-			++mfgCount;
-		if (oldProvince->hasBuilding("plantations"))
-			++mfgCount;
-		if (oldProvince->hasBuilding("tradecompany"))
-			++mfgCount;
-		if (oldProvince->hasBuilding("farm_estate"))
-			++mfgCount;
-		if (oldProvince->hasBuilding("mills"))
-			++mfgCount;
-		if (oldProvince->hasBuilding("furnace"))
-			mfgCount += 3;
-		// Shipyard and dock are worthless in terms of 19th century. However, grand shipyard and dry-dock are cumulative.
-		if (oldProvince->hasBuilding("grand_shipyard"))
-			++navalBaseLevel;
-		if (oldProvince->hasBuilding("naval_base") && !oldProvince->hasBuilding("grand_shipyard"))
-			++navalBaseLevel; // obsolete, but not cumulative if it appears
-		if (oldProvince->hasBuilding("drydock"))
-			++navalBaseLevel;
-		// castle, bastion and star fort are worthless against 19th century artillery.
-		if (oldProvince->hasBuilding("fort_18th"))
-			++fortLevel;
-		if (oldProvince->hasBuilding("fort6"))
-			++fortLevel; // obsolete, exclusive with fort_18th_century
-
-		// Add up different building types.
-		auto provinceBuildings = oldProvince->getBuildings();
-		importedBuildings.insert(provinceBuildings.begin(), provinceBuildings.end());
-	}
-	mfgCount = lround(mfgCount / provinceSources.size()); // Since these are built everywhere, use average.
-	navalBaseLevel = std::min(navalBaseLevel, 2);			// Don't go over 2 for naval bases.
-	fortLevel = std::min(fortLevel, 1);							// Don't go over 1 for forts.
+	importHRECore(provinceSources, hreDecentralized, v2HreTag);
+	importColonialStatus(provinceSources);
+	importBuildings(provinceSources);
 
 	const auto& countryItr = theEU4Countries.find(provinceSources[0]->getOwnerString());
 	if (countryItr != theEU4Countries.end())
@@ -246,29 +164,98 @@ void V2::Province::convertFromOldProvince(const std::vector<std::shared_ptr<EU4:
 
 	provinceWeight /= static_cast<double>(coTargets.size()); // dividing by target provinces.
 
-	if (!provinceSources.empty())
-	{
-		const auto& continentMatch = continentsMapper.getEU4Continent(provinceSources.front()->getNum());
-		if (continentMatch)
-			details.continent = *continentMatch;
-	}
+	const auto& continentMatch = continentsMapper.getEU4Continent(provinceSources.front()->getNum());
+	if (continentMatch)
+		details.continent = *continentMatch;
 
 	// And finally, demographics
 	for (const auto& oldProvince: provinceSources)
 	{
 		const auto provincePopulationWeight = oldProvince->getProvinceWeight() / totalSourceDevelopmentWeight;
-		auto popRatios = oldProvince->getPopRatios();
-		determineDemographics(eu4Regions,
-			 popRatios,
-			 oldProvince->getNum(),
-			 oldProvince->getOwnerString(),
-			 provinceID,
-			 provincePopulationWeight,
-			 cultureMapper,
-			 slaveCultureMapper,
-			 continentsMapper,
-			 religionMapper);
+		determineDemographics(eu4Regions, *oldProvince, provincePopulationWeight, cultureMapper, slaveCultureMapper, continentsMapper, religionMapper);
 	}
+}
+
+void V2::Province::importHRECore(const std::vector<std::shared_ptr<EU4::Province>>& provinceSources,
+	 const bool hreDecentralized,
+	 const std::optional<std::string>& v2HreTag)
+{
+	// Single HRE province is enough
+	inHRE = inHRE || std::ranges::any_of(provinceSources, [](const std::shared_ptr<EU4::Province>& oldProvince) {
+		return oldProvince->inHre();
+	});
+	if (!inHRE || hreDecentralized)
+		return;
+
+	const auto hreTag = v2HreTag.value_or("HLR");
+	addCore(hreTag);
+	details.hreCore = hreTag;
+}
+
+void V2::Province::importColonialStatus(const std::vector<std::shared_ptr<EU4::Province>>& provinceSources)
+{
+	territorialCore = false; // A single territorial core will be sufficient to trip this.
+	for (const auto& oldProvince: provinceSources)
+	{
+		if (!oldProvince->isCity())
+		{
+			colonial = 1;
+			territorialCore = true;
+		}
+		else if (oldProvince->isTerritorialCore())
+		{
+			colonial = 2;
+			territorialCore = true;
+		}
+		else
+		{
+			colonial = 0;
+		}
+	}
+	// Single colonized province is enough
+	for (const auto& oldProvince: provinceSources)
+		if (oldProvince->wasColonized())
+			wasColonised = true;
+}
+
+void V2::Province::importBuildings(const std::vector<std::shared_ptr<EU4::Province>>& provinceSources)
+{
+	// For buildings, we go with averages.
+	for (const auto& oldProvince: provinceSources)
+	{
+		mfgCount += oldProvince->getManufactoryCount();
+		navalBaseLevel += countNavalBases(*oldProvince);
+		fortLevel += countForts(*oldProvince);
+
+		// Add up different building types.
+		auto provinceBuildings = oldProvince->getBuildings();
+		importedBuildings.insert(provinceBuildings.begin(), provinceBuildings.end());
+	}
+	mfgCount = lround(mfgCount / provinceSources.size()); // Since these are built everywhere, use average.
+	navalBaseLevel = std::min(navalBaseLevel, 2);			// Don't go over 2 for naval bases.
+	fortLevel = std::min(fortLevel, 1);							// Don't go over 1 for forts.
+}
+
+int V2::Province::countNavalBases(const EU4::Province& oldProvince)
+{
+	// Shipyard and dock are worthless in terms of 19th century. However, grand shipyard and dry-dock are cumulative.
+	auto navalBases = 0;
+	if (oldProvince.hasBuilding("grand_shipyard") || oldProvince.hasBuilding("naval_base")) // naval_base is obsolete, but not cumulative if it appears
+		++navalBases;
+	if (oldProvince.hasBuilding("drydock"))
+		++navalBases;
+	return navalBases;
+}
+
+int V2::Province::countForts(const EU4::Province& oldProvince)
+{
+	// castle, bastion and star fort are worthless against 19th century artillery.
+	auto forts = 0;
+	if (oldProvince.hasBuilding("fort_18th"))
+		++forts;
+	if (oldProvince.hasBuilding("fort6"))
+		++forts; // obsolete, exclusive with fort_18th_century
+	return forts;
 }
 
 void V2::Province::sterilizeProvince()
@@ -284,117 +271,126 @@ void V2::Province::sterilizeProvince()
 }
 
 void V2::Province::determineDemographics(const EU4::Regions& eu4Regions,
-	 std::vector<EU4::PopRatio>& popRatios,
-	 int eu4ProvID,
-	 const std::string& oldOwnerTag,
-	 int destNum,
+	 const EU4::Province& sourceProvince,
 	 double provPopRatio,
 	 mappers::CultureMapper& cultureMapper,
 	 const mappers::CultureMapper& slaveCultureMapper,
 	 const mappers::Continents& continentsMapper,
 	 const mappers::ReligionMapper& religionMapper)
 {
-	for (const auto& popRatio: popRatios)
+	for (const auto& popRatio: sourceProvince.getPopRatios())
 	{
-		auto dstCulture = cultureMapper.cultureMatch(eu4Regions, popRatio.getCulture(), popRatio.getReligion(), eu4ProvID, oldOwnerTag);
-		if (!dstCulture)
-		{
-			// No panic, yet. We may be dealing with a neoculture.
-			if (!popRatio.getOriginalCulture().empty())
-			{
-				// This is a neoculture. Failure to map is not an option. Locate a mapping based on original culture if one exists, but ping for
-				// area, region or superregion. We're not interested in general mappings.
-				dstCulture = cultureMapper.cultureRegionalMatch(eu4Regions, popRatio.getOriginalCulture(), popRatio.getReligion(), eu4ProvID, oldOwnerTag);
-				if (!dstCulture)
-				{
-					// There is no overriding rule. We're good to force neoculture.
-					generatedNeoCultures.emplace(popRatio.getOriginalCulture(), popRatio.getCulture());
-					superRegion = popRatio.getSuperRegion();
-					dstCulture.emplace(popRatio.getCulture());
-				}
-				else
-				{
-					// a very special hack for ck3 dyncultures which *do* return from culturemapper unchanged - if this is a dynculture then
-					// use original neoculture name after all, instead of eu4 name.
-					if (popRatio.getOriginalCulture().starts_with("dynamic-"))
-					{
-						generatedNeoCultures.emplace(*dstCulture, popRatio.getCulture());
-						superRegion = popRatio.getSuperRegion();
-						dstCulture.emplace(popRatio.getCulture());
-					}
-					// otherwise use the predefined neoculture from the mapper.
-				}
-			}
-		}
-
-		if (!dstCulture)
-		{
-			Log(LogLevel::Warning) << "Could not convert eu4 culture " << popRatio.getCulture() << " for pops in Vic2 province " << destNum
-										  << "! Check mappings, substituting noculture.";
-			dstCulture.emplace("noculture");
-		}
-		else if (*dstCulture == "noculture")
-		{
-			Log(LogLevel::Warning) << "Incoming eu4 noculture pops for Vic2 province " << destNum
-										  << "! Your EU4 save seems borked there, troubles with CK2 import?";
-		}
-
-		auto religion = religionMapper.getVic2Religion(popRatio.getReligion());
-		if (!religion)
-		{
-			Log(LogLevel::Warning) << "Could not convert eu4 religion " << popRatio.getReligion() << " for pops in Vic2 province " << destNum
-										  << "! Check mappings, substituting no_religion.";
-			religion.emplace("noreligion");
-		}
-		else if (*religion == "noreligion")
-		{
-			Log(LogLevel::Warning) << "Incoming eu4 noreligion pops for Vic2 province " << destNum
-										  << "! Your EU4 save seems borked there, troubles with CK2 import?";
-		}
-
-		auto slaveCulture = slaveCultureMapper.cultureMatch(eu4Regions, popRatio.getCulture(), popRatio.getReligion(), eu4ProvID, oldOwnerTag);
-		auto thisContinent = continentsMapper.getEU4Continent(eu4ProvID);
-		if (!slaveCulture && !popRatio.getOriginalCulture().empty())
-		{
-			// if original culture was dynamic, we can immediately map to the neoculture instead. dynamics don't have mappings to slaves.
-			if (popRatio.getOriginalCulture().starts_with("dynamic-"))
-			{
-				slaveCulture = popRatio.getCulture();
-			}
-			else
-			{
-				slaveCulture = slaveCultureMapper.cultureMatch(eu4Regions, popRatio.getOriginalCulture(), popRatio.getReligion(), eu4ProvID, oldOwnerTag);
-			}
-		}
-
-		if (!slaveCulture)
-		{
-			if (thisContinent && (*thisContinent == "asia" || *thisContinent == "africa" || *thisContinent == "oceania"))
-			{
-				Log(LogLevel::Warning) << "No mapping for slave culture " << popRatio.getCulture() << "(" << popRatio.getOriginalCulture() << ")/"
-											  << popRatio.getReligion() << " in province " << destNum << "/" << *thisContinent << " - using native culture ("
-											  << popRatio.getCulture() << ").";
-				slaveCulture.emplace(popRatio.getCulture());
-			}
-			else
-			{
-				Log(LogLevel::Warning) << "No mapping for slave culture " << popRatio.getCulture() << "(" << popRatio.getOriginalCulture() << ")/"
-											  << popRatio.getReligion() << " for pops in Vic2 province " << destNum << "/" << thisContinent.value_or("unknown continent")
-											  << " - using african_minor.";
-				slaveCulture.emplace("african_minor");
-			}
-		}
-
 		Demographic demographic;
-		demographic.culture = *dstCulture;
-		demographic.slaveCulture = *slaveCulture;
-		demographic.religion = *religion;
+		demographic.culture = determineCulture(eu4Regions, popRatio, sourceProvince, cultureMapper);
+		demographic.religion = determineReligion(popRatio, religionMapper);
+		demographic.slaveCulture = determineSlaveCulture(eu4Regions, popRatio, sourceProvince, slaveCultureMapper, continentsMapper);
 		demographic.upperRatio = popRatio.getUpperRatio() * provPopRatio;
 		demographic.middleRatio = popRatio.getMiddleRatio() * provPopRatio;
 		demographic.lowerRatio = popRatio.getLowerRatio() * provPopRatio;
 
 		demographics.push_back(demographic);
 	}
+}
+
+std::string V2::Province::determineCulture(const EU4::Regions& eu4Regions,
+	 const EU4::PopRatio& popRatio,
+	 const EU4::Province& sourceProvince,
+	 mappers::CultureMapper& cultureMapper)
+{
+	auto dstCulture =
+		 cultureMapper.cultureMatch(eu4Regions, popRatio.getCulture(), popRatio.getReligion(), sourceProvince.getNum(), sourceProvince.getOwnerString());
+
+	// No panic, yet. We may be dealing with a neoculture.
+	if (!dstCulture && !popRatio.getOriginalCulture().empty())
+		dstCulture = determineNeoCulture(eu4Regions, popRatio, sourceProvince, cultureMapper);
+
+	if (!dstCulture)
+	{
+		Log(LogLevel::Warning) << "Could not convert eu4 culture " << popRatio.getCulture() << " for pops in Vic2 province " << provinceID
+									  << "! Check mappings, substituting noculture.";
+		return "noculture";
+	}
+	if (*dstCulture == "noculture")
+	{
+		Log(LogLevel::Warning) << "Incoming eu4 noculture pops for Vic2 province " << provinceID
+									  << "! Your EU4 save seems borked there, troubles with CK2 import?";
+	}
+	return *dstCulture;
+}
+
+std::string V2::Province::determineNeoCulture(const EU4::Regions& eu4Regions,
+	 const EU4::PopRatio& popRatio,
+	 const EU4::Province& sourceProvince,
+	 mappers::CultureMapper& cultureMapper)
+{
+	// This is a neoculture. Failure to map is not an option. Locate a mapping based on original culture if one exists, but ping for
+	// area, region or superregion. We're not interested in general mappings.
+	const auto& originalCulture = popRatio.getOriginalCulture();
+	const auto& regionalCulture =
+		 cultureMapper.cultureRegionalMatch(eu4Regions, originalCulture, popRatio.getReligion(), sourceProvince.getNum(), sourceProvince.getOwnerString());
+
+	// Use the predefined neoculture from the mapper, with a very special hack for ck3 dyncultures which *do* return from culturemapper unchanged -
+	// if this is a dynculture then use original neoculture name after all, instead of eu4 name.
+	if (regionalCulture && !originalCulture.starts_with("dynamic-"))
+		return *regionalCulture;
+
+	// There is no overriding rule. We're good to force neoculture.
+	generatedNeoCultures.emplace(regionalCulture.value_or(originalCulture), popRatio.getCulture());
+	superRegion = popRatio.getSuperRegion();
+	return popRatio.getCulture();
+}
+
+std::string V2::Province::determineReligion(const EU4::PopRatio& popRatio, const mappers::ReligionMapper& religionMapper) const
+{
+	const auto& religion = religionMapper.getVic2Religion(popRatio.getReligion());
+	if (!religion)
+	{
+		Log(LogLevel::Warning) << "Could not convert eu4 religion " << popRatio.getReligion() << " for pops in Vic2 province " << provinceID
+									  << "! Check mappings, substituting no_religion.";
+		return "noreligion";
+	}
+	if (*religion == "noreligion")
+	{
+		Log(LogLevel::Warning) << "Incoming eu4 noreligion pops for Vic2 province " << provinceID
+									  << "! Your EU4 save seems borked there, troubles with CK2 import?";
+	}
+	return *religion;
+}
+
+std::string V2::Province::determineSlaveCulture(const EU4::Regions& eu4Regions,
+	 const EU4::PopRatio& popRatio,
+	 const EU4::Province& sourceProvince,
+	 const mappers::CultureMapper& slaveCultureMapper,
+	 const mappers::Continents& continentsMapper) const
+{
+	const auto& culture = popRatio.getCulture();
+	const auto& originalCulture = popRatio.getOriginalCulture();
+	const auto& religion = popRatio.getReligion();
+	const auto eu4ProvID = sourceProvince.getNum();
+
+	auto slaveCulture = slaveCultureMapper.cultureMatch(eu4Regions, culture, religion, eu4ProvID, sourceProvince.getOwnerString());
+	if (!slaveCulture && !originalCulture.empty())
+	{
+		// if original culture was dynamic, we can immediately map to the neoculture instead. dynamics don't have mappings to slaves.
+		if (originalCulture.starts_with("dynamic-"))
+			slaveCulture = culture;
+		else
+			slaveCulture = slaveCultureMapper.cultureMatch(eu4Regions, originalCulture, religion, eu4ProvID, sourceProvince.getOwnerString());
+	}
+	if (slaveCulture)
+		return *slaveCulture;
+
+	static const std::set<std::string> nativeSlaveContinents = {"asia", "africa", "oceania"};
+	const auto thisContinent = continentsMapper.getEU4Continent(eu4ProvID).value_or("unknown continent");
+	if (nativeSlaveContinents.contains(thisContinent))
+	{
+		Log(LogLevel::Warning) << "No mapping for slave culture " << culture << "(" << originalCulture << ")/" << religion << " in province " << provinceID << "/"
+									  << thisContinent << " - using native culture (" << culture << ").";
+		return culture;
+	}
+	Log(LogLevel::Warning) << "No mapping for slave culture " << culture << "(" << originalCulture << ")/" << religion << " for pops in Vic2 province "
+								  << provinceID << "/" << thisContinent << " - using african_minor.";
+	return "african_minor";
 }
 
 std::optional<std::shared_ptr<V2::Factory>> V2::Province::addFactory(std::shared_ptr<Factory> factory)
@@ -494,9 +490,15 @@ void V2::Province::doCreatePops(double popWeightRatio,
 	// convert pops
 	for (const auto& demographic: demographics)
 	{
-		createPops(demographic, popWeightRatio, _owner, popConversionAlgorithm, provinceMapper, popShapeTypes);
+		createPops(demographic, popWeightRatio, _owner, popConversionAlgorithm, popShapeTypes);
 	}
 	combinePops();
+	addMinorities();
+	combinePops();
+}
+
+void V2::Province::addMinorities()
+{
 	// organize pops for adding minorities
 	std::map<std::string, int> totals;
 	std::map<std::string, std::vector<std::shared_ptr<Pop>>> thePops;
@@ -542,288 +544,123 @@ void V2::Province::doCreatePops(double popWeightRatio,
 	{
 		pops.push_back(minority);
 	}
-	combinePops();
 }
 
 V2::Province::pop_points V2::Province::getPopPoints_1(const Demographic& demographic, const double newPopulation, const Country& _owner) const
 {
+	static const std::vector<std::pair<std::string, int>> governmentBuildings =
+		 {{"temple", 1}, {"courthouse", 2}, {"spy_agency", 3}, {"town_hall", 4}, {"college", 6}, {"cathedral", 8}};
+	static const std::vector<std::pair<std::string, int>> armyBuildings =
+		 {{"armory", 1}, {"training_fields", 2}, {"barracks", 3}, {"regimental_camp", 4}, {"arsenal", 6}, {"conscription_center", 8}};
+	static const std::vector<std::pair<std::string, int>> extraArmyBuildings = {{"ramparts", 4},
+		 {"soldier_households", 8},
+		 {"impressment_offices", 4},
+		 {"coastal_defence", 4}};
+	static const std::vector<std::pair<std::string, int>> productionBuildings =
+		 {{"constable", 1}, {"workshop", 2}, {"counting_house", 3}, {"treasury_office", 4}, {"mint", 6}, {"stock_exchange", 8}};
+	static const std::vector<std::pair<std::string, int>> tradeBuildings =
+		 {{"marketplace", 1}, {"trade_depot", 2}, {"canal", 3}, {"road_network", 4}, {"post_office", 6}, {"customs_house", 8}};
+
+	auto armyLevel = getBuildingLevel(armyBuildings);
+	for (const auto& [building, level]: extraArmyBuildings)
+		if (importedBuildings.contains(building))
+			armyLevel += level;
+
 	pop_points pts;
+	pts.artisans = 400 + getBuildingLevel(productionBuildings) * 125;
+	pts.soldiers = 100 + armyLevel * 45;
+	pts.officers = 2 * (armyLevel + 2);
+	pts.clergymen = 95;
+	pts.bureaucrats = 10 + getBuildingLevel(governmentBuildings) * 2;
+	pts.aristocrats = 7 * (getBuildingLevel(tradeBuildings) + 11);
 
-	auto govBuilding = 0;
-	if (importedBuildings.count("temple"))
-	{
-		govBuilding = 1;
-	}
-	else if (importedBuildings.count("courthouse"))
-	{
-		govBuilding = 2;
-	}
-	else if (importedBuildings.count("spy_agency"))
-	{
-		govBuilding = 3;
-	}
-	else if (importedBuildings.count("town_hall"))
-	{
-		govBuilding = 4;
-	}
-	else if (importedBuildings.count("college"))
-	{
-		govBuilding = 6;
-	}
-	else if (importedBuildings.count("cathedral"))
-	{
-		govBuilding = 8;
-	}
-
-	auto armyBuilding = 0;
-	if (importedBuildings.count("armory"))
-	{
-		armyBuilding = 1;
-	}
-	else if (importedBuildings.count("training_fields"))
-	{
-		armyBuilding = 2;
-	}
-	else if (importedBuildings.count("barracks"))
-	{
-		armyBuilding = 3;
-	}
-	else if (importedBuildings.count("regimental_camp"))
-	{
-		armyBuilding = 4;
-	}
-	else if (importedBuildings.count("arsenal"))
-	{
-		armyBuilding = 6;
-	}
-	else if (importedBuildings.count("conscription_center"))
-	{
-		armyBuilding = 8;
-	}
-	if (importedBuildings.count("ramparts"))
-		armyBuilding += 4;
-	if (importedBuildings.count("soldier_households"))
-		armyBuilding += 8;
-	if (importedBuildings.count("impressment_offices"))
-		armyBuilding += 4;
-	if (importedBuildings.count("coastal_defence"))
-		armyBuilding += 4;
-
-	auto productionBuilding = 0;
-	if (importedBuildings.count("constable"))
-	{
-		productionBuilding = 1;
-	}
-	else if (importedBuildings.count("workshop"))
-	{
-		productionBuilding = 2;
-	}
-	else if (importedBuildings.count("counting_house"))
-	{
-		productionBuilding = 3;
-	}
-	else if (importedBuildings.count("treasury_office"))
-	{
-		productionBuilding = 4;
-	}
-	else if (importedBuildings.count("mint"))
-	{
-		productionBuilding = 6;
-	}
-	else if (importedBuildings.count("stock_exchange"))
-	{
-		productionBuilding = 8;
-	}
-
-	auto tradeBuilding = 0;
-	if (importedBuildings.count("marketplace"))
-	{
-		tradeBuilding = 1;
-	}
-	else if (importedBuildings.count("trade_depot"))
-	{
-		tradeBuilding = 2;
-	}
-	else if (importedBuildings.count("canal"))
-	{
-		tradeBuilding = 3;
-	}
-	else if (importedBuildings.count("road_network"))
-	{
-		tradeBuilding = 4;
-	}
-	else if (importedBuildings.count("post_office"))
-	{
-		tradeBuilding = 6;
-	}
-	else if (importedBuildings.count("customs_house"))
-	{
-		tradeBuilding = 8;
-	}
-
-	pts.artisans += 400;
-	pts.artisans += static_cast<double>(productionBuilding) * 125;
-
-	pts.soldiers += 100;
-	pts.soldiers += static_cast<double>(armyBuilding) * 45;
-	if (importedIdeas.count("quantity_ideas"))
-		pts.soldiers *= 2;
-
-	pts.officers += 2 * (static_cast<double>(armyBuilding) + 2);
-	if (importedIdeas.count("quality_ideas"))
-		pts.officers += 5;
-
-	pts.clergymen += 95;
-	if (importedIdeas.count("religious_ideas"))
-		pts.clergymen += 10;
-	if (importedIdeas.count("innovative_ideas"))
-		pts.clergymen += 10;
-
-	pts.bureaucrats += 10;
-	pts.bureaucrats += static_cast<double>(govBuilding) * 2;
-	if (importedIdeas.count("administrative_ideas"))
-		pts.bureaucrats += 10;
-	if (importedIdeas.count("expansion_ideas") && wasColonised)
-		pts.bureaucrats += 10;
-	if (importedBuildings.count("state_house"))
+	applyIdeas(pts);
+	applyAristocracy(pts);
+	if (importedBuildings.contains("state_house"))
 		pts.bureaucrats *= 2;
 
-	pts.aristocrats += 7 * (static_cast<double>(tradeBuilding) + 11);
-	if (importedBuildings.count("farm_estate") || importedBuildings.count("plantations"))
-		pts.aristocrats *= 2;
-	if (importedIdeas.count("aristocracy_ideas"))
-		pts.aristocrats *= 2;
-
 	if (!factories.empty())
-	{
-		const auto capsPerFactory = 40 + static_cast<double>(_owner.getNumFactories()) * 2;
-		const auto actualCapitalists =
-			 static_cast<double>(factories.size()) * static_cast<double>(_owner.getNumFactories()) * capsPerFactory * demographic.upperRatio;
-		pts.capitalists += 10000 * actualCapitalists / (demographic.upperRatio * newPopulation);
-
-		const auto actualClerks = 181 * static_cast<double>(factories.size()) * demographic.middleRatio;
-		pts.clerks += 10000 * actualClerks / (demographic.middleRatio * newPopulation);
-
-		const auto actualCraftsmen = 2639 * static_cast<double>(factories.size()) * demographic.lowerRatio;
-		pts.craftsmen += 10000 * actualCraftsmen / (demographic.lowerRatio * newPopulation);
-	}
+		addIndustryPoints(pts, demographic, newPopulation, _owner, 181, 2639);
 	return pts;
+}
+
+int V2::Province::getBuildingLevel(const std::vector<std::pair<std::string, int>>& buildingLevels) const
+{
+	for (const auto& [building, level]: buildingLevels)
+		if (importedBuildings.contains(building))
+			return level;
+	return 0;
+}
+
+void V2::Province::applyIdeas(pop_points& pts) const
+{
+	if (importedIdeas.contains("quantity_ideas"))
+		pts.soldiers *= 2;
+	if (importedIdeas.contains("quality_ideas"))
+		pts.officers += 5;
+	if (importedIdeas.contains("religious_ideas"))
+		pts.clergymen += 10;
+	if (importedIdeas.contains("innovative_ideas"))
+		pts.clergymen += 10;
+	if (importedIdeas.contains("administrative_ideas"))
+		pts.bureaucrats += 10;
+	if (importedIdeas.contains("expansion_ideas") && wasColonised)
+		pts.bureaucrats += 10;
+}
+
+void V2::Province::applyAristocracy(pop_points& pts) const
+{
+	if (importedBuildings.contains("farm_estate") || importedBuildings.contains("plantations"))
+		pts.aristocrats *= 2;
+	if (importedIdeas.contains("aristocracy_ideas"))
+		pts.aristocrats *= 2;
+}
+
+void V2::Province::addIndustryPoints(pop_points& pts,
+	 const Demographic& demographic,
+	 const double newPopulation,
+	 const Country& _owner,
+	 const int clerksPerFactory,
+	 const int craftsmenPerFactory) const
+{
+	const auto numFactories = static_cast<double>(factories.size());
+	const auto capsPerFactory = 40 + static_cast<double>(_owner.getNumFactories()) * 2;
+	const auto actualCapitalists = numFactories * static_cast<double>(_owner.getNumFactories()) * capsPerFactory * demographic.upperRatio;
+	pts.capitalists += 10000 * actualCapitalists / (demographic.upperRatio * newPopulation);
+
+	const auto actualClerks = clerksPerFactory * numFactories * demographic.middleRatio;
+	pts.clerks += 10000 * actualClerks / (demographic.middleRatio * newPopulation);
+
+	const auto actualCraftsmen = craftsmenPerFactory * numFactories * demographic.lowerRatio;
+	pts.craftsmen += 10000 * actualCraftsmen / (demographic.lowerRatio * newPopulation);
 }
 
 V2::Province::pop_points V2::Province::getPopPoints_2(const Demographic& demographic, const double newPopulation, const Country& _owner) const
 {
+	static const std::vector<std::pair<std::string, int>> adminBuildings = {{"courthouse", 1}, {"town_hall", 2}};
+	static const std::vector<std::pair<std::string, int>> taxBuildings = {{"temple", 1}, {"cathedral", 2}};
+	static const std::vector<std::pair<std::string, int>> manpowerBuildings = {{"barracks", 1}, {"training_fields", 2}};
+	static const std::vector<std::pair<std::string, int>> armyBuildings = {{"regimental_camp", 1}, {"conscription_center", 2}};
+	static const std::vector<std::pair<std::string, int>> productionBuildings = {{"workshop", 1}, {"counting_house", 2}};
+	static const std::vector<std::pair<std::string, int>> tradeBuildings = {{"marketplace", 1}, {"trade_depot", 2}, {"stock_exchange", 3}};
+
+	const auto militaryLevel = getBuildingLevel(manpowerBuildings) + getBuildingLevel(armyBuildings);
+
 	pop_points pts;
+	pts.artisans = 400 + getBuildingLevel(productionBuildings) * 500;
+	pts.soldiers = 100 + militaryLevel * 90;
+	pts.officers = 4 * (militaryLevel + 2);
+	pts.clergymen = 65;
+	pts.bureaucrats = 10 + (getBuildingLevel(adminBuildings) + getBuildingLevel(taxBuildings)) * 4;
+	pts.aristocrats = 14 * (getBuildingLevel(tradeBuildings) + 6);
 
-	auto adminBuilding = 0;
-	if (importedBuildings.count("courthouse"))
-	{
-		adminBuilding = 1;
-	}
-	else if (importedBuildings.count("town_hall"))
-	{
-		adminBuilding = 2;
-	}
-
-	auto taxBuilding = 0;
-	if (importedBuildings.count("temple"))
-	{
-		taxBuilding = 1;
-	}
-	else if (importedBuildings.count("cathedral"))
-	{
-		taxBuilding = 2;
-	}
-
-	auto manpowerBuilding = 0;
-	if (importedBuildings.count("barracks"))
-	{
-		manpowerBuilding = 1;
-	}
-	else if (importedBuildings.count("training_fields"))
-	{
-		manpowerBuilding = 2;
-	}
-
-	auto armyBuilding = 0;
-	if (importedBuildings.count("regimental_camp"))
-	{
-		armyBuilding = 1;
-	}
-	else if (importedBuildings.count("conscription_center"))
-	{
-		armyBuilding = 2;
-	}
-
-	auto productionBuilding = 0;
-	if (importedBuildings.count("workshop"))
-	{
-		productionBuilding = 1;
-	}
-	else if (importedBuildings.count("counting_house"))
-	{
-		productionBuilding = 2;
-	}
-
-	auto tradeBuilding = 0;
-	if (importedBuildings.count("marketplace"))
-	{
-		tradeBuilding = 1;
-	}
-	else if (importedBuildings.count("trade_depot"))
-	{
-		tradeBuilding = 2;
-	}
-	else if (importedBuildings.count("stock_exchange"))
-	{
-		tradeBuilding = 3;
-	}
-
-	pts.artisans += 400;
-	pts.artisans += static_cast<double>(productionBuilding) * 500;
-
-	pts.soldiers += 100;
-	pts.soldiers += (static_cast<double>(manpowerBuilding) + static_cast<double>(armyBuilding)) * 90;
-	if (importedIdeas.count("quantity_ideas"))
-		pts.soldiers *= 2;
-
-	pts.officers += 4 * (static_cast<double>(manpowerBuilding) + static_cast<double>(armyBuilding) + 2.0);
-	if (importedIdeas.count("quality_ideas"))
-		pts.officers += 5;
-
-	pts.clergymen += 65;
-	if (importedIdeas.count("religious_ideas"))
-		pts.clergymen += 10;
-	if (importedIdeas.count("innovative_ideas"))
-		pts.clergymen += 10;
-	if (importedBuildings.count("university"))
+	applyIdeas(pts);
+	applyAristocracy(pts);
+	if (importedBuildings.contains("university"))
 		pts.clergymen *= 2;
 
-	pts.bureaucrats += 10;
-	pts.bureaucrats += (static_cast<double>(adminBuilding) + static_cast<double>(taxBuilding)) * 4;
-	if (importedIdeas.count("administrative_ideas"))
-		pts.bureaucrats += 10;
-	if (importedIdeas.count("expansion_ideas") && wasColonised)
-		pts.bureaucrats += 10;
-
-	pts.aristocrats += 14 * (static_cast<double>(tradeBuilding) + 6.0);
-	if (importedBuildings.count("farm_estate") || importedBuildings.count("plantations"))
-		pts.aristocrats *= 2;
-	if (importedIdeas.count("aristocracy_ideas"))
-		pts.aristocrats *= 2;
-
 	if (!factories.empty())
-	{
-		auto const capsPerFactory = 40 + static_cast<double>(_owner.getNumFactories()) * 2;
-		auto const actualCapitalists =
-			 static_cast<double>(factories.size()) * static_cast<double>(_owner.getNumFactories()) * capsPerFactory * demographic.upperRatio;
-		pts.capitalists += 10000 * actualCapitalists / (demographic.upperRatio * newPopulation);
-
-		auto const actualClerks = 493 * static_cast<double>(factories.size()) * demographic.middleRatio;
-		pts.clerks += 10000 * actualClerks / (demographic.middleRatio * newPopulation);
-
-		auto const actualCraftsmen = 8170 * static_cast<double>(factories.size()) * demographic.lowerRatio;
-		pts.craftsmen += 10000 * actualCraftsmen / (demographic.lowerRatio * newPopulation);
-	}
+		addIndustryPoints(pts, demographic, newPopulation, _owner, 493, 8170);
 	return pts;
 }
 
@@ -831,50 +668,9 @@ void V2::Province::createPops(const Demographic& demographic,
 	 double popWeightRatio,
 	 const Country& _owner,
 	 CIV_ALGORITHM popConversionAlgorithm,
-	 const mappers::ProvinceMapper& provinceMapper,
 	 const mappers::CustomPopShaping& popShapeTypes)
 {
-	long newPopulation = 0;
-	const auto shapeFactor = theConfiguration.getPopShapingFactor() / 100.0;
-	const auto lifeRatingMod = (static_cast<double>(details.lifeRating) - 35.0) / 200.0;
-	const auto provinceDevModifier = 1 + (lifeRatingMod + investmentFactor * shapeFactor);
-
-
-	switch (theConfiguration.getPopShaping())
-	{
-		case Configuration::POPSHAPES::Vanilla:
-			newPopulation = vanillaPopulation;
-			break;
-
-		case Configuration::POPSHAPES::PopShaping:
-			newPopulation = static_cast<long>(vanillaPopulation * provinceDevModifier);
-			break;
-
-		case Configuration::POPSHAPES::Extreme:
-			newPopulation = static_cast<long>(popWeightRatio * provinceWeight);
-			newPopulation = vanillaPopulation + static_cast<long>((newPopulation - vanillaPopulation) * shapeFactor);
-			break;
-
-		case Configuration::POPSHAPES::Custom: {
-			switch (popShapeTypes.getPopShapeType(provinceID))
-			{
-				case mappers::ShapingType::vanilla_type:
-					newPopulation = vanillaPopulation;
-					break;
-				case mappers::ShapingType::dev_push_type:
-					newPopulation = static_cast<long>(vanillaPopulation * provinceDevModifier);
-					break;
-				case mappers::ShapingType::absolute_type:
-					newPopulation = static_cast<long>(popWeightRatio * provinceWeight);
-					newPopulation = vanillaPopulation + static_cast<long>((newPopulation - vanillaPopulation) * shapeFactor);
-					break;
-				default:
-					newPopulation = vanillaPopulation;
-					LOG(LogLevel::Warning) << "Custom pop_shaping for Province " << provinceID << " is not set correctly, switching to Vanilla";
-			}
-			break;
-		}
-	}
+	const auto newPopulation = calculateNewPopulation(popWeightRatio, popShapeTypes);
 
 	pop_points pts;
 	switch (popConversionAlgorithm)
@@ -896,80 +692,71 @@ void V2::Province::createPops(const Demographic& demographic,
 		pts.bureaucrats -= 5;
 	}
 
-	int farmers = lround(demographic.lowerRatio * newPopulation);
+	const auto upperPopulation = demographic.upperRatio * newPopulation;
+	const auto middlePopulation = demographic.middleRatio * newPopulation;
+	const auto lowerPopulation = demographic.lowerRatio * newPopulation;
+
+	int farmers = lround(lowerPopulation);
 	if (slaveProportion > 0.0)
 	{
-		int size = lround(demographic.lowerRatio * newPopulation * slaveProportion);
+		const int size = lround(lowerPopulation * slaveProportion);
 		farmers -= size;
-		auto slavesPop = std::make_shared<Pop>("slaves", size, demographic.slaveCulture, demographic.religion);
-		pops.push_back(slavesPop);
+		pops.push_back(std::make_shared<Pop>("slaves", size, demographic.slaveCulture, demographic.religion));
 	}
-	if (pts.soldiers > 0)
-	{
-		int size = lround(demographic.lowerRatio * newPopulation * (pts.soldiers / 10000));
-		farmers -= size;
-		auto soldiersPop = std::make_shared<Pop>("soldiers", size, demographic.culture, demographic.religion);
-		pops.push_back(soldiersPop);
-	}
-	if (pts.craftsmen > 0)
-	{
-		int size = lround(demographic.lowerRatio * newPopulation * (pts.craftsmen / 10000));
-		farmers -= size;
-		auto craftsmenPop = std::make_shared<Pop>("craftsmen", size, demographic.culture, demographic.religion);
-		pops.push_back(craftsmenPop);
-	}
-	if (pts.artisans > 0)
-	{
-		int size = lround(demographic.middleRatio * newPopulation * (pts.artisans / 10000));
-		farmers -= size;
-		auto artisansPop = std::make_shared<Pop>("artisans", size, demographic.culture, demographic.religion);
-		pops.push_back(artisansPop);
-	}
-	if (pts.clergymen > 0)
-	{
-		int size = lround(demographic.middleRatio * newPopulation * (pts.clergymen / 10000));
-		farmers -= size;
-		auto clergymenPop = std::make_shared<Pop>("clergymen", size, demographic.culture, demographic.religion);
-		pops.push_back(clergymenPop);
-	}
-	if (pts.clerks > 0)
-	{
-		int size = lround(demographic.middleRatio * newPopulation * (pts.clerks / 10000));
-		farmers -= size;
-		auto clerksPop = std::make_shared<Pop>("clerks", size, demographic.culture, demographic.religion);
-		pops.push_back(clerksPop);
-	}
-	if (pts.bureaucrats > 0)
-	{
-		int size = lround(demographic.middleRatio * newPopulation * (pts.bureaucrats / 10000));
-		farmers -= size;
-		auto bureaucratsPop = std::make_shared<Pop>("bureaucrats", size, demographic.culture, demographic.religion);
-		pops.push_back(bureaucratsPop);
-	}
-	if (pts.officers > 0)
-	{
-		int size = lround(demographic.middleRatio * newPopulation * (pts.officers / 10000));
-		farmers -= size;
-		auto officersPop = std::make_shared<Pop>("officers", size, demographic.culture, demographic.religion);
-		pops.push_back(officersPop);
-	}
-	if (pts.capitalists > 0)
-	{
-		int size = lround(demographic.upperRatio * newPopulation * (pts.capitalists / 10000));
-		farmers -= size;
-		auto capitalistsPop = std::make_shared<Pop>("capitalists", size, demographic.culture, demographic.religion);
-		pops.push_back(capitalistsPop);
-	}
-	if (pts.aristocrats > 0)
-	{
-		int size = lround(demographic.upperRatio * newPopulation * (pts.aristocrats / 10000));
-		farmers -= size;
-		auto aristocratsPop = std::make_shared<Pop>("aristocrats", size, demographic.culture, demographic.religion);
-		pops.push_back(aristocratsPop);
-	}
+	farmers -= createPop("soldiers", lowerPopulation, pts.soldiers, demographic);
+	farmers -= createPop("craftsmen", lowerPopulation, pts.craftsmen, demographic);
+	farmers -= createPop("artisans", middlePopulation, pts.artisans, demographic);
+	farmers -= createPop("clergymen", middlePopulation, pts.clergymen, demographic);
+	farmers -= createPop("clerks", middlePopulation, pts.clerks, demographic);
+	farmers -= createPop("bureaucrats", middlePopulation, pts.bureaucrats, demographic);
+	farmers -= createPop("officers", middlePopulation, pts.officers, demographic);
+	farmers -= createPop("capitalists", upperPopulation, pts.capitalists, demographic);
+	farmers -= createPop("aristocrats", upperPopulation, pts.aristocrats, demographic);
 
-	auto farmersPop = std::make_shared<Pop>("farmers", farmers, demographic.culture, demographic.religion);
-	pops.push_back(farmersPop);
+	pops.push_back(std::make_shared<Pop>("farmers", farmers, demographic.culture, demographic.religion));
+}
+
+long V2::Province::calculateNewPopulation(const double popWeightRatio, const mappers::CustomPopShaping& popShapeTypes) const
+{
+	const auto shapeFactor = theConfiguration.getPopShapingFactor() / 100.0;
+	const auto lifeRatingMod = (static_cast<double>(details.lifeRating) - 35.0) / 200.0;
+	const auto provinceDevModifier = 1 + (lifeRatingMod + investmentFactor * shapeFactor);
+
+	switch (getShapingType(popShapeTypes))
+	{
+		case mappers::ShapingType::dev_push_type:
+			return static_cast<long>(vanillaPopulation * provinceDevModifier);
+		case mappers::ShapingType::absolute_type:
+			return vanillaPopulation + static_cast<long>((static_cast<long>(popWeightRatio * provinceWeight) - vanillaPopulation) * shapeFactor);
+		case mappers::ShapingType::vanilla_type:
+			break;
+	}
+	return vanillaPopulation;
+}
+
+mappers::ShapingType V2::Province::getShapingType(const mappers::CustomPopShaping& popShapeTypes) const
+{
+	switch (theConfiguration.getPopShaping())
+	{
+		case Configuration::POPSHAPES::PopShaping:
+			return mappers::ShapingType::dev_push_type;
+		case Configuration::POPSHAPES::Extreme:
+			return mappers::ShapingType::absolute_type;
+		case Configuration::POPSHAPES::Custom:
+			return popShapeTypes.getPopShapeType(provinceID);
+		case Configuration::POPSHAPES::Vanilla:
+			break;
+	}
+	return mappers::ShapingType::vanilla_type;
+}
+
+int V2::Province::createPop(const std::string& type, const double population, const double points, const Demographic& demographic)
+{
+	if (points <= 0)
+		return 0;
+	const int size = lround(population * (points / 10000));
+	pops.push_back(std::make_shared<Pop>(type, size, demographic.culture, demographic.religion));
+	return size;
 }
 
 void V2::Province::combinePops()

@@ -1,5 +1,14 @@
 #include "output.h"
 
+namespace
+{
+void outputLevel(std::ostream& output, const std::string& key, const int level)
+{
+	if (level > 0)
+		output << key << level << "\n";
+}
+} // namespace
+
 std::ostream& V2::operator<<(std::ostream& output, const Province& province)
 {
 	if (!province.details.owner.empty())
@@ -15,30 +24,15 @@ std::ostream& V2::operator<<(std::ostream& output, const Province& province)
 	{
 		output << "trade_goods = " << province.details.rgoType << "\n";
 	}
-	if (province.details.lifeRating > 0)
-	{
-		output << "life_rating = " << province.details.lifeRating << "\n";
-	}
+	outputLevel(output, "life_rating = ", province.details.lifeRating);
 	if (!province.details.terrain.empty())
 	{
 		output << "terrain = " << province.details.terrain << "\n";
 	}
-	if (province.colonial > 0)
-	{
-		output << "colonial=" << province.colonial << "\n";
-	}
-	if (province.navalBaseLevel > 0)
-	{
-		output << "naval_base = " << province.navalBaseLevel << "\n";
-	}
-	if (province.fortLevel > 0)
-	{
-		output << "fort = " << province.fortLevel << "\n";
-	}
-	if (province.railLevel > 0)
-	{
-		output << "railroad = " << province.railLevel << "\n";
-	}
+	outputLevel(output, "colonial=", province.colonial);
+	outputLevel(output, "naval_base = ", province.navalBaseLevel);
+	outputLevel(output, "fort = ", province.fortLevel);
+	outputLevel(output, "railroad = ", province.railLevel);
 	if (province.details.slaveState)
 	{
 		output << "is_slave = yes\n";

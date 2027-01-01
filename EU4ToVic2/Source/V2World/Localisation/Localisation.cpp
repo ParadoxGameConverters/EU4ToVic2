@@ -53,25 +53,18 @@ std::string V2::Localisation::convert(const std::string& text, int language)
 #endif
 	switch (language)
 	{
-		case 0:	// English
-		case 1:	// French
-		case 2:	// German
-		case 4:	// Spanish
-		case 5:	// Italian
-		case 6:	// Swedish
-		case 9:	// Dutch
-		case 10: // Portugese
-		case 12: // Finnish
-			return commonItems::convertUTF8ToWin1252(text);
 		case 3: // Polish
 		case 7: // Czech
 		case 8: // Hungarian
 			return commonItems::convertUTF8ToWin1250(text);
 		case 11: // Russian
 			return commonItems::convertUTF8ToWin1251(text);
-		default:
-			return std::string();
+		default: // English, French, German, Spanish, Italian, Swedish, Dutch, Portugese, Finnish
+			break;
 	}
+	if (language < 0 || language > 12)
+		return std::string();
+	return commonItems::convertUTF8ToWin1252(text);
 }
 
 std::string V2::Localisation::getLocalName() const
