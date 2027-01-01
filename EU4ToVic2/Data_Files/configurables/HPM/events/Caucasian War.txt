@@ -26,7 +26,7 @@ country_event = {
         name = "EVT32513OPTA"
         1049 = { change_province_name = "Novorossiysk" add_core = RUS }
         1049 = { state_scope = { change_region_name = "Yekaterinodar" } }
-        1103 = { secede_province = TCA }
+        any_owned = { limit = { province_id = 1103 } secede_province = TCA }
         1048 = { add_core = RUS }
 
         any_pop = {
