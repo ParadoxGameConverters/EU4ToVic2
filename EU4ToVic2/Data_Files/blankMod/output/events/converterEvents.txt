@@ -114,15 +114,15 @@ country_event = {
 	desc = EVTDESC350002
 
 	trigger = { 
-		has_country_flag = emperor_heaven
-		NOT = { is_year = 1880 }
+		has_country_flag = celestial_emperor
+		year = 1880
 	}
 
 	mean_time_to_happen = { months = 1 }
 
 	option = { 
 		name = EVTOPTA250002
-		clr_country_flag = emperor_heaven
+		clr_country_flag = celestial_emperor
 	}
 }
 
