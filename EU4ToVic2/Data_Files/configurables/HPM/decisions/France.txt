@@ -581,6 +581,7 @@ political_decisions = {
             nationalism_n_imperialism = 1
             has_global_flag = berlin_conference
             3246 = {
+                empty = no
                 owner = {
                     NOT = {
                         truce_with = THIS
@@ -704,6 +705,7 @@ political_decisions = {
             is_greater_power = yes
             NOT = { owns = 1879 }
             1879 = {
+                empty = no
                 NOT = { is_core = GNE }
                 owner = {
                     ai = yes
@@ -761,6 +763,7 @@ political_decisions = {
             year = 1845
             NOT = { has_country_flag = faidherbe_ambitions }
             2573 = {
+                empty = no
                 owner = {
                     civilized = no
                     ai = yes

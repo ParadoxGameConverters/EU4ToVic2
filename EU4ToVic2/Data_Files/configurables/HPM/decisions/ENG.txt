@@ -514,7 +514,7 @@ political_decisions = {
 
         allow = {
             war = no
-            1909 = { owner = { war = no } }
+            1909 = { empty = no owner = { war = no } }
         }
 
         effect = {

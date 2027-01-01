@@ -1614,7 +1614,7 @@ country_event = {
 
     trigger = {
         has_country_flag = faidherbe_ambitions
-        1788 = { owner = { civilized = no ai = yes } }
+        1788 = { empty = no owner = { civilized = no ai = yes } }
         owns = 2573
         owns = 1783
         owns = 1784

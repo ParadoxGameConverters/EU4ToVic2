@@ -949,8 +949,8 @@ country_event = {
     trigger = {
         tag = POR
         year = 1847
-        2049 = { owner = { civilized = no ai = yes war = no } }
-        2050 = { owner = { civilized = no ai = yes war = no } }
+        2049 = { empty = no owner = { civilized = no ai = yes war = no } }
+        2050 = { empty = no owner = { civilized = no ai = yes war = no } }
         NOT = { has_country_flag = reconquest_of_lourenco_marques }
     }
 
