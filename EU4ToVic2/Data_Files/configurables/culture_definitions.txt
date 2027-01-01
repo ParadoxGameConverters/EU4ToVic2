@@ -9947,6 +9947,8 @@ zzz_religions = {
 	zzz_religion_finnish_pagan_reformed = { color = { 0 0 0 } first_names = { FNU } last_names = { LNU } }
 	zzz_religion_aztec_reformed = { color = { 0 0 0 } first_names = { FNU } last_names = { LNU } }
 	zzz_religion_slavic_pagan_reformed = { color = { 0 0 0 } first_names = { FNU } last_names = { LNU } }
+	zzz_religion_siberian_pagan_reformed = { color = { 0 0 0 } first_names = { FNU } last_names = { LNU } }
+	zzz_religion_pagan_religion_reformed = { color = { 0 0 0 } first_names = { FNU } last_names = { LNU } }
 	zzz_religion_west_african_pagan_reformed = { color = { 0 0 0 } first_names = { FNU } last_names = { LNU } }
 	zzz_religion_zun_pagan_reformed = { color = { 0 0 0 } first_names = { FNU } last_names = { LNU } }
 	zzz_religion_hellenic_pagan = { color = { 0 0 0 } first_names = { FNU } last_names = { LNU } }
