@@ -515,7 +515,9 @@ void EU4::World::verifySave()
 
 	const auto& u8SavePath = savePath.u8string(); // zip takes UTF-8 paths.
 	zip_t* zip = zip_open(std::string(u8SavePath.begin(), u8SavePath.end()).c_str(), 0, 'r');
-	const auto entriesCount = zip_entries_total(zip);
+	const auto entriesCount = zip ? zip_entries_total(zip) : 0; // Plaintext saves aren't zipped.
+	if (zip)
+		zip_close(zip);
 	if (entriesCount > 3)
 		throw std::runtime_error("Unrecognized savegame structure! RNW savegames are NOT supported!");
 
@@ -689,6 +691,11 @@ void EU4::World::readCommonCountriesFile(std::istream& in, const std::filesystem
 
 				const auto equalPos = countryLine.find('=', 3);
 				const auto beginPos = countryLine.find_first_not_of(' ', equalPos + 1);
+				if (equalPos == std::string::npos || beginPos == std::string::npos)
+				{
+					Log(LogLevel::Warning) << "Country line for " << tag << " in common/country_tags is broken: " << line;
+					continue;
+				}
 				const auto endPos = countryLine.find_last_of('\"') + 1;
 				auto fileName = countryLine.substr(beginPos, endPos - beginPos);
 				fileName = commonItems::remQuotes(fileName); // This will clear quotes if any.
@@ -748,10 +755,13 @@ void EU4::World::mergeNations()
 		{
 			Log(LogLevel::Info) << "- Merging nations for: " << mergeBlock.getMaster();
 			auto master = getCountry(mergeBlock.getMaster());
+			if (!master)
+				continue;
 			for (const auto& slaveTag: mergeBlock.getSlaves())
 			{
 				const auto& slave = getCountry(slaveTag);
-				master->eatCountry(slave);
+				if (slave)
+					master->eatCountry(slave);
 			}
 		}
 
@@ -886,10 +896,11 @@ void EU4::World::importShatteredHreTag()
 			if (file.filename().string() == "i_am_hre.txt")
 			{
 				std::ifstream inStream(mod.path / "i_am_hre.txt");
-				std::ostringstream incomingTag;
-				incomingTag << inStream.rdbuf();
+				std::string incomingTag;
+				inStream >> incomingTag; // Without any trailing newlines.
 				inStream.close();
-				shatteredHreTag = incomingTag.str();
+				if (!incomingTag.empty())
+					shatteredHreTag = incomingTag;
 			}
 		}
 	}

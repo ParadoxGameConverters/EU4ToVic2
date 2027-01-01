@@ -19,7 +19,7 @@ void mappers::UnitTypeMapper::initUnitTypeMapper()
 void mappers::UnitTypeMapper::loadUnitType(const std::string& unitName, std::istream& theStream)
 {
 	UnitType unitType(theStream);
-	unitTypeMap.insert(std::pair(unitName, unitType));
+	unitTypeMap.insert_or_assign(unitName, unitType);
 }
 
 void mappers::UnitTypeMapper::addUnitFileToRegimentTypeMap(const std::filesystem::path& directory, const std::filesystem::path& filename)
@@ -33,7 +33,7 @@ void mappers::UnitTypeMapper::addUnitFileToRegimentTypeMap(const std::filesystem
 		return;
 	}
 
-	unitTypeMap.insert(std::pair(name.string(), unitType));
+	unitTypeMap.insert_or_assign(name.string(), unitType); // Mods override vanilla.
 }
 
 std::optional<mappers::UnitType> mappers::UnitTypeMapper::getUnitTypeForRegimentTypeName(const std::string& regimentTypeName) const

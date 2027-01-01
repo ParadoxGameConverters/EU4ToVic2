@@ -379,7 +379,8 @@ void V2::Province::determineDemographics(const EU4::Regions& eu4Regions,
 			else
 			{
 				Log(LogLevel::Warning) << "No mapping for slave culture " << popRatio.getCulture() << "(" << popRatio.getOriginalCulture() << ")/"
-											  << popRatio.getReligion() << " for pops in Vic2 province " << destNum << "/" << *thisContinent << " - using african_minor.";
+											  << popRatio.getReligion() << " for pops in Vic2 province " << destNum << "/" << thisContinent.value_or("unknown continent")
+											  << " - using african_minor.";
 				slaveCulture.emplace("african_minor");
 			}
 		}

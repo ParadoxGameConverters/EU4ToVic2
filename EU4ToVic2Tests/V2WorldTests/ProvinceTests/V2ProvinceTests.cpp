@@ -492,3 +492,17 @@ TEST(V2World_ProvinceTests, slavesAreTakenFromFarmers)
 	ASSERT_EQ("slave_croat", province->getPops("slaves")[0]->getCulture());
 	ASSERT_EQ(7333, province->getPops("farmers")[0]->getSize());
 }
+
+TEST(V2World_ProvinceTests, provinceWithoutSlaveCultureAndContinentUsesAfricanMinors)
+{
+	const auto province = prepProvince(1);
+	province->addVanillaPop(std::make_shared<V2::Pop>("farmers", 10000, "vanilla_culture", "vanilla_religion"));
+	convertProvince(*province, {prepEU4Province(777, "history = { culture = unmapped religion = catholic }")});
+	province->setSlaveProportion(0.2);
+	V2::Country owner;
+	owner.addProvince(province);
+
+	owner.setupPops(1, V2::CIV_ALGORITHM::newer, prepProvinceMapper(), prepPopShaping());
+
+	ASSERT_EQ("african_minor", province->getPops("slaves")[0]->getCulture());
+}

@@ -28,8 +28,8 @@ mappers::Buildings::Buildings(std::istream& theStream)
 void mappers::Buildings::registerKeys()
 {
 	registerRegex("[a-zA-Z0-9_]+", [this](const std::string& buildingName, std::istream& theStream) {
-		Building building(theStream);
-		buildings.insert(std::make_pair(buildingName, building));
+		const Building building(theStream);
+		buildings.insert_or_assign(buildingName, building); // Mods override vanilla.
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
