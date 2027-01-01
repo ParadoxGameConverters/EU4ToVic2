@@ -25,18 +25,38 @@ country_event = { #Mzilikazi of Matabele flees to Matabeland
     option = {
         name = "EVT95518OPTA"
         add_country_modifier = { name = assegai duration = -1 }
-        2072 = { #Hwange
-            add_core = MAT
-            secede_province = MAT
-            life_rating = 25
-            any_pop = { limit = { NOT = { has_pop_culture = boer } } literacy = -0.99 }
+        random_owned = {
+            limit = {
+                2072 = {
+                    OR = {
+                        empty = yes
+                        owned_by = THIS
+                    }
+                }
+            }
+            2072 = { #Hwange
+                add_core = MAT
+                secede_province = MAT
+                life_rating = 25
+                any_pop = { limit = { NOT = { has_pop_culture = boer } } literacy = -0.99 }
+            }
         }
-        2071 = {
-            secede_province = MAT
-            add_core = MAT
-            life_rating = 25
-            any_pop = { limit = { NOT = { has_pop_culture = boer } } literacy = -0.99 }
-            any_pop = { limit = { has_pop_culture = nguni } reduce_pop = 1.2 }
+        random_owned = {
+            limit = {
+                2071 = {
+                    OR = {
+                        empty = yes
+                        owned_by = THIS
+                    }
+                }
+            }
+            2071 = {
+                secede_province = MAT
+                add_core = MAT
+                life_rating = 25
+                any_pop = { limit = { NOT = { has_pop_culture = boer } } literacy = -0.99 }
+                any_pop = { limit = { has_pop_culture = nguni } reduce_pop = 1.2 }
+            }
         }
         #2075 = { #Serowe
         #    add_core = MAT
