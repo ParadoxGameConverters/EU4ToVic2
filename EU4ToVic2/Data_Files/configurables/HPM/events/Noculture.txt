@@ -14137,7 +14137,7 @@ country_event = {
   name = EVTOPTARELNEW
   remove_accepted_culture = zzz_religion_noreligion
 	remove_accepted_culture = zzz_religion_dummy_religion
-  add_accepted_culture = zzz_siberian_pagan_reformed
+  add_accepted_culture = zzz_religion_siberian_pagan_reformed
   religion = siberian_pagan_reformed
  }
 }
@@ -14163,7 +14163,7 @@ country_event = {
   name = EVTOPTARELNEW
   remove_accepted_culture = zzz_religion_noreligion
 	remove_accepted_culture = zzz_religion_dummy_religion
-  add_accepted_culture = zzz_pagan_religion_reformed
+  add_accepted_culture = zzz_religion_pagan_religion_reformed
   religion = pagan_religion_reformed
  }
 }
@@ -14189,7 +14189,7 @@ country_event = {
   name = EVTOPTARELNEW
   remove_accepted_culture = zzz_religion_noreligion
 	remove_accepted_culture = zzz_religion_dummy_religion
-  add_accepted_culture = zzz_german_pagan
+  add_accepted_culture = zzz_religion_german_pagan
   religion = german_pagan
  }
 }
@@ -14215,7 +14215,7 @@ country_event = {
   name = EVTOPTARELNEW
   remove_accepted_culture = zzz_religion_noreligion
 	remove_accepted_culture = zzz_religion_dummy_religion
-  add_accepted_culture = zzz_cybelene
+  add_accepted_culture = zzz_religion_cybelene
   religion = cybelene
  }
 }
@@ -14241,7 +14241,7 @@ country_event = {
   name = EVTOPTARELNEW
   remove_accepted_culture = zzz_religion_noreligion
 	remove_accepted_culture = zzz_religion_dummy_religion
-  add_accepted_culture = zzz_zamolxism
+  add_accepted_culture = zzz_religion_zamolxism
   religion = zamolxism
  }
 }
@@ -14267,7 +14267,7 @@ country_event = {
   name = EVTOPTARELNEW
   remove_accepted_culture = zzz_religion_noreligion
 	remove_accepted_culture = zzz_religion_dummy_religion
-  add_accepted_culture = zzz_mithraism
+  add_accepted_culture = zzz_religion_mithraism
   religion = mithraism
  }
 }
@@ -14293,7 +14293,7 @@ country_event = {
   name = EVTOPTARELNEW
   remove_accepted_culture = zzz_religion_noreligion
 	remove_accepted_culture = zzz_religion_dummy_religion
-  add_accepted_culture = zzz_hetanism
+  add_accepted_culture = zzz_religion_hetanism
   religion = hetanism
  }
 }
@@ -14319,7 +14319,7 @@ country_event = {
   name = EVTOPTARELNEW
   remove_accepted_culture = zzz_religion_noreligion
 	remove_accepted_culture = zzz_religion_dummy_religion
-  add_accepted_culture = zzz_iberian_pagan
+  add_accepted_culture = zzz_religion_iberian_pagan
   religion = iberian_pagan
  }
 }
@@ -14345,7 +14345,7 @@ country_event = {
   name = EVTOPTARELNEW
   remove_accepted_culture = zzz_religion_noreligion
 	remove_accepted_culture = zzz_religion_dummy_religion
-  add_accepted_culture = zzz_scythian_pagan
+  add_accepted_culture = zzz_religion_scythian_pagan
   religion = scythian_pagan
  }
 }
