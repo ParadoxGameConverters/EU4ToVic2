@@ -424,6 +424,7 @@ country_event = {
             limit = {
                 tag = HDJ
                 ai = yes
+                OR = { is_vassal = no vassal_of = EGY vassal_of = TUR }
                 OR = {
                     part_of_sphere = no
                     in_sphere = TUR
@@ -510,6 +511,7 @@ country_event = {
             limit = {
                 tag = HDJ
                 ai = yes
+                OR = { is_vassal = no vassal_of = EGY vassal_of = TUR }
                 OR = {
                     part_of_sphere = no
                     in_sphere = TUR
@@ -1048,6 +1050,7 @@ country_event = {
             limit = {
                 tag = HDJ
                 ai = yes
+                OR = { is_vassal = no vassal_of = EGY vassal_of = TUR }
             }
             annex_to = TUR
         }

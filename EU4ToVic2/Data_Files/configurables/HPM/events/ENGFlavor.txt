@@ -2493,6 +2493,7 @@ country_event = {
         LHJ = {
             exists = yes
             ai = yes
+            OR = { is_vassal = no vassal_of = ENG }
         }
     }
 

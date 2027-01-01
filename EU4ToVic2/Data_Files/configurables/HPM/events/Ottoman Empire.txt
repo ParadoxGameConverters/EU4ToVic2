@@ -1679,21 +1679,27 @@ country_event = {
             any_pop = { limit = { has_pop_culture = sudanese } reduce_pop = 1.2 }
             any_pop = { literacy = -0.99 }
         }
-        1845 = {
-            life_rating = 20
-            add_core = SUD
-            secede_province = THIS
-            slaves = { reduce_pop = 1.2 }
-            any_pop = { limit = { has_pop_culture = sudanese } reduce_pop = 1.2 }
-            any_pop = { literacy = -0.99 }
+        random_owned = {
+            limit = { 1845 = { empty = yes } }
+            1845 = {
+                life_rating = 20
+                add_core = SUD
+                secede_province = THIS
+                slaves = { reduce_pop = 1.2 }
+                any_pop = { limit = { has_pop_culture = sudanese } reduce_pop = 1.2 }
+                any_pop = { literacy = -0.99 }
+            }
         }
-        1846 = {
-            life_rating = 20
-            add_core = SUD
-            secede_province = THIS
-            slaves = { reduce_pop = 1.2 }
-            any_pop = { limit = { has_pop_culture = sudanese } reduce_pop = 1.2 }
-            any_pop = { literacy = -0.99 }
+        random_owned = {
+            limit = { 1846 = { empty = yes } }
+            1846 = {
+                life_rating = 20
+                add_core = SUD
+                secede_province = THIS
+                slaves = { reduce_pop = 1.2 }
+                any_pop = { limit = { has_pop_culture = sudanese } reduce_pop = 1.2 }
+                any_pop = { literacy = -0.99 }
+            }
         }
         1847 = {
             life_rating = 20
@@ -1766,11 +1772,14 @@ country_event = {
             add_core = DAR
             any_pop = { literacy = -0.99 }
         }
-        1843 = {
-            secede_province = THIS
-            life_rating = 25
-            add_core = SUD
-            any_pop = { literacy = -0.99 }
+        random_owned = {
+            limit = { 1843 = { empty = yes } }
+            1843 = {
+                secede_province = THIS
+                life_rating = 25
+                add_core = SUD
+                any_pop = { literacy = -0.99 }
+            }
         }
 
         any_owned = {
@@ -1975,6 +1984,7 @@ country_event = {
         war = no
         BHT = {
             exists = yes
+            OR = { is_vassal = no vassal_of = TUR }
             NOT = { has_country_flag = yazidi_kurdistan }
         }
         EGY = { war = no }
@@ -2004,6 +2014,7 @@ country_event = {
                 NOT = { tag = BHT }
                 ai = yes
                 exists = yes
+                OR = { is_vassal = no vassal_of = TUR vassal_of = PER }
                 OR = {
                     tag = SRN
                     tag = MKN
@@ -2088,6 +2099,7 @@ country_event = {
                 NOT = { tag = BHT }
                 ai = yes
                 exists = yes
+                OR = { is_vassal = no vassal_of = TUR vassal_of = PER }
                 OR = {
                     tag = SRN
                     tag = MKN
@@ -2136,6 +2148,7 @@ country_event = {
                 NOT = { tag = BHT }
                 ai = yes
                 exists = yes
+                OR = { is_vassal = no vassal_of = TUR vassal_of = PER }
                 OR = {
                     tag = SRN
                     tag = MKN

@@ -555,7 +555,8 @@ country_event = {
         name = "EVT97510OPTA"
         prestige = -10
         remove_country_modifier = protector_of_eastern_christendom
-        348 = {
+        any_owned = {
+            limit = { province_id = 348 }
             fort = -3
             naval_base = -3
             secede_province = FIN

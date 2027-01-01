@@ -832,7 +832,10 @@ country_event = {
         608 = { remove_core = GER }
         608 = { remove_core = PRU }
         608 = { remove_core = NEH }
-        SWI = { inherit = NEH }
+        random_country = {
+            limit = { tag = NEH OR = { is_vassal = no vassal_of = SWI vassal_of = THIS } }
+            annex_to = SWI
+        }
 
         relation = { who = SWI value = 75 }
         diplomatic_influence = { who = SWI value = 50 }

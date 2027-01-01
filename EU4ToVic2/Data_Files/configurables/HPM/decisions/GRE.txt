@@ -5,6 +5,7 @@ political_decisions = {
         potential = {
             owns = 847
             owns = 848
+            NOT = { exists = CRE }
             capital_scope = { continent = europe }
             847 = { is_colonial = yes }
             civilized = yes

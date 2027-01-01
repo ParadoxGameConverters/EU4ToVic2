@@ -156,11 +156,15 @@ country_event = {
 
     option = {
         name = "EVTOPT31321A"
-        614 = {
-            add_core = SWI
-            secede_province = THIS
-            any_pop = { limit = { has_pop_culture = south_german } consciousness = -1 }
-            any_pop = { limit = { has_pop_culture = south_german } militancy = -1 }
+        any_country = {
+            limit = { has_country_flag = vorarlberg_referendum }
+            any_owned = {
+                limit = { province_id = 614 }
+                add_core = SWI
+                secede_province = THIS
+                any_pop = { limit = { has_pop_culture = south_german } consciousness = -1 }
+                any_pop = { limit = { has_pop_culture = south_german } militancy = -1 }
+            }
         }
         any_pop = { limit = { has_pop_religion = protestant } consciousness = 3 }
         any_pop = { limit = { has_pop_religion = catholic } consciousness = -2 }

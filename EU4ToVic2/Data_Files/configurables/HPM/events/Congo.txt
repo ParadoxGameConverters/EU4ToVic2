@@ -934,31 +934,64 @@ country_event = {
                 any_pop = { literacy = -0.99 }
             }
         }
-        1982 = {
-            random_empty_neighbor_province = {
-                limit = {
-                    is_core = CNG
-                    province_id = 1994
-                }
-                BEL_1984 = {
-                    secede_province = THIS
-                    any_pop = { literacy = -0.99 }
-                }
-            }
+        #Kasai, the province we border goes last as it is the condition for the others
+        random_owned = {
+            limit = { province_id = 1982 1994 = { empty = yes is_core = CNG } 1984 = { empty = yes } }
+            1984 = { secede_province = THIS any_pop = { literacy = -0.99 } }
         }
         random_owned = {
-            limit = { is_core = CNG province_id = 1992 }
-            random_empty_neighbor_province = {
-                limit = { is_core = CNG province_id = 1996 }
-                BEL_1990 = { secede_province = THIS any_pop = { literacy = -0.99 } }
-            }
+            limit = { province_id = 1982 1994 = { empty = yes is_core = CNG } 1986 = { empty = yes } }
+            1986 = { secede_province = THIS any_pop = { literacy = -0.99 } }
         }
         random_owned = {
-            limit = { is_core = CNG province_id = 1984 }
-            random_empty_neighbor_province = {
-                limit = { is_core = CNG province_id = 1988 }
-                BEL_1987 = { secede_province = THIS any_pop = { literacy = -0.99 } }
-            }
+            limit = { province_id = 1982 1994 = { empty = yes is_core = CNG } 1992 = { empty = yes } }
+            1992 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+        }
+        random_owned = {
+            limit = { province_id = 1982 1994 = { empty = yes is_core = CNG } 1993 = { empty = yes } }
+            1993 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+        }
+        random_owned = {
+            limit = { province_id = 1982 1994 = { empty = yes is_core = CNG } 1995 = { empty = yes } }
+            1995 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+        }
+        random_owned = {
+            limit = { province_id = 1982 1994 = { empty = yes is_core = CNG } }
+            1994 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+        }
+        #Kivu, the province we border goes last as it is the condition for the others
+        random_owned = {
+            limit = { province_id = 1992 1996 = { empty = yes is_core = CNG } 1990 = { empty = yes } }
+            1990 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+        }
+        random_owned = {
+            limit = { province_id = 1992 1996 = { empty = yes is_core = CNG } 1991 = { empty = yes } }
+            1991 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+        }
+        random_owned = {
+            limit = { province_id = 1992 1996 = { empty = yes is_core = CNG } 1997 = { empty = yes } }
+            1997 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+        }
+        random_owned = {
+            limit = { province_id = 1992 1996 = { empty = yes is_core = CNG } 1998 = { empty = yes } }
+            1998 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+        }
+        random_owned = {
+            limit = { province_id = 1992 1996 = { empty = yes is_core = CNG } }
+            1996 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+        }
+        #Katanga, the province we border goes last as it is the condition for the others
+        random_owned = {
+            limit = { province_id = 1984 1988 = { empty = yes is_core = CNG } 1987 = { empty = yes } }
+            1987 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+        }
+        random_owned = {
+            limit = { province_id = 1984 1988 = { empty = yes is_core = CNG } 1989 = { empty = yes } }
+            1989 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+        }
+        random_owned = {
+            limit = { province_id = 1984 1988 = { empty = yes is_core = CNG } }
+            1988 = { secede_province = THIS any_pop = { literacy = -0.99 } }
         }
         release_vassal = CNG
         CNG = {

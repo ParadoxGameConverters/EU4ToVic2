@@ -1453,12 +1453,23 @@ country_event = {
 
     option = {
         name = "EVT441295OPTA"
-        6 = {
-            add_core = USA
-            add_core = LSK
-            remove_core = RPL
-            remove_core = CAN
-            secede_province = USA
+        random_owned = {
+            limit = {
+                6 = {
+                    OR = {
+                        empty = yes
+                        owned_by = THIS
+                        owned_by = USA
+                    }
+                }
+            }
+            6 = {
+                add_core = USA
+                add_core = LSK
+                remove_core = RPL
+                remove_core = CAN
+                secede_province = USA
+            }
         }
         17 = {
             add_core = USA

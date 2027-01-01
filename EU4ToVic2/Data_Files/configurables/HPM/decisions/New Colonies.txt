@@ -166,9 +166,24 @@ political_decisions = {
                     }
                 }
                 1821 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 27 }
-                1824 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 27 }
-                1825 = { secede_province = THIS any_pop = { literacy = -0.99 } }
-                1826 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+                owner = {
+                    random_owned = {
+                        limit = { 1824 = { empty = yes } }
+                        1824 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 27 }
+                    }
+                }
+                owner = {
+                    random_owned = {
+                        limit = { 1825 = { empty = yes } }
+                        1825 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+                    }
+                }
+                owner = {
+                    random_owned = {
+                        limit = { 1826 = { empty = yes } }
+                        1826 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+                    }
+                }
                 owner = { prestige = 1 }
             }
             #Owner of Outer Hausaland gets Niger
@@ -187,8 +202,18 @@ political_decisions = {
                     }
                 }
                 1812 = { secede_province = THIS any_pop = { literacy = -0.99 } }
-                1814 = { secede_province = THIS any_pop = { literacy = -0.99 } }
-                1817 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+                owner = {
+                    random_owned = {
+                        limit = { 1814 = { empty = yes } }
+                        1814 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+                    }
+                }
+                owner = {
+                    random_owned = {
+                        limit = { 1817 = { empty = yes } }
+                        1817 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+                    }
+                }
                 owner = { prestige = 1 }
             }
             #Owner of Timbuktu gets rest of Timbuktu state
@@ -207,7 +232,12 @@ political_decisions = {
                     }
                 }
                 2609 = { secede_province = THIS any_pop = { literacy = -0.99 } }
-                1807 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+                owner = {
+                    random_owned = {
+                        limit = { 1807 = { empty = yes } }
+                        1807 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+                    }
+                }
                 owner = { prestige = 1 }
             }
             #Owner of Mauretania gets the rest of Mauretania
@@ -226,7 +256,12 @@ political_decisions = {
                     }
                 }
                 1782 = { secede_province = THIS any_pop = { literacy = -0.99 } }
-                1781 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+                owner = {
+                    random_owned = {
+                        limit = { 1781 = { empty = yes } }
+                        1781 = { secede_province = THIS any_pop = { literacy = -0.99 } }
+                    }
+                }
                 owner = { prestige = 1 }
             }
             #Owner of Murzuk gets Wath, Libya

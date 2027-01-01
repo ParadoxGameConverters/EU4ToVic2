@@ -810,9 +810,18 @@ political_decisions = {
             1892 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
             1893 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
             1896 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
-            1897 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
-            1895 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
-            1900 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
+            random_owned = {
+                limit = { 1897 = { empty = yes } }
+                1897 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
+            }
+            random_owned = {
+                limit = { 1895 = { empty = yes } }
+                1895 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
+            }
+            random_owned = {
+                limit = { 1900 = { empty = yes } }
+                1900 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
+            }
             random_country = {
                 limit = {
                     tag = KNG

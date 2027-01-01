@@ -76,6 +76,7 @@ political_decisions = {
                     tag = MYS
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = DRA } }
                 }
                 THIS = { inherit = MYS }
             }
@@ -92,6 +93,7 @@ political_decisions = {
                     tag = TRA
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = DRA } }
                 }
                 THIS = { inherit = TRA }
             }
@@ -108,6 +110,7 @@ political_decisions = {
                     tag = KRN
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = DRA } }
                 }
                 THIS = { inherit = KRN }
             }
@@ -186,6 +189,7 @@ political_decisions = {
                     tag = BIK
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = RAJ } }
                 }
                 THIS = { inherit = BIK }
             }
@@ -202,6 +206,7 @@ political_decisions = {
                     tag = JAS
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = RAJ } }
                 }
                 THIS = { inherit = JAS }
             }
@@ -218,6 +223,7 @@ political_decisions = {
                     tag = JOD
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = RAJ } }
                 }
                 THIS = { inherit = JOD }
             }
@@ -234,6 +240,7 @@ political_decisions = {
                     tag = JAI
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = RAJ } }
                 }
                 THIS = { inherit = JAI }
             }
@@ -250,6 +257,7 @@ political_decisions = {
                     tag = MEW
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = RAJ } }
                 }
                 THIS = { inherit = MEW }
             }
@@ -337,6 +345,7 @@ political_decisions = {
                     tag = BIK
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no vassal_of = THIS }
                 }
                 THIS = { inherit = BIK }
             }
@@ -353,6 +362,7 @@ political_decisions = {
                     tag = JAS
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no vassal_of = THIS }
                 }
                 THIS = { inherit = JAS }
             }
@@ -369,6 +379,7 @@ political_decisions = {
                     tag = JOD
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no vassal_of = THIS }
                 }
                 THIS = { inherit = JOD }
             }
@@ -385,6 +396,7 @@ political_decisions = {
                     tag = JAI
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no vassal_of = THIS }
                 }
                 THIS = { inherit = JAI }
             }
@@ -401,6 +413,7 @@ political_decisions = {
                     tag = MEW
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no vassal_of = THIS }
                 }
                 THIS = { inherit = MEW }
             }

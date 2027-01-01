@@ -138,6 +138,7 @@ political_decisions = {
                     tag = SCO
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = ENG } }
                 }
                 SCO = { all_core = { add_core = ENG } }
                 THIS = { inherit = SCO }
@@ -155,6 +156,7 @@ political_decisions = {
                     tag = WHA
                     exists = yes
                     ai = yes
+                    OR = { is_vassal = no overlord = { tag = ENG } }
                 }
                 THIS = { inherit = WHA }
             }

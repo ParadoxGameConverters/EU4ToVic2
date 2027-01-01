@@ -56,7 +56,8 @@ country_event = {
             limit = { has_pop_culture = boer }
             literacy = 0.25
         }
-        2111 = {
+        any_owned = {
+            limit = { province_id = 2111 }
             any_pop = {
                 limit = { has_pop_culture = boer }
                 reduce_pop = 0.8
@@ -65,7 +66,8 @@ country_event = {
             add_core = NAL
             secede_province = ENG
         }
-        2112 = {
+        any_owned = {
+            limit = { province_id = 2112 }
             any_pop = {
                 limit = { has_pop_culture = boer }
                 reduce_pop = 0.8
@@ -87,12 +89,14 @@ country_event = {
             limit = { has_pop_culture = boer }
             literacy = 0.25
         }
-        2111 = {
+        any_owned = {
+            limit = { province_id = 2111 }
             add_core = SAF
             add_core = NAL
             secede_province = ENG
         }
-        2112 = {
+        any_owned = {
+            limit = { province_id = 2112 }
             add_core = SAF
             add_core = NAL
             secede_province = ENG
@@ -600,19 +604,47 @@ country_event = {
             add_core = ORA
             add_core = SAF
         }
-        2102 = {
-            secede_province = THIS
-            remove_core = MAT
-            add_core = ORA
-            add_core = SAF
-            change_province_name = "Winburg"
-            state_scope = { change_region_name = "Vrystaat" }
+        random_owned = {
+            limit = {
+                2102 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2102 = {
+                secede_province = THIS
+                remove_core = MAT
+                add_core = ORA
+                add_core = SAF
+                change_province_name = "Winburg"
+                state_scope = { change_region_name = "Vrystaat" }
+            }
         }
-        2103 = {
-            change_province_name = "Philippolis"
-            secede_province = THIS
-            add_core = ORA
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2103 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2103 = {
+                change_province_name = "Philippolis"
+                secede_province = THIS
+                add_core = ORA
+                add_core = SAF
+            }
         }
         release_vassal = ORA
         relation = { who = ORA value = 50 }
@@ -693,19 +725,47 @@ country_event = {
             add_core = ORA
             add_core = SAF
         }
-        2102 = {
-            secede_province = THIS
-            remove_core = MAT
-            add_core = ORA
-            add_core = SAF
-            change_province_name = "Winburg"
-            state_scope = { change_region_name = "Vrystaat" }
+        random_owned = {
+            limit = {
+                2102 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2102 = {
+                secede_province = THIS
+                remove_core = MAT
+                add_core = ORA
+                add_core = SAF
+                change_province_name = "Winburg"
+                state_scope = { change_region_name = "Vrystaat" }
+            }
         }
-        2103 = {
-            change_province_name = "Philippolis"
-            secede_province = THIS
-            add_core = ORA
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2103 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2103 = {
+                change_province_name = "Philippolis"
+                secede_province = THIS
+                add_core = ORA
+                add_core = SAF
+            }
         }
         release_vassal = ORA
         relation = { who = ORA value = 50 }
@@ -791,13 +851,17 @@ country_event = {
     }
 
     immediate = {
-        2071 = { secede_province = THIS }
+        random_owned = {
+            limit = { 2071 = { empty = yes } }
+            2071 = { secede_province = THIS }
+        }
     }
 
     option = {
         name = "EVT98215OPTA"
-        2071 = { secede_province = MAT }
-        MAT = {
+        any_owned = { limit = { province_id = 2071 } secede_province = MAT }
+        random_country = {
+            limit = { tag = MAT owns = 2071 }
             capital = 2071
             country_event = { id = 95518 days = 5 }
         }
@@ -850,37 +914,107 @@ country_event = {
             change_province_name = "Pretoria"
             state_scope = { change_region_name = "Transvaal" }
         }
-        2106 = {
-            change_province_name = "Witwatersrand"
-            secede_province = THIS
-            remove_core = BSH
-            add_core = TRN
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2106 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2106 = {
+                change_province_name = "Witwatersrand"
+                secede_province = THIS
+                remove_core = BSH
+                add_core = TRN
+                add_core = SAF
+            }
         }
-        2107 = {
-            change_province_name = "Klerksdorp"
-            secede_province = THIS
-            add_core = TRN
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2107 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2107 = {
+                change_province_name = "Klerksdorp"
+                secede_province = THIS
+                add_core = TRN
+                add_core = SAF
+            }
         }
-        2108 = {
-            change_province_name = "Nylstroom"
-            secede_province = THIS
-            add_core = TRN
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2108 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2108 = {
+                change_province_name = "Nylstroom"
+                secede_province = THIS
+                add_core = TRN
+                add_core = SAF
+            }
         }
-        2109 = {
-            change_province_name = "Lydenburg"
-            secede_province = THIS
-            add_core = TRN
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2109 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2109 = {
+                change_province_name = "Lydenburg"
+                secede_province = THIS
+                add_core = TRN
+                add_core = SAF
+            }
         }
-        2110 = {
-            change_province_name = "Hoedspruit"
-            secede_province = THIS
-            remove_core = GAZ
-            add_core = TRN
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2110 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2110 = {
+                change_province_name = "Hoedspruit"
+                secede_province = THIS
+                remove_core = GAZ
+                add_core = TRN
+                add_core = SAF
+            }
         }
         release_vassal = TRN
         relation = { who = TRN value = 50 }
@@ -939,8 +1073,9 @@ country_event = {
     option = {
         name = "EVT98220OPTB"
         set_global_flag = transvaal_sovereignty
-        2071 = { secede_province = MAT }
-        MAT = {
+        any_owned = { limit = { province_id = 2071 } secede_province = MAT }
+        random_country = {
+            limit = { tag = MAT owns = 2071 }
             capital = 2071
             country_event = { id = 95518 days = 5 }
         }
@@ -1008,37 +1143,107 @@ country_event = {
             change_province_name = "Pretoria"
             state_scope = { change_region_name = "Transvaal" }
         }
-        2106 = {
-            change_province_name = "Witwatersrand"
-            secede_province = THIS
-            remove_core = BSH
-            add_core = TRN
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2106 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2106 = {
+                change_province_name = "Witwatersrand"
+                secede_province = THIS
+                remove_core = BSH
+                add_core = TRN
+                add_core = SAF
+            }
         }
-        2107 = {
-            change_province_name = "Klerksdorp"
-            secede_province = THIS
-            add_core = TRN
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2107 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2107 = {
+                change_province_name = "Klerksdorp"
+                secede_province = THIS
+                add_core = TRN
+                add_core = SAF
+            }
         }
-        2108 = {
-            change_province_name = "Nylstroom"
-            secede_province = THIS
-            add_core = TRN
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2108 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2108 = {
+                change_province_name = "Nylstroom"
+                secede_province = THIS
+                add_core = TRN
+                add_core = SAF
+            }
         }
-        2109 = {
-            change_province_name = "Lydenburg"
-            secede_province = THIS
-            add_core = TRN
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2109 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2109 = {
+                change_province_name = "Lydenburg"
+                secede_province = THIS
+                add_core = TRN
+                add_core = SAF
+            }
         }
-        2110 = {
-            change_province_name = "Hoedspruit"
-            secede_province = THIS
-            remove_core = GAZ
-            add_core = TRN
-            add_core = SAF
+        random_owned = {
+            limit = {
+                2110 = {
+                    OR = {
+                        empty = yes
+                        owner = {
+                            civilized = no
+                            war = no
+                        }
+                        owned_by = THIS
+                    }
+                }
+            }
+            2110 = {
+                change_province_name = "Hoedspruit"
+                secede_province = THIS
+                remove_core = GAZ
+                add_core = TRN
+                add_core = SAF
+            }
         }
         release_vassal = TRN
         relation = { who = TRN value = 50 }
