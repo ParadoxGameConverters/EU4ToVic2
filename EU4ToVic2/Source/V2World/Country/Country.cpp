@@ -563,6 +563,9 @@ void V2::Country::initFromHistory(const mappers::Unreleasables& unreleasablesMap
 		return;
 	}
 	details = CountryDetails(*possibleFilename);
+	// Country's own history can also forbid its release.
+	if (!unreleasablesMapper.isTagReleasable(tag))
+		details.isReleasableVassal = false;
 	initParties(partyNameMapper, partyTypeMapper);
 }
 

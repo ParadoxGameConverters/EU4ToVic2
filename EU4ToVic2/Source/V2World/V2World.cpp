@@ -1561,7 +1561,7 @@ void V2::World::allocateFactories(const EU4::World& sourceWorld)
 	}
 
 	// allocate the factories
-	auto lastReceptiveCountry = factoryCounts.end()--;
+	auto lastReceptiveCountry = std::prev(factoryCounts.end());
 	auto citr = factoryCounts.begin();
 	while (!factoryList.empty())
 	{

@@ -28,6 +28,8 @@ mappers::RegimentCostsMapper prepRegimentCosts()
 	input << "infantry = 2\n";
 	input << "cavalry = 2\n";
 	input << "heavy_ship = 2\n";
+	input << "light_ship = 2\n";
+	input << "galley = 2\n";
 	return mappers::RegimentCostsMapper(input);
 }
 
@@ -68,7 +70,7 @@ std::map<int, std::shared_ptr<V2::Province>> prepProvinces()
 EU4::EU4Army prepEU4Army(const std::string& type, const std::string& details)
 {
 	mappers::UnitTypeMapper unitTypeMapper;
-	for (const auto& unitType: {"infantry", "cavalry", "heavy_ship"})
+	for (const auto& unitType: {"infantry", "cavalry", "heavy_ship", "light_ship", "galley"})
 	{
 		std::stringstream unitInput;
 		unitInput << "type = " << unitType << "\nmaneuver = 1\n";
@@ -257,4 +259,23 @@ TEST(V2World_ArmyTests, portProvincesAreCoastalAndNotDenied)
 
 	ASSERT_THAT(V2::Army::getPortProvinces({1, 2, 777}, prepProvinces(), mappers::PortProvinces(emptyInput)), ElementsAre(1));
 	ASSERT_TRUE(V2::Army::getPortProvinces({1, 2, 777}, prepProvinces(), mappers::PortProvinces(denyInput)).empty());
+}
+
+TEST(V2World_ArmyTests, galleysAndLightShipsAreBothConvertedToFrigates)
+{
+	const auto eu4Navy = prepEU4Army("navy",
+		 "location = 1\n"
+		 "ship = { home = 1 type = eu4_light_ship }\n"
+		 "ship = { home = 1 type = eu4_light_ship }\n"
+		 "ship = { home = 1 type = eu4_light_ship }\n"
+		 "ship = { home = 1 type = eu4_galley }\n"
+		 "ship = { home = 1 type = eu4_galley }\n");
+	const auto navy = prepArmy(eu4Navy, prepProvinces());
+
+	std::stringstream output;
+	output << navy;
+
+	ASSERT_NE(std::string::npos, output.str().find("2nd Rijeka Frigate"));
+	ASSERT_EQ(std::string::npos, output.str().find("3rd Rijeka Frigate"));
+	ASSERT_EQ(0.5, navy.getRegimentRemainder(V2::REGIMENTTYPE::frigate));
 }

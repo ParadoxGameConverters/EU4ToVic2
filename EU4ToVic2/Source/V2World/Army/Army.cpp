@@ -42,9 +42,13 @@ V2::Army::Army(const EU4::EU4Army& eu4Army,
 			continue; // Well, shit. Mapping error?
 		auto chosenType = pickCategory(eu4RegimentItr.first, civilized);
 
-		const auto regimentCount = static_cast<double>(typeStrength) / *regimentCost;
-		buildOrder[chosenType] = static_cast<int>(std::floor(regimentCount));
-		armyRemainders[chosenType] = regimentCount - buildOrder[chosenType];
+		// Multiple EU4 categories can end up as the same type, like galleys and light ships.
+		armyRemainders[chosenType] += static_cast<double>(typeStrength) / *regimentCost;
+	}
+	for (auto& [chosenType, remainder]: armyRemainders)
+	{
+		buildOrder[chosenType] = static_cast<int>(std::floor(remainder));
+		remainder -= buildOrder[chosenType];
 	}
 
 	// Let's build some regiments.

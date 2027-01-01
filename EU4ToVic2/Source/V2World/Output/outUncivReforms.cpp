@@ -132,7 +132,7 @@ std::ostream& V2::operator<<(std::ostream& output, const UncivReforms& uncivRefo
 		output << "naval_schools=no_naval_schools\n";
 	}
 
-	if (uncivReforms.reforms[14])
+	if (uncivReforms.reforms[15])
 	{
 		output << "foreign_navies=yes_foreign_navies\n";
 	}
