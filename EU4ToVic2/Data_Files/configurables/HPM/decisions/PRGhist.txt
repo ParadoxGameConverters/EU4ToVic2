@@ -8,7 +8,14 @@ political_decisions = {
                 year = 1838
                 NOT = { has_country_flag = misiones_occupied }
                 NOT = { year = 1860 }
-                NOT = { owns = 2554 }
+                2554 = {
+                    OR = {
+                        empty = yes
+                        owned_by = ARC
+                        owned_by = SBA
+                        owned_by = CRT
+                    }
+                }
                     }
 
         allow = {
