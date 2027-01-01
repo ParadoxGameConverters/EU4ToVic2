@@ -192,6 +192,34 @@
     <ClCompile Include="MapperTests\V2ProvinceRegionsMapper\V2ProvinceRegionsMapperTests.cpp" />
     <ClCompile Include="MapperTests\VNColonialMapper\VNColonialMapperTests.cpp" />
     <ClCompile Include="MapperTests\VNColonialMapper\VNColonialMappingTests.cpp" />
+    <ClCompile Include="MapperTests\FactoryCounts\FactoryStartingCountsTests.cpp" />
+    <ClCompile Include="MapperTests\Pops\CustomPopShapingTests.cpp" />
+    <ClCompile Include="MapperTests\ReligiousGroups\ReligionTests.cpp" />
+    <ClCompile Include="MapperTests\ReligiousGroups\ReligiousGroupsTests.cpp" />
+    <ClCompile Include="MapperTests\ReligiousGroups\ReligiousGroupTests.cpp" />
+    <ClCompile Include="MapperTests\RGORandomization\BucketTests.cpp" />
+    <ClCompile Include="MapperTests\StartingInventionMapper\StartingInventionDetailsTests.cpp" />
+    <ClCompile Include="MapperTests\StartingInventionMapper\StartingInventionLimitTests.cpp" />
+    <ClCompile Include="MapperTests\StartingInventionMapper\StartingInventionMapperTests.cpp" />
+    <ClCompile Include="MapperTests\StartingTechMapper\StartingTechMapperTests.cpp" />
+    <ClCompile Include="MapperTests\StartingTechMapper\StartingTechTests.cpp" />
+    <ClCompile Include="MapperTests\SuperGroupMapper\AssimilationTests.cpp" />
+    <ClCompile Include="MapperTests\SuperGroupMapper\SuperGroupMapperTests.cpp" />
+    <ClCompile Include="MapperTests\SuperGroupMapper\SuperGroupRegionTests.cpp" />
+    <ClCompile Include="MapperTests\TechGroups\TechGroupsMapperTests.cpp" />
+    <ClCompile Include="MapperTests\TechGroups\TechGroupsTests.cpp" />
+    <ClCompile Include="MapperTests\Unreleasables\UnreleasablesTests.cpp" />
+    <ClCompile Include="MapperTests\WarGoalMapper\WarGoalMapperTests.cpp" />
+    <ClCompile Include="V2WorldTests\ArmyTests\RegimentTests.cpp" />
+    <ClCompile Include="V2WorldTests\CountryTests\CountryDetailsTests.cpp" />
+    <ClCompile Include="V2WorldTests\CountryTests\UnitNamesTests.cpp" />
+    <ClCompile Include="V2WorldTests\DiplomacyTests\AgreementTests.cpp" />
+    <ClCompile Include="V2WorldTests\DiplomacyTests\V2RelationTests.cpp" />
+    <ClCompile Include="V2WorldTests\FactoryTests\FactoryTests.cpp" />
+    <ClCompile Include="V2WorldTests\LeaderTests\V2LeaderTests.cpp" />
+    <ClCompile Include="V2WorldTests\LocalisationTests\LocalisationTests.cpp" />
+    <ClCompile Include="V2WorldTests\PartyTests\PartyTests.cpp" />
+    <ClCompile Include="V2WorldTests\PopTests\PopTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Mocks\Vic2CountryMock.h" />

@@ -11,6 +11,7 @@ class SuperGroupMapper: commonItems::parser
 {
   public:
 	SuperGroupMapper() = default;
+	explicit SuperGroupMapper(std::istream& theStream);
 
 	void init();
 
@@ -18,6 +19,8 @@ class SuperGroupMapper: commonItems::parser
 	[[nodiscard]] double getAssimilationFactor(const std::string& superRegionName) const;
 
   private:
+	void registerKeys();
+
 	std::map<std::string, std::set<std::string>> superGroups; // name (old_world) - superregions in it
 	std::map<std::string, int> assimilationMap;					 // superregion - assimilation rate
 };

@@ -7,7 +7,20 @@
 void mappers::SuperGroupMapper::init()
 {
 	Log(LogLevel::Info) << "Parsing starting supergroups.";
+	registerKeys();
+	parseFile("configurables/world_supergroups.txt");
+	clearRegisteredKeywords();
+}
 
+mappers::SuperGroupMapper::SuperGroupMapper(std::istream& theStream)
+{
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
+}
+
+void mappers::SuperGroupMapper::registerKeys()
+{
 	registerRegex("[a-z_]+", [this](const std::string& superGroupName, std::istream& theStream) {
 		const SuperRegion newSuperRegionBlock(theStream);
 		const auto& srlist = newSuperRegionBlock.getSuperRegionNames();
@@ -16,9 +29,6 @@ void mappers::SuperGroupMapper::init()
 		assimilationMap.insert(amap.begin(), amap.end());
 	});
 	registerRegex("[a-zA-Z0-9\\_]+", commonItems::ignoreItem);
-
-	parseFile("configurables/world_supergroups.txt");
-	clearRegisteredKeywords();
 }
 
 std::optional<std::string> mappers::SuperGroupMapper::getGroupForSuperRegion(const std::string& superRegionName) const

@@ -7,6 +7,20 @@
 mappers::TechGroupsMapper::TechGroupsMapper()
 {
 	Log(LogLevel::Info) << "Parsing technology groups.";
+	registerKeys();
+	parseFile("configurables/tech_groups.txt");
+	clearRegisteredKeywords();
+}
+
+mappers::TechGroupsMapper::TechGroupsMapper(std::istream& theStream)
+{
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
+}
+
+void mappers::TechGroupsMapper::registerKeys()
+{
 	registerRegex(commonItems::catchallRegex, [this](const std::string& techGroup, std::istream& theStream) {
 		const TechGroups techGroups(theStream);
 
@@ -22,9 +36,6 @@ mappers::TechGroupsMapper::TechGroupsMapper()
 			cultureWesternization[culture] = techGroups.getWesternization();
 		}
 	});
-
-	parseFile("configurables/tech_groups.txt");
-	clearRegisteredKeywords();
 }
 
 int mappers::TechGroupsMapper::getWesternizationFromTechGroup(const std::string& techGroupName) const
