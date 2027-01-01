@@ -95,7 +95,7 @@ country_event = {
         }
     }
     option = {
-		name = EVTOPTB350001
+		name = EVTOPTB350003
         THIS = { prestige = 25 }
         FROM = { prestige = -25 }
 		any_owned = {
@@ -2252,7 +2252,7 @@ country_event = {
 country_event = { 
 	id = 550030
 	title = EVTNAME550030
-	desc = EVTDESC5500030
+	desc = EVTDESC550030
 
 	trigger = { 
 		NOT = { tag = GUY }
