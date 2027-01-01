@@ -256,12 +256,14 @@ country_event = {
         war = no
         NOT = { war_exhaustion = 20 }
         2308 = {
+            empty = no
             OR = {
                 owner = { NOT = { truce_with = THIS } }
                 owned_by = THIS
             }
         }
         2305 = {
+            empty = no
             OR = {
                 owner = { NOT = { truce_with = THIS } }
                 owned_by = THIS
