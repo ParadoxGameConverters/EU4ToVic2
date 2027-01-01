@@ -86,7 +86,7 @@ link = { tag = SRB culture = sorbian }
 # sorbian
 
 #Other West Slavic
-link = { tag = POM culture = old_pommeranian } #Slavic Pomerania
+link = { tag = POM culture = oldpommeranian } #Slavic Pomerania
 
 #Czechoslovakian => Czechoslovakia
 link = { tag = CZE culture = czech } 
@@ -106,7 +106,7 @@ link = { tag = GRE culture = greek } #Greece
 link = { tag = GEO culture = georgian } #Georgia
 link = { tag = ARM culture = armenian } #Armenia
 link = { tag = ALN culture = alan } #Alania
-link = { tag = ASY culture = syriac } #Assyria
+link = { tag = ASY culture = assyrian } #Assyria
 link = { tag = COP culture = copts } # Coptia
 
 #Turkic
