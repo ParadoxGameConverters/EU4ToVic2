@@ -240,7 +240,7 @@ bool mappers::CountryMappings::attemptColonialReplacement(EU4::Country& country,
 	// target region
 	int vic2Capital = 0;
 	if (const auto& potentialVic2Capitals = provinceMapper.getVic2ProvinceNumbers(EU4Capital); !potentialVic2Capitals.empty())
-		vic2Capital = *potentialVic2Capitals.begin();
+		vic2Capital = potentialVic2Capitals.front();
 	std::string vic2Region;
 	if (const auto& v2Region = v2provinceRegionsMapper->getRegionForProvince(vic2Capital); v2Region)
 		vic2Region = *v2Region;

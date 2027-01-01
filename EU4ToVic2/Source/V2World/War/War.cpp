@@ -32,8 +32,8 @@ bool V2::War::loadWar(const EU4::War& eu4War,
 	details.targetTag = ifTargetTag.value_or("");
 
 	// we should map the target province to something, or reset it to zero if we cannot.
-	const auto& ifProvinceID = provinceMapper.getVic2ProvinceNumbers(details.targetProvinceID);
-	!ifProvinceID.empty() ? details.targetProvinceID = *ifProvinceID.begin() : details.targetProvinceID = 0;
+	const auto& targetProvinceIDs = provinceMapper.getVic2ProvinceNumbers(details.targetProvinceID);
+	details.targetProvinceID = targetProvinceIDs.empty() ? 0 : targetProvinceIDs.front();
 	return true;
 }
 

@@ -4,6 +4,7 @@
 #include "Parser.h"
 #include "ProvinceMappingsVersion.h"
 #include <set>
+#include <vector>
 
 class Configuration;
 namespace mappers
@@ -14,7 +15,8 @@ class ProvinceMapper: commonItems::parser
 	ProvinceMapper();
 	explicit ProvinceMapper(std::istream& mainStream, std::istream& colonialStream, const Configuration& testConfiguration);
 
-	[[nodiscard]] std::set<int> getVic2ProvinceNumbers(int eu4ProvinceNumber) const;
+	// Provinces come in order of the mapping link, the most important one (the best candidate for a capital) is first.
+	[[nodiscard]] std::vector<int> getVic2ProvinceNumbers(int eu4ProvinceNumber) const;
 	[[nodiscard]] std::set<int> getEU4ProvinceNumbers(int vic2ProvinceNumber) const;
 	[[nodiscard]] std::optional<std::string> getColonialRegionForProvince(int province) const;
 
@@ -25,7 +27,7 @@ class ProvinceMapper: commonItems::parser
 	void createMappings(const ProvinceMappingsVersion& provinceMappingsVersion);
 
 	std::map<int, std::set<int>> vic2ToEU4ProvinceMap;
-	std::map<int, std::set<int>> eu4ToVic2ProvinceMap;
+	std::map<int, std::vector<int>> eu4ToVic2ProvinceMap;
 	std::unique_ptr<EU4::ColonialRegions> colonialRegionsMapper;
 	std::map<GameVersion, ProvinceMappingsVersion> mappingVersions;
 };

@@ -87,13 +87,13 @@ void mappers::ProvinceMapper::createMappings(const ProvinceMappingsVersion& prov
 	}
 }
 
-std::set<int> mappers::ProvinceMapper::getVic2ProvinceNumbers(const int eu4ProvinceNumber) const
+std::vector<int> mappers::ProvinceMapper::getVic2ProvinceNumbers(const int eu4ProvinceNumber) const
 {
 	const auto& mapping = eu4ToVic2ProvinceMap.find(eu4ProvinceNumber);
 	if (mapping != eu4ToVic2ProvinceMap.end())
 		return mapping->second;
 	else
-		return std::set<int>();
+		return {};
 }
 
 std::set<int> mappers::ProvinceMapper::getEU4ProvinceNumbers(int vic2ProvinceNumber) const

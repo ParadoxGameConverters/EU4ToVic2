@@ -1,5 +1,6 @@
 #include "Configuration.h"
 #include "ProvinceMappings/ProvinceMapper.h"
+#include "gmock/gmock-matchers.h"
 #include "gtest/gtest.h"
 
 TEST(Mappers_ProvinceMapperTests, correctMappingVersionIsUsed)
@@ -23,8 +24,7 @@ TEST(Mappers_ProvinceMapperTests, correctMappingVersionIsUsed)
 	testConfiguration.setEU4Version(GameVersion("1.1.3"));
 	const mappers::ProvinceMapper mapper(input, colonialInput, testConfiguration);
 
-	std::set<int> expected = {3};
-	ASSERT_EQ(expected, mapper.getVic2ProvinceNumbers(1));
+	ASSERT_THAT(mapper.getVic2ProvinceNumbers(1), testing::ElementsAre(3));
 }
 
 TEST(Mappers_ProvinceMapperTests, canLookupVic2Provinces)
@@ -38,13 +38,9 @@ TEST(Mappers_ProvinceMapperTests, canLookupVic2Provinces)
 	const Configuration testConfiguration;
 	const mappers::ProvinceMapper mapper(input, colonialInput, testConfiguration);
 
-	ASSERT_EQ(2, mapper.getVic2ProvinceNumbers(1).size());
-	ASSERT_TRUE(mapper.getVic2ProvinceNumbers(1).contains(1));
-	ASSERT_TRUE(mapper.getVic2ProvinceNumbers(1).contains(2));
-
-	ASSERT_EQ(2, mapper.getVic2ProvinceNumbers(2).size());
-	ASSERT_TRUE(mapper.getVic2ProvinceNumbers(2).contains(1));
-	ASSERT_TRUE(mapper.getVic2ProvinceNumbers(2).contains(2));
+	ASSERT_THAT(mapper.getVic2ProvinceNumbers(1), testing::ElementsAre(2, 1)); // <- as ordered in the link
+	ASSERT_THAT(mapper.getVic2ProvinceNumbers(2), testing::ElementsAre(2, 1));
+	ASSERT_TRUE(mapper.getVic2ProvinceNumbers(3).empty());
 }
 
 TEST(Mappers_ProvinceMapperTests, canLookupEU4Provinces)
