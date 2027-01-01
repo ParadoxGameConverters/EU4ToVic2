@@ -133,7 +133,7 @@ country_event = {
 
 	trigger = { 
 		tag = AOT
-		is_year = 1900
+		year = 1900
 		any_core = { empty = yes }
 	}
 
@@ -156,7 +156,7 @@ country_event = {
 
 	trigger = { 
 		tag = ABO
-		is_year = 1900
+		year = 1900
 		any_core = { empty = yes }
 	}
 
