@@ -37,6 +37,9 @@ link = { name = "Greenland" key = 253 provinces = { 251 252 2636 } }
 # St. Thomas to Copenhagen
 link = { name = "St. Thomas" key = 372 provinces = { 2223 } }
 
+# Tranquebar to Copenhagen
+link = { name = "Danish India" key = 372 provinces = { 2591 } }
+
 ###### France ######
 
 # French Carribean / South America to La Roche
@@ -121,3 +124,11 @@ link = { name = "Finland" key = 345 provinces = { 336 337 338 342 346 } }
 
 # Egypt to Qina
 link = { name = "South Egypt" key = 1769 provinces = { 1767 1768 1766 1761 1771 1834 1836 1835 1833 1837 1806 1838 1840 1831 1830 1829 1849 1828 1827 } }
+
+# Zeyla to Qina
+link = { name = "Zeyla" key = 1769 provinces = { 1874 } }
+
+###### Persia ######
+
+# Bam, Zahedan, Jask and Chabahar to Kerman
+link = { name = "Persian Southeast" key = 1140 provinces = { 1143 1144 1145 1146 } }
