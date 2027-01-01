@@ -1535,13 +1535,20 @@ country_event = {
     mean_time_to_happen = { months = 6 }
 
     immediate = {
-        ALD_1718 = { secede_province = THIS add_core = ALD }
+        ALD_1718 = { add_core = ALD }
+        random_owned = { limit = { 1716 = { empty = yes } } 1716 = { secede_province = THIS } }
+        random_owned = { limit = { 1717 = { empty = yes } } 1717 = { secede_province = THIS } }
+        random_owned = { limit = { 1718 = { empty = yes } } 1718 = { secede_province = THIS } }
+        random_owned = { limit = { 1719 = { empty = yes } } 1719 = { secede_province = THIS } }
+        random_owned = { limit = { 1720 = { empty = yes } } 1720 = { secede_province = THIS } }
+        random_owned = { limit = { 1721 = { empty = yes } } 1721 = { secede_province = THIS } }
+        random_owned = { limit = { 1722 = { empty = yes } } 1722 = { secede_province = THIS } }
     }
 
     option = {
         name = "EVT37240OPTA"
         set_global_flag = mokrani_revolt
-        ALD_1718 = { secede_province = ALD any_pop = { literacy = -0.99 } }
+        any_owned = { limit = { region = ALD_1718 } secede_province = ALD any_pop = { literacy = -0.99 } }
         ALD = { civilized = no }
         FRA_1700 = { add_province_modifier = { name = nationalist_agitation duration = 365 } }
         ALD_1708 = { add_province_modifier = { name = nationalist_agitation duration = 365 } }

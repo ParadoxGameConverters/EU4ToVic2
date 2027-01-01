@@ -968,10 +968,22 @@ luderitz_expedition = {
         2084 = { secede_province = THIS change_province_name = "Lüderitzbucht" any_pop = { literacy = -0.99 } life_rating = 21 }
         2086 = { secede_province = THIS change_province_name = "Keetmanshoop" any_pop = { literacy = -0.99 } life_rating = 25 }
         2085 = { secede_province = THIS change_province_name = "Maltahöhe" any_pop = { literacy = -0.99 } life_rating = 25 }
-        2080 = { secede_province = THIS change_province_name = "Grootfontein" any_pop = { limit = { has_pop_religion = animist } literacy = -0.99 } life_rating = 21 }
-        2082 = { secede_province = THIS change_province_name = "Gobabis" any_pop = { limit = { has_pop_religion = animist } literacy = -0.99 } life_rating = 21 }
-        2079 = { secede_province = THIS change_province_name = "Swakopmund" any_pop = { limit = { has_pop_religion = animist } literacy = -0.99 } life_rating = 21 }
-        2078 = { secede_province = THIS change_province_name = "Windhoek" any_pop = { limit = { has_pop_religion = animist } literacy = -0.99 } life_rating = 25 }
+        random_owned = {
+            limit = { 2080 = { empty = yes } }
+            2080 = { secede_province = THIS change_province_name = "Grootfontein" any_pop = { limit = { has_pop_religion = animist } literacy = -0.99 } life_rating = 21 }
+        }
+        random_owned = {
+            limit = { 2082 = { empty = yes } }
+            2082 = { secede_province = THIS change_province_name = "Gobabis" any_pop = { limit = { has_pop_religion = animist } literacy = -0.99 } life_rating = 21 }
+        }
+        random_owned = {
+            limit = { 2079 = { empty = yes } }
+            2079 = { secede_province = THIS change_province_name = "Swakopmund" any_pop = { limit = { has_pop_religion = animist } literacy = -0.99 } life_rating = 21 }
+        }
+        random_owned = {
+            limit = { 2078 = { empty = yes } }
+            2078 = { secede_province = THIS change_province_name = "Windhoek" any_pop = { limit = { has_pop_religion = animist } literacy = -0.99 } life_rating = 25 }
+        }
     }
 
     ai_will_do = { factor = 1 }
@@ -1024,11 +1036,20 @@ claim_togoland = {
     effect = {
         prestige = 2
         treasury = -200000
-        1916 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
+        random_owned = {
+            limit = { 1916 = { empty = yes } }
+            1916 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
+        }
         1915 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
         1914 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
-        1917 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
-        1918 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
+        random_owned = {
+            limit = { 1917 = { empty = yes } }
+            1917 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
+        }
+        random_owned = {
+            limit = { 1918 = { empty = yes } }
+            1918 = { secede_province = THIS any_pop = { literacy = -0.99 } life_rating = 25 }
+        }
         random_owned = {
             limit = { owner = { is_culture_group = germanic } }
             owner = {
