@@ -819,10 +819,7 @@ void V2::World::importPotentialCountries()
 	std::ifstream v2CountriesInput;
 	std::vector<std::filesystem::path> countriesFiles;
 	if (theConfiguration.isHpmEnabled())
-	{
 		countriesFiles.emplace_back(theConfiguration.getVic2Path() / "common/countries.txt");
-		countriesFiles.emplace_back("configurables/HPM/common/countries.txt");
-	}
 	countriesFiles.emplace_back("blankMod/output/common/countries.txt");
 
 	for (const auto& countriesFile: countriesFiles)
@@ -2067,7 +2064,7 @@ void V2::World::modifyDefines() const
 	{
 		bool definesRemoved = std::filesystem::remove("output" / theConfiguration.getOutputName() / "common/defines.lua");
 		if (definesRemoved)
-			std::filesystem::copy_file("configurables/HPM/common/defines.lua", "output" / theConfiguration.getOutputName() / "common/defines.lua");
+			std::filesystem::copy_file(theConfiguration.getVic2Path() / "common/defines.lua", "output" / theConfiguration.getOutputName() / "common/defines.lua");
 		else
 			throw std::runtime_error("Could not replace defines.lua");
 	}
@@ -2205,12 +2202,10 @@ void V2::World::copyHpmFiles() const
 {
 	Log(LogLevel::Info) << "<- Copying HPM files";
 	const auto& hpm = theConfiguration.getVic2Path();
-	const std::filesystem::path configurables = "configurables/HPM";
 	const auto& out = "output" / theConfiguration.getOutputName();
 	const auto overwrite = std::filesystem::copy_options::overwrite_existing;
 
 	std::filesystem::copy(hpm / "map", out / "map", overwrite | std::filesystem::copy_options::recursive);
-	std::filesystem::copy_file(configurables / "map/default.map", out / "map/default.map", overwrite);
 	std::ofstream defaultMap(out / "map/default.map", std::ios_base::app);
 	defaultMap << "\ndefinitions = \"../mod/" << theConfiguration.getOutputName().string() << "/map/definition.csv\"\n";
 	defaultMap.close();
@@ -2225,29 +2220,26 @@ void V2::World::copyHpmFiles() const
 
 	// technologies & inventions
 	std::filesystem::remove_all(out / "technologies");
-	std::filesystem::copy(configurables / "technologies", out / "technologies");
+	std::filesystem::copy(hpm / "technologies", out / "technologies");
 	std::filesystem::copy(hpm / "inventions", out / "inventions", overwrite);
 	std::filesystem::copy(hpm / "gfx/pictures/tech", out / "gfx/pictures/tech", overwrite);
 
 	// events & decisions
 	overwriteFiles(hpm / "events", out / "events");
-	overwriteFiles(configurables / "events", out / "events");
 	overwriteFiles(hpm / "decisions", out / "decisions");
-	overwriteFiles(configurables / "decisions", out / "decisions");
+	std::filesystem::copy(hpm / "gfx/pictures/events", out / "gfx/pictures/events", overwrite);
+	std::filesystem::copy(hpm / "gfx/pictures/decisions", out / "gfx/pictures/decisions", overwrite);
 
 	// common
 	std::filesystem::copy_file(hpm / "common/cb_types.txt", out / "common/cb_types.txt", overwrite);
 	std::filesystem::copy_file(hpm / "common/rebel_types.txt", out / "common/rebel_types.txt", overwrite);
 	addMissingFiles(hpm / "common", out / "common");
-	overwriteFiles(configurables / "common/countries", out / "common/countries");
 
 	std::filesystem::copy(hpm / "battleplans", out / "battleplans", overwrite);
 	std::filesystem::copy(hpm / "poptypes", out / "poptypes", overwrite);
 	std::filesystem::copy(hpm / "units", out / "units", overwrite);
 
 	addMissingFiles(hpm / "news", out / "news");
-	overwriteFiles(configurables / "gfx/flags", out / "gfx/flags");
-	overwriteFiles(configurables / "localisation", out / "localisation");
 
 	// flag for vic2tohoi4
 	std::ofstream flagFile(out / "hybridization.txt");

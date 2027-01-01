@@ -8,7 +8,7 @@ mappers::DeadDefinitionMapper::DeadDefinitionMapper()
 	registerKeys();
 	if (theConfiguration.isHpmEnabled())
 	{
-		parseFile("configurables/HPM/dead_definitions.txt");
+		parseFile("configurables/hpm_dead_definitions.txt");
 	}
 	parseFile("configurables/dead_definitions.txt");
 	clearRegisteredKeywords();

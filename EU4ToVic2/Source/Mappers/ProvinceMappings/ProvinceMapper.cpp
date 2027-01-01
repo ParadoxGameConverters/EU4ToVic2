@@ -17,7 +17,7 @@ mappers::ProvinceMapper::ProvinceMapper(): colonialRegionsMapper(std::make_uniqu
 	if (theConfiguration.isVN())
 		parseFile("configurables/vn_province_mappings.txt");
 	else if (theConfiguration.isHpmEnabled())
-		parseFile("configurables/HPM/province_mappings.txt");
+		parseFile("configurables/hpm_province_mappings.txt");
 	else
 		parseFile("configurables/province_mappings.txt");
 	clearRegisteredKeywords();

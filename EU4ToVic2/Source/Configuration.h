@@ -85,7 +85,6 @@ class Configuration: commonItems::parser
 	void setHybridMod(HYBRIDMOD theMod) { hybridMod = theMod; }
 	void setEurocentrism(EUROCENTRISM centrism) { euroCentric = centrism; }
 	void setVN() { vn = true; }
-	void verifyHPMInstallPath(bool (*DoesFolderExist)(const std::filesystem::path& path2));
 	void swapInstallationPathToHPM();
 
 	[[nodiscard]] auto getPopShaping() const { return popShaping; }
@@ -103,7 +102,6 @@ class Configuration: commonItems::parser
 	[[nodiscard]] auto getAfricaReset() const { return africaReset; }
 	[[nodiscard]] bool isHpmEnabled() const { return hybridMod == HYBRIDMOD::HPM; }
 	[[nodiscard]] bool isVN() const { return vn; }
-	[[nodiscard]] bool isHPMVerified() const { return HPMverified; }
 
 	[[nodiscard]] const auto& getEU4SaveGamePath() const { return EU4SaveGamePath; }
 	[[nodiscard]] const auto& getEU4Path() const { return EU4Path; }
@@ -160,7 +158,6 @@ class Configuration: commonItems::parser
 	std::filesystem::path actualName;			// Not normalized like outputName
 	Mods mods;
 	bool vn = false; // Voltaire's nightmare global flag
-	bool HPMverified = false;
 };
 
 extern Configuration theConfiguration;

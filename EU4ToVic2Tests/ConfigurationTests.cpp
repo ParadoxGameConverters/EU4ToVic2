@@ -29,10 +29,6 @@ bool fakeDoesFolderExist(const std::filesystem::path& folder)
 	{
 		return true;
 	}
-	else if (folder == "C:\\Vic2Path/mod/HPM")
-	{
-		return true;
-	}
 	else
 	{
 		return false;
@@ -229,7 +225,7 @@ TEST(EU4ToVic2_ConfigurationTests, Vic2PathCanBeSet)
 }
 
 
-TEST(EU4ToVic2_ConfigurationTests, Vic2PathCanPointToHpm)
+TEST(EU4ToVic2_ConfigurationTests, Vic2PathPointsToBundledHpm)
 {
 	Configuration testConfiguration;
 	std::stringstream input;
@@ -238,7 +234,8 @@ TEST(EU4ToVic2_ConfigurationTests, Vic2PathCanPointToHpm)
 	commonItems::ConverterVersion converterVersion;
 	testConfiguration.instantiate(input, converterVersion, fakeDoesFolderExist, fakeDoesFileExist);
 
-	ASSERT_EQ("C:\\Vic2Path/mod/HPM", testConfiguration.getVic2Path());
+	ASSERT_EQ("configurables/HPM", testConfiguration.getVic2Path());
+	ASSERT_EQ("C:\\Vic2Path", testConfiguration.getVanillaVic2Path());
 }
 
 
