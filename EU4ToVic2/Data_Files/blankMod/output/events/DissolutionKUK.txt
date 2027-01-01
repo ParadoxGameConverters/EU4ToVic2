@@ -52,7 +52,7 @@ country_event = { #Uniting of Somalia
 					owner = {
 						in_sphere = THIS
 					}
-					is_empty = yes
+					empty = yes
 				}
 			}
 		}
@@ -68,7 +68,7 @@ country_event = { #Uniting of Somalia
 	}
 	option = {
 		name = EVTOPTA452007
-		any_core = {
+		all_core = {
 			add_core = SOM
 			remove_core = THIS
 		}
@@ -202,69 +202,69 @@ country_event = { #The Slavic Union
 	option = {
 		name = "So may it be."
 		RUS = {
-			any_core = {
+			all_core = {
 				limit = { NOT = { owned_by = RUS } }
 				add_core = SLA
 				remove_core = RUS
 			}
 		}
 		BYE = {
-			any_core = {
+			all_core = {
 				limit = { NOT = { owned_by = BYE } }
 				add_core = SLA
 				remove_core = BYE
 			}
 		}
 		UKR = {
-			any_core = {
+			all_core = {
 				limit = { NOT = { owned_by = UKR } }
 				add_core = SLA
 				remove_core = UKR
 			}
 		}
 		CZH = {
-			any_core = {
+			all_core = {
 				limit = { NOT = { owned_by = CZH } }
 				add_core = SLA
 				remove_core = CZH
 			}
 		}
 		BOH = {
-			any_core = {
+			all_core = {
 				limit = { NOT = { owned_by = BOH } }
 				add_core = SLA
 				remove_core = BOH
 			}
 		}
 		SLV = {
-			any_core = {
+			all_core = {
 				limit = { NOT = { owned_by = SLV } }
 				add_core = SLA
 				remove_core = SLV
 			}
 		}
 		POL = {
-			any_core = {
+			all_core = {
 				limit = { NOT = { owned_by = POL } }
 				add_core = SLA
 				remove_core = POL
 			}
 		}
 		PLC = {
-			any_core = {
+			all_core = {
 				limit = { NOT = { owned_by = PLC is_core = LIT } }
 				add_core = SLA
 				remove_core = PLC
 			}
 		}
 		LIT = {
-			any_core = {
+			all_core = {
 				limit = { NOT = { owned_by = PLC } }
 				remove_core = PLC
 			}
 		}
 		CPL = {
-			any_core = {
+			all_core = {
 				limit = { NOT = { owned_by = CPL } }
 				add_core = SLA
 				remove_core = CPL
@@ -297,7 +297,7 @@ country_event = { #The Turkish Question
 	option = {
 		name = "So may it be."
 		TUR = {
-			any_core = {
+			all_core = {
 				limit = { NOT = { owned_by = TUR } }
 				add_core = THIS
 				remove_core = TUR
@@ -551,7 +551,7 @@ country_event = { #PLC destroyed
 			militancy = 2
 		}
 		PLC = {
-			any_core = {
+			all_core = {
 				limit = {
 					NOT = { owned_by = POL }
 					NOT = { owned_by = LIT }
@@ -592,7 +592,7 @@ country_event = { #Austria-Hungary destroyed
 			militancy = 2
 		}
 		KUK = {
-			any_core = {
+			all_core = {
 				limit = {
 					NOT = { owned_by = AUS }
 					NOT = { owned_by = HUN }
@@ -600,7 +600,7 @@ country_event = { #Austria-Hungary destroyed
 				add_core = DNB
 			}
 		}
-		KUK = { any_core = { remove_core = KUK } }
+		KUK = { all_core = { remove_core = KUK } }
 		change_tag = DNB
 	}
 }

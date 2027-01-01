@@ -38,9 +38,12 @@ country_event = {
 			state_scope = { change_region_name = "Poznan" }
 		}
 		# Oder-Neiﬂe Linie
-		681 = { secede_province = THIS }
 		549 = {
 			owner = { # Who owns Berlin?
+				any_owned = {
+					limit = { province_id = 681 }
+					secede_province = THIS
+				}
 				country_event = 5000110
 			}
 		}
@@ -56,10 +59,19 @@ country_event = {
 	
 	option = {
 		name = STRING_OK
-		547 = { secede_province = THIS }
-		548 = { secede_province = THIS }
-		545 = { secede_province = THIS }
-		544 = { secede_province = THIS }
+		FROM = {
+			any_owned = {
+				limit = {
+					OR = {
+						province_id = 547
+						province_id = 548
+						province_id = 545
+						province_id = 544
+					}
+				}
+				secede_province = THIS
+			}
+		}
 	}
 }
 country_event = {
@@ -248,9 +260,18 @@ country_event = {
 	
 	option = {
 		name = EVTOPTA5000114
-		695 = { secede_province = THIS }
-		697 = { secede_province = THIS }
-		698 = { secede_province = THIS }
+		FROM = {
+			any_owned = {
+				limit = {
+					OR = {
+						province_id = 695
+						province_id = 697
+						province_id = 698
+					}
+				}
+				secede_province = THIS
+			}
+		}
 	}
 }
 country_event = { # Give Memel to Lithuania
@@ -294,8 +315,9 @@ country_event = { # Give Memel to Lithuania
 		#	state_scope = { change_region_name = "Kaliningrad" }
 		#}
 		#697 = { change_province_name = "Gusev" } # Gumbinnen
-		698 = { # Memel
-			change_province_name = "Klaipeda"
+		698 = { change_province_name = "Klaipeda" } # Memel
+		any_owned = {
+			limit = { province_id = 698 }
 			secede_province = LIT
 		}
 	}
