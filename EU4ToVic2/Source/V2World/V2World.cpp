@@ -487,8 +487,8 @@ void V2::World::addAcceptedCultures(const EU4::Regions& eu4Regions)
 
 		// finally, for colonial nations, we need to ensure their overlord's mutated culture is accepted, to ease
 		// cases where minority expulsion created monstrosities.
-		if (!country->getColonyOverlord().empty() && !acceptOverlordCulture(*country, acceptedCultures, eu4Regions))
-			continue;
+		if (!country->getColonyOverlord().empty())
+			acceptOverlordCulture(*country, acceptedCultures, eu4Regions);
 
 		country->setAcceptedCultures(acceptedCultures);
 	}
@@ -545,18 +545,18 @@ std::set<std::string> V2::World::getRelevantCultures(const Country& country,
 	return relevantCultures;
 }
 
-bool V2::World::acceptOverlordCulture(const Country& colony, std::set<std::string>& acceptedCultures, const EU4::Regions& eu4Regions) const
+void V2::World::acceptOverlordCulture(const Country& colony, std::set<std::string>& acceptedCultures, const EU4::Regions& eu4Regions) const
 {
 	const auto& overlordItr = countries.find(colony.getColonyOverlord());
 	if (overlordItr == countries.end())
 	{
 		Log(LogLevel::Warning) << colony.getTag() << " has an invalid overlord: " << colony.getColonyOverlord(); // huh
-		return false;
+		return;
 	}
 	const auto& overlordSource = overlordItr->second->getSourceCountry();
 	const auto& colonySource = colony.getSourceCountry();
 	if (!overlordSource || !colonySource)
-		return false;
+		return;
 
 	const auto& overlordMutatedCulture = cultureMapper.cultureMatch(eu4Regions,
 		 overlordSource->getPrimaryCulture(),
@@ -565,7 +565,6 @@ bool V2::World::acceptOverlordCulture(const Country& colony, std::set<std::strin
 		 colonySource->getTag());
 	if (overlordMutatedCulture && colony.getPrimaryCulture() != *overlordMutatedCulture)
 		acceptedCultures.insert(*overlordMutatedCulture);
-	return true;
 }
 
 void V2::World::modifyPrimaryAndAcceptedCultures()

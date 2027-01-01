@@ -177,7 +177,7 @@ class World
 	[[nodiscard]] std::set<std::string> getRelevantCultures(const Country& country,
 		 const std::map<std::string, long>& census,
 		 const mappers::CultureGroup& cultureGroup) const;
-	bool acceptOverlordCulture(const Country& colony, std::set<std::string>& acceptedCultures, const EU4::Regions& eu4Regions) const;
+	void acceptOverlordCulture(const Country& colony, std::set<std::string>& acceptedCultures, const EU4::Regions& eu4Regions) const;
 	void addReligionCulture();
 	void convertCountryFlags();
 	void updateDeadNations();
