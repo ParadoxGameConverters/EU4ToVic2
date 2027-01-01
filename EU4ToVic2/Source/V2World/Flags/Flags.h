@@ -38,7 +38,12 @@ class Flags
 	void copyFlags() const;
 	void createCustomFlags() const;
 	void createColonialFlags() const;
-	static void verifyFlagExists(const std::filesystem::path& flagPath, const std::string& V2Tag);
+	[[nodiscard]] bool createFlagWithOverlord(const std::string& V2Tag,
+		 const std::string& overlord,
+		 const std::filesystem::path& colonialFlagPath,
+		 const std::string& suffix) const;
+	static bool copyFlag(const std::filesystem::path& sourceFlagPath, const std::string& V2Tag, const std::string& suffix);
+	static void copyDefaultFlag(const std::string& V2Tag, const std::string& suffix);
 	[[nodiscard]] static std::filesystem::path getOutputFlagPath(const std::string& V2Tag, const std::string& suffix);
 
 	std::set<std::string> usableFlagTags;

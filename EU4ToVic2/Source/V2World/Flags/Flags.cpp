@@ -368,23 +368,49 @@ void V2::Flags::createCustomFlags() const
 			const auto& suffix = flagFileSuffixes[i];
 			const auto sourceEmblemPath = baseFlagFolder / "CustomEmblems" / (std::to_string(emblem) + suffix);
 			const auto sourceFlagPath = baseFlagFolder / "CustomBases" / (baseFlagStr + ".tga");
-			verifyFlagExists(sourceFlagPath, V2Tag);
-			verifyFlagExists(sourceEmblemPath, V2Tag);
-
-			createCustomFlag(flagColorMapper.getFlagColorByIndex(r).value_or(commonItems::Color()),
+			const auto flagCreated = createCustomFlag(flagColorMapper.getFlagColorByIndex(r).value_or(commonItems::Color()),
 				 flagColorMapper.getFlagColorByIndex(g).value_or(commonItems::Color()),
 				 flagColorMapper.getFlagColorByIndex(b).value_or(commonItems::Color()),
 				 sourceEmblemPath,
 				 sourceFlagPath,
 				 getOutputFlagPath(V2Tag, suffix));
+			if (!flagCreated)
+				copyDefaultFlag(V2Tag, suffix);
 		}
 	}
 }
 
-void V2::Flags::verifyFlagExists(const std::filesystem::path& flagPath, const std::string& V2Tag)
+bool V2::Flags::createFlagWithOverlord(const std::string& V2Tag,
+	 const std::string& overlord,
+	 const std::filesystem::path& colonialFlagPath,
+	 const std::string& suffix) const
 {
-	if (!commonItems::DoesFileExist(flagPath))
-		throw std::runtime_error("Could not find " + flagPath.string() + " for " + V2Tag);
+	const auto& overlordFlag = tagMap.find(overlord);
+	if (overlordFlag == tagMap.end())
+	{
+		Log(LogLevel::Warning) << "No flag exists for " << V2Tag << "'s overlord " << overlord << ".";
+		return false;
+	}
+	const auto overlordFlagPath = std::filesystem::path("flags") / (overlordFlag->second + ".tga");
+	return createColonialFlag(overlordFlagPath, colonialFlagPath, getOutputFlagPath(V2Tag, suffix));
+}
+
+bool V2::Flags::copyFlag(const std::filesystem::path& sourceFlagPath, const std::string& V2Tag, const std::string& suffix)
+{
+	if (!commonItems::DoesFileExist(sourceFlagPath))
+	{
+		Log(LogLevel::Warning) << "Could not find " << sourceFlagPath.string() << " for " << V2Tag << ".";
+		return false;
+	}
+	std::filesystem::copy_file(sourceFlagPath, getOutputFlagPath(V2Tag, suffix), std::filesystem::copy_options::overwrite_existing);
+	return true;
+}
+
+void V2::Flags::copyDefaultFlag(const std::string& V2Tag, const std::string& suffix)
+{
+	// Countries with custom flags may already have an ordinary one, and that one is better than the default.
+	if (!commonItems::DoesFileExist(getOutputFlagPath(V2Tag, suffix)))
+		copyFlag(std::filesystem::path("flags") / ("AAA" + suffix), V2Tag, suffix);
 }
 
 std::filesystem::path V2::Flags::getOutputFlagPath(const std::string& V2Tag, const std::string& suffix)
@@ -414,25 +440,13 @@ void V2::Flags::createColonialFlags() const
 		for (auto i = 0; i < 5; i++)
 		{
 			const auto& suffix = flagFileSuffixes[i];
-			const std::filesystem::path folderPath = "flags";
-			const auto sourceFlagPath = folderPath / (baseFlag + suffix);
-			verifyFlagExists(sourceFlagPath, V2Tag);
+			const auto sourceFlagPath = std::filesystem::path("flags") / (baseFlag + suffix);
+			const auto needsOverlordFlag = (i == 0 || i == 3) && !UniqueColonialFlags.contains(baseFlag); // monarchy or vanilla
 
-			if ((i == 0 || i == 3) // monarchy or vanilla
-				 && !UniqueColonialFlags.contains(baseFlag))
-			{
-				const auto& overlordFlag = tagMap.find(overlord);
-				if (overlordFlag == tagMap.end())
-					throw std::runtime_error("No flag exists for " + V2Tag + "'s overlord " + overlord + ". Cannot create colony flag.");
-
-				const auto overlordFlagPath = folderPath / (overlordFlag->second + ".tga");
-				verifyFlagExists(overlordFlagPath, V2Tag);
-				createColonialFlag(overlordFlagPath, sourceFlagPath, getOutputFlagPath(V2Tag, suffix));
-			}
-			else
-			{
-				std::filesystem::copy_file(sourceFlagPath, getOutputFlagPath(V2Tag, suffix), std::filesystem::copy_options::overwrite_existing);
-			}
+			if (needsOverlordFlag && createFlagWithOverlord(V2Tag, overlord, sourceFlagPath, suffix))
+				continue;
+			if (!copyFlag(sourceFlagPath, V2Tag, suffix))
+				copyDefaultFlag(V2Tag, suffix);
 		}
 	}
 }

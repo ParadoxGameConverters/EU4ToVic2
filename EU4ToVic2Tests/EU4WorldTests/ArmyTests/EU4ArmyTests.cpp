@@ -77,17 +77,25 @@ TEST(EU4World_EU4ArmyTests, shipsCanBeResolved)
 	ASSERT_EQ(24, navy.getTotalTypeStrength("transport"));	// one transport worth 24, not 4.
 }
 
-TEST(EU4World_EU4ArmyTests, resolvingUnknownUnitTypesThrowsException)
+TEST(EU4World_EU4ArmyTests, unknownUnitTypesAreIgnored)
 {
-	const mappers::UnitTypeMapper unitTypeMapper;
+	mappers::UnitTypeMapper unitTypeMapper;
+	std::stringstream unitInput;
+	unitInput << "type = heavy_ship\nmaneuver = 60\n";
+	unitTypeMapper.loadUnitType("the-manowar", unitInput);
 
 	std::stringstream input;
 	input << "name = \"1st Fleet\"\n";
 	input << "location = 11\n";
 	input << "ship = {name = \"Dulecha\" home = 1211 type = \"the-manowar\"}\n";
 	input << "ship = {name = \"Koneba\" home = 1211 type = \"the-manowar\"}\n";
-	input << "ship = {name = \"Dallol\" home = 1211 type = \"the-transport\"}\n";
+	input << "ship = {name = \"Dallol\" home = 1211 type = \"the-unknown\"}\n";
 	auto navy = EU4::EU4Army(input, "navy");
 
-	ASSERT_THROW(navy.resolveRegimentTypes(unitTypeMapper), std::runtime_error);
+	navy.resolveRegimentTypes(unitTypeMapper);
+
+	ASSERT_EQ(2, navy.getRegiments().size());
+	ASSERT_EQ("Dulecha", navy.getRegiments()[0].getName());
+	ASSERT_EQ("Koneba", navy.getRegiments()[1].getName());
+	ASSERT_EQ(120, navy.getTotalTypeStrength("heavy_ship"));
 }

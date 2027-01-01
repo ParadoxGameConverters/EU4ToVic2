@@ -435,6 +435,20 @@ TEST(V2World_ProvinceTests, buildingsAffectPopTypes)
 	ASSERT_EQ(expected, popSizes(*province));
 }
 
+TEST(V2World_ProvinceTests, bestBuildingOfAllSourcesCounts)
+{
+	const auto province = prepProvince(1);
+	province->addVanillaPop(std::make_shared<V2::Pop>("farmers", 10000, "vanilla_culture", "vanilla_religion"));
+	convertProvince(*province, {prepEU4Province(1, "buildings = { workshop = yes }"), prepEU4Province(2, "buildings = { counting_house = yes }")});
+	V2::Country owner;
+	owner.setCivilized(true);
+	owner.addProvince(province);
+
+	owner.setupPops(1, V2::CIV_ALGORITHM::newer, prepProvinceMapper(), prepPopShaping());
+
+	ASSERT_EQ(1400, popSizes(*province).at("artisans"));
+}
+
 TEST(V2World_ProvinceTests, factoriesBringCraftsmenClerksAndCapitalistsToCivilizedOwners)
 {
 	std::stringstream factoryInput;

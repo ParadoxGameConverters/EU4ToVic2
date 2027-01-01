@@ -562,10 +562,12 @@ V2::Province::pop_points V2::Province::getPopPoints_1(const Demographic& demogra
 
 int V2::Province::getBuildingLevel(const std::vector<std::pair<std::string, int>>& buildingLevels) const
 {
+	// Several EU4 provinces can contribute buildings of the same kind, the best one counts.
+	auto bestLevel = 0;
 	for (const auto& [building, level]: buildingLevels)
 		if (importedBuildings.contains(building))
-			return level;
-	return 0;
+			bestLevel = std::max(bestLevel, level);
+	return bestLevel;
 }
 
 void V2::Province::applyIdeas(pop_points& pts) const
