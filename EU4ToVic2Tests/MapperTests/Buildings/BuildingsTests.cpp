@@ -23,3 +23,13 @@ TEST(Mappers_BuildingsTests, buildingIsReturned)
 	ASSERT_NEAR(100, theBuildings.getBuilding("testBuilding")->getCost(), 0.001);
 	ASSERT_NEAR(200, theBuildings.getBuilding("testBuilding2")->getCost(), 0.001);
 }
+
+TEST(Mappers_BuildingsTests, laterDefinitionsOverrideEarlierOnes)
+{
+	std::stringstream input;
+	input << "testBuilding = { cost = 100 }\n";
+	input << "testBuilding = { cost = 200 }\n";
+	const mappers::Buildings theBuildings(input);
+
+	ASSERT_NEAR(200, theBuildings.getBuilding("testBuilding")->getCost(), 0.001);
+}

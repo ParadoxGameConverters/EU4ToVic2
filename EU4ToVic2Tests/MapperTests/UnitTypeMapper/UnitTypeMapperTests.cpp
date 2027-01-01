@@ -53,3 +53,16 @@ TEST(Mappers_UnitTypeMapperTests, TransportUnitTypeIsSetTo24Strength)
 	const auto unitType = unitTypeMapper.getUnitTypeForRegimentTypeName("some-transport");
 	ASSERT_EQ(24, unitType->getStrength());
 }
+
+TEST(Mappers_UnitTypeMapperTests, laterDefinitionsOverrideEarlierOnes)
+{
+	mappers::UnitTypeMapper unitTypeMapper;
+	std::stringstream input;
+	input << "type = infantry\n";
+	unitTypeMapper.loadUnitType("some-unit", input);
+	std::stringstream input2;
+	input2 << "type = cavalry\n";
+	unitTypeMapper.loadUnitType("some-unit", input2);
+
+	ASSERT_EQ("cavalry", unitTypeMapper.getUnitTypeForRegimentTypeName("some-unit")->getCategory());
+}

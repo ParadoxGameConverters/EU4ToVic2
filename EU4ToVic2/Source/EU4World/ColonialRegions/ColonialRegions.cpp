@@ -35,7 +35,7 @@ void EU4::ColonialRegions::registerKeys()
 	registerRegex(R"(colonial_\w+)", [this](const std::string& regionName, std::istream& theStream) {
 		const ColonialRegion newRegion(theStream);
 		for (const auto& provinceID: newRegion.getProvinces())
-			provinceToColonialRegions.insert(std::make_pair(provinceID, regionName));
+			provinceToColonialRegions.insert_or_assign(provinceID, regionName); // Mods override vanilla.
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

@@ -38,3 +38,14 @@ TEST(EU4World_ColonialRegionsTests, provincesCanBeMisMatched)
 
 	ASSERT_EQ(std::nullopt, regions.getColonialRegionForProvince(4));
 }
+
+TEST(EU4World_ColonialRegionsTests, laterDefinitionsOverrideEarlierOnes)
+{
+	std::stringstream input;
+	input << "colonial_alaska = { provinces = { 1 2 } }\n";
+	input << "colonial_canada = { provinces = { 2 3 } }\n";
+	const EU4::ColonialRegions colonialRegions(input);
+
+	ASSERT_EQ("colonial_alaska", *colonialRegions.getColonialRegionForProvince(1));
+	ASSERT_EQ("colonial_canada", *colonialRegions.getColonialRegionForProvince(2));
+}
