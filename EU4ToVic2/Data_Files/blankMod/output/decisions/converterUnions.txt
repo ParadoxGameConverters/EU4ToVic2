@@ -2022,9 +2022,11 @@ political_decisions = {
 			prestige = 5
 			IDO = {
 				all_core = {
-					owned_by = THIS
-					owner = { in_sphere = THIS }
-					owner = { capital_scope = { NOT = { is_core = IDO } } }
+					OR = {
+						owned_by = THIS
+						owner = { in_sphere = THIS }
+						owner = { capital_scope = { NOT = { is_core = IDO } } }
+					}
 				}
 			}
 		}

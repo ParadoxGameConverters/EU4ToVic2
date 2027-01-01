@@ -1962,8 +1962,10 @@ country_event = {
 		NOT = { exists = YNN }
 		NOT = { number_of_states = 6 }
 		capital_scope = {
-			region = CHI_1601 #Yunnan
-			region = CHI_1505 #Guizhou
+			OR = {
+				region = CHI_1601 #Yunnan
+				region = CHI_1505 #Guizhou
+			}
 		}
 		OR = {
 			primary_culture = manchu
