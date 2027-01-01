@@ -111,6 +111,8 @@
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\Pops\CustomPopShaping.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\Pops\PopInstance.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\Pops\PopMapper.cpp" />
+    <ClCompile Include="..\EU4ToVic2\Source\Mappers\Pops\PopShapingRegion.cpp" />
+    <ClCompile Include="..\EU4ToVic2\Source\Mappers\Pops\PopShapingRegions.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\Pops\PopTypes.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\PortProvinces\PortProvinces.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\ProvinceDetails\ProvinceDetailsMapper.cpp" />
@@ -302,6 +304,8 @@
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\Pops\CustomPopShaping.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\Pops\PopInstance.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\Pops\PopMapper.h" />
+    <ClInclude Include="..\EU4ToVic2\Source\Mappers\Pops\PopShapingRegion.h" />
+    <ClInclude Include="..\EU4ToVic2\Source\Mappers\Pops\PopShapingRegions.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\Pops\PopTypes.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\PortProvinces\PortProvinces.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\ProvinceDetails\ProvinceDetailsMapper.h" />

@@ -176,6 +176,6 @@ void V2::Country::outputOOB(std::ostream& output)
 	output << "#Armies\n";
 	for (const auto& army: armies)
 	{
-		output << army;
+		output << *army;
 	}
 }

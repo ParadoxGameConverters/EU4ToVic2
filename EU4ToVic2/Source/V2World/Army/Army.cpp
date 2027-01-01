@@ -193,8 +193,7 @@ V2::AddRegimentToArmyResult V2::Army::addRegimentToArmy(const REGIMENTTYPE chose
 		return AddRegimentToArmyResult::retry;
 	}
 
-	// Old-style V2 province pointer. TO DO: Replace this with smart pointers.
-	std::shared_ptr<Province> homeProvince = nullptr;
+	std::shared_ptr<Province> homeProvince;
 
 	if (isNavy)
 	{
@@ -219,12 +218,12 @@ V2::AddRegimentToArmyResult V2::Army::addRegimentToArmy(const REGIMENTTYPE chose
 		{
 			for (const auto& sortedCandidate: sortedHomeCandidates)
 			{
-				homeProvince = sortedCandidate;
 				// Check owner!
-				if (homeProvince->getOwner() != tag)
-					homeProvince = nullptr;
-				if (homeProvince)
+				if (sortedCandidate->getOwner() == tag)
+				{
+					homeProvince = sortedCandidate;
 					break;
+				}
 			}
 		}
 		if (!homeProvince)

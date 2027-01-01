@@ -179,7 +179,7 @@ class Country
 	std::set<std::string> inventions;
 	std::map<REGIMENTTYPE, int> unitNameCount;
 	std::map<REGIMENTTYPE, double> countryRemainders;
-	std::vector<Army> armies;
+	std::vector<std::shared_ptr<Army>> armies;
 	CountryDetails details;
 	Localisation localisation;
 	EU4::NationalSymbol nationalColors;
@@ -200,7 +200,7 @@ class Country
 	void buildCanals();
 	void oldCivConversionMethod();
 	void newCivConversionMethod(double topTech, int topInstitutions, const mappers::TechGroupsMapper& techGroupsMapper);
-	Army* getArmyForRemainder(REGIMENTTYPE chosenType);
+	[[nodiscard]] std::shared_ptr<Army> getArmyForRemainder(REGIMENTTYPE chosenType) const;
 };
 } // namespace V2
 

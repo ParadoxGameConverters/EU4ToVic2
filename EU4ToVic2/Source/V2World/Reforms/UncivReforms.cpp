@@ -2,9 +2,9 @@
 #include "../Country/Country.h"
 #include "../Province/Province.h"
 
-V2::UncivReforms::UncivReforms(const int westernizationProgress, const double milFocus, const double socioEcoFocus, Country* country, bool hpm)
+V2::UncivReforms::UncivReforms(const int westernizationProgress, const double milFocus, const double socioEcoFocus, Country& country, bool hpm)
 {
-	int westernizationCost[16];
+	std::array<int, 16> westernizationCost = {};
 	westernizationCost[0] = 15;
 	westernizationCost[1] = 15;
 	westernizationCost[2] = 15;
@@ -125,19 +125,19 @@ V2::UncivReforms::UncivReforms(const int westernizationProgress, const double mi
 	// Implement special effects from reforms
 	if (reforms[5] == true)
 	{
-		country->addRailroadtoCapitalState();
+		country.addRailroadtoCapitalState();
 	}
 
 	if (reforms[9] == true)
 	{
-		country->addTech("flintlock_rifles");
+		country.addTech("flintlock_rifles");
 	}
 
 	if (reforms[10] == true)
 	{
-		country->addTech("post_napoleonic_thought");
-		auto provinces = country->getProvinces();
-		auto provItr = provinces.find(country->getCapital());
+		country.addTech("post_napoleonic_thought");
+		auto provinces = country.getProvinces();
+		auto provItr = provinces.find(country.getCapital());
 		if (provItr != provinces.end())
 		{
 			provItr->second->setFortLevel(2);
@@ -146,12 +146,12 @@ V2::UncivReforms::UncivReforms(const int westernizationProgress, const double mi
 
 	if (reforms[11] == true)
 	{
-		country->addTech("military_staff_system");
+		country.addTech("military_staff_system");
 	}
 
 	if (reforms[15] == true)
 	{
-		country->addTech("post_nelsonian_thought");
+		country.addTech("post_nelsonian_thought");
 	}
 }
 

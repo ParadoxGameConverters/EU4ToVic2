@@ -479,7 +479,7 @@ std::optional<std::pair<int, std::vector<std::shared_ptr<V2::Pop>>>> V2::Provinc
 }
 
 void V2::Province::doCreatePops(double popWeightRatio,
-	 Country* _owner,
+	 const Country& _owner,
 	 CIV_ALGORITHM popConversionAlgorithm,
 	 const mappers::ProvinceMapper& provinceMapper,
 	 const mappers::CustomPopShaping& popShapeTypes)
@@ -545,7 +545,7 @@ void V2::Province::doCreatePops(double popWeightRatio,
 	combinePops();
 }
 
-V2::Province::pop_points V2::Province::getPopPoints_1(const Demographic& demographic, const double newPopulation, const Country* _owner) const
+V2::Province::pop_points V2::Province::getPopPoints_1(const Demographic& demographic, const double newPopulation, const Country& _owner) const
 {
 	pop_points pts;
 
@@ -696,9 +696,9 @@ V2::Province::pop_points V2::Province::getPopPoints_1(const Demographic& demogra
 
 	if (!factories.empty())
 	{
-		const auto capsPerFactory = 40 + static_cast<double>(_owner->getNumFactories()) * 2;
+		const auto capsPerFactory = 40 + static_cast<double>(_owner.getNumFactories()) * 2;
 		const auto actualCapitalists =
-			 static_cast<double>(factories.size()) * static_cast<double>(_owner->getNumFactories()) * capsPerFactory * demographic.upperRatio;
+			 static_cast<double>(factories.size()) * static_cast<double>(_owner.getNumFactories()) * capsPerFactory * demographic.upperRatio;
 		pts.capitalists += 10000 * actualCapitalists / (demographic.upperRatio * newPopulation);
 
 		const auto actualClerks = 181 * static_cast<double>(factories.size()) * demographic.middleRatio;
@@ -710,7 +710,7 @@ V2::Province::pop_points V2::Province::getPopPoints_1(const Demographic& demogra
 	return pts;
 }
 
-V2::Province::pop_points V2::Province::getPopPoints_2(const Demographic& demographic, const double newPopulation, const Country* _owner) const
+V2::Province::pop_points V2::Province::getPopPoints_2(const Demographic& demographic, const double newPopulation, const Country& _owner) const
 {
 	pop_points pts;
 
@@ -813,9 +813,9 @@ V2::Province::pop_points V2::Province::getPopPoints_2(const Demographic& demogra
 
 	if (!factories.empty())
 	{
-		auto const capsPerFactory = 40 + static_cast<double>(_owner->getNumFactories()) * 2;
+		auto const capsPerFactory = 40 + static_cast<double>(_owner.getNumFactories()) * 2;
 		auto const actualCapitalists =
-			 static_cast<double>(factories.size()) * static_cast<double>(_owner->getNumFactories()) * capsPerFactory * demographic.upperRatio;
+			 static_cast<double>(factories.size()) * static_cast<double>(_owner.getNumFactories()) * capsPerFactory * demographic.upperRatio;
 		pts.capitalists += 10000 * actualCapitalists / (demographic.upperRatio * newPopulation);
 
 		auto const actualClerks = 493 * static_cast<double>(factories.size()) * demographic.middleRatio;
@@ -829,7 +829,7 @@ V2::Province::pop_points V2::Province::getPopPoints_2(const Demographic& demogra
 
 void V2::Province::createPops(const Demographic& demographic,
 	 double popWeightRatio,
-	 const Country* _owner,
+	 const Country& _owner,
 	 CIV_ALGORITHM popConversionAlgorithm,
 	 const mappers::ProvinceMapper& provinceMapper,
 	 const mappers::CustomPopShaping& popShapeTypes)
@@ -888,7 +888,7 @@ void V2::Province::createPops(const Demographic& demographic,
 	}
 
 	// Uncivilized cannot have capitalists, clerks, or craftsmen, and get fewer bureaucrats
-	if (!_owner->isCivilized())
+	if (!_owner.isCivilized())
 	{
 		pts.capitalists = 0;
 		pts.clerks = 0;

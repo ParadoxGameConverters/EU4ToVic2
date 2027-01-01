@@ -580,7 +580,7 @@ void V2::Country::addProvince(std::shared_ptr<Province> _province)
 void V2::Country::addState(std::shared_ptr<State> newState, const mappers::PortProvinces& portProvincesMapper)
 {
 	int highestNavalLevel = 0;
-	unsigned int hasHighestLevel = -1;
+	std::shared_ptr<Province> navalBaseProvince;
 
 	states.push_back(newState);
 	auto newProvinces = newState->getProvinces();
@@ -592,32 +592,32 @@ void V2::Country::addState(std::shared_ptr<State> newState, const mappers::PortP
 	}
 	auto portProvinces = Army::getPortProvinces(newProvinceNums, provinces, portProvincesMapper);
 
-	for (unsigned int i = 0; i < newProvinces.size(); i++)
+	for (const auto& province: newProvinces)
 	{
-		auto itr = provinces.find(newProvinces[i]->getID());
+		auto itr = provinces.find(province->getID());
 		if (itr == provinces.end())
 		{
-			provinces.insert(make_pair(newProvinces[i]->getID(), newProvinces[i]));
+			provinces.insert(make_pair(province->getID(), province));
 		}
 
 		// find the province with the highest naval base level
-		const auto isPortProvince = std::find(portProvinces.begin(), portProvinces.end(), newProvinces[i]->getID()) != portProvinces.end();
-		if (newProvinces[i]->getNavalBaseLevel() > highestNavalLevel && isPortProvince)
+		const auto isPortProvince = std::find(portProvinces.begin(), portProvinces.end(), province->getID()) != portProvinces.end();
+		if (province->getNavalBaseLevel() > highestNavalLevel && isPortProvince)
 		{
-			highestNavalLevel = newProvinces[i]->getNavalBaseLevel();
-			hasHighestLevel = i;
+			highestNavalLevel = province->getNavalBaseLevel();
+			navalBaseProvince = province;
 		}
-		newProvinces[i]->setNavalBaseLevel(0);
+		province->setNavalBaseLevel(0);
 	}
-	if (highestNavalLevel > 0)
+	if (navalBaseProvince)
 	{
-		newProvinces[hasHighestLevel]->setNavalBaseLevel(highestNavalLevel);
+		navalBaseProvince->setNavalBaseLevel(highestNavalLevel);
 	}
 }
 
 void V2::Country::convertLeaders(const mappers::LeaderTraitMapper& leaderTraitMapper)
 {
-	if (srcCountry == nullptr)
+	if (!srcCountry)
 		return;
 	if (provinces.empty())
 		return;
@@ -670,38 +670,38 @@ void V2::Country::oldCivConversionMethod()
 					 srcCountry->getTechGroup() == "new_world" || srcCountry->getTechGroup() == "andean") &&
 				srcCountry->numEmbracedInstitutions() <= 3)
 	{
-		uncivReforms = UncivReforms(0, militaryDev, socioEconDev, this);
+		uncivReforms = UncivReforms(0, militaryDev, socioEconDev, *this);
 	}
 	else if (srcCountry->getIsolationism() == 0 && srcCountry->numEmbracedInstitutions() >= 6)
 	{
-		uncivReforms = UncivReforms(50, militaryDev, socioEconDev, this);
+		uncivReforms = UncivReforms(50, militaryDev, socioEconDev, *this);
 	}
 	else if (srcCountry->getTechGroup() == "muslim" || srcCountry->numEmbracedInstitutions() >= 6)
 	{
-		uncivReforms = UncivReforms(44, militaryDev, socioEconDev, this);
+		uncivReforms = UncivReforms(44, militaryDev, socioEconDev, *this);
 	}
 	else if (srcCountry->getTechGroup() == "indian" || srcCountry->getIsolationism() == 0)
 	{
-		uncivReforms = UncivReforms(40, militaryDev, socioEconDev, this);
+		uncivReforms = UncivReforms(40, militaryDev, socioEconDev, *this);
 	}
 	else if (srcCountry->getTechGroup() == "chinese" || srcCountry->numEmbracedInstitutions() == 5)
 	{
-		uncivReforms = UncivReforms(36, militaryDev, socioEconDev, this);
+		uncivReforms = UncivReforms(36, militaryDev, socioEconDev, *this);
 	}
 	else if (srcCountry->getTechGroup() == "nomad_group")
 	{
-		uncivReforms = UncivReforms(30, militaryDev, socioEconDev, this);
+		uncivReforms = UncivReforms(30, militaryDev, socioEconDev, *this);
 	}
 	else if (srcCountry->getTechGroup() == "sub_saharan" || srcCountry->getTechGroup() == "central_african" || srcCountry->getTechGroup() == "east_african" ||
 				srcCountry->numEmbracedInstitutions() == 4)
 	{
-		uncivReforms = UncivReforms(20, militaryDev, socioEconDev, this);
+		uncivReforms = UncivReforms(20, militaryDev, socioEconDev, *this);
 	}
 	else
 	{
 		Log(LogLevel::Warning) << "Unhandled tech group (" << srcCountry->getTechGroup() << " with " << srcCountry->numEmbracedInstitutions()
 									  << " institutions) for " << tag << " - giving no reforms";
-		uncivReforms = UncivReforms(0, militaryDev, socioEconDev, this);
+		uncivReforms = UncivReforms(0, militaryDev, socioEconDev, *this);
 	}
 }
 
@@ -777,7 +777,7 @@ void V2::Country::newCivConversionMethod(double topTech, int topInstitutions, co
 		totalTechs = totalTechs - srcCountry->getDipTech();
 		const auto militaryDev = srcCountry->getMilTech() / totalTechs;
 		const auto socioEconDev = srcCountry->getAdmTech() / totalTechs;
-		uncivReforms = UncivReforms(lround(civLevel), militaryDev, socioEconDev, this, theConfiguration.isHpmEnabled());
+		uncivReforms = UncivReforms(lround(civLevel), militaryDev, socioEconDev, *this, theConfiguration.isHpmEnabled());
 		if (foreignWeapons)
 			uncivReforms->adoptForeignWeapons(*this);
 		if (foreignArtillery)
@@ -895,7 +895,7 @@ void V2::Country::setupPops(const double popWeightRatio,
 {
 	// create the pops
 	for (const auto& province: provinces | std::views::values)
-		province->doCreatePops(popWeightRatio, this, popConversionAlgorithm, provinceMapper, popShapeTypes);
+		province->doCreatePops(popWeightRatio, *this, popConversionAlgorithm, provinceMapper, popShapeTypes);
 }
 
 void V2::Country::convertArmies(const mappers::RegimentCostsMapper& regimentCostsMapper,
@@ -903,12 +903,12 @@ void V2::Country::convertArmies(const mappers::RegimentCostsMapper& regimentCost
 	 const mappers::PortProvinces& portProvincesMapper,
 	 const mappers::ProvinceMapper& provinceMapper)
 {
-	if (srcCountry == nullptr)
+	if (!srcCountry)
 		return;
 	if (provinces.empty())
 		return;
 
-	std::shared_ptr<UnitNames> unitNames = nullptr;
+	std::shared_ptr<UnitNames> unitNames;
 	if (modCommons.getUnitNames())
 	{
 		unitNames = modCommons.getUnitNames();
@@ -922,7 +922,7 @@ void V2::Country::convertArmies(const mappers::RegimentCostsMapper& regimentCost
 	// and keep track of the remainders for later
 	for (auto& eu4Army: srcCountry->getArmies())
 	{
-		Army army(eu4Army,
+		const auto army = std::make_shared<Army>(eu4Army,
 			 tag,
 			 details.civilized,
 			 regimentCostsMapper,
@@ -932,10 +932,10 @@ void V2::Country::convertArmies(const mappers::RegimentCostsMapper& regimentCost
 			 unitNames,
 			 unitNameCount,
 			 localisation.getLocalAdjective());
-		if (army.success())
+		if (army->success())
 			armies.push_back(army); // That went well.
 		// copy over remainders, if any.
-		auto armyRemainders = army.getArmyRemainders();
+		auto armyRemainders = army->getArmyRemainders();
 		for (const auto& remainder: armyRemainders)
 			countryRemainders[remainder.first] += remainder.second;
 	}
@@ -946,7 +946,7 @@ void V2::Country::convertArmies(const mappers::RegimentCostsMapper& regimentCost
 		while (remainder.second > 0.0)
 		{
 			auto army = getArmyForRemainder(remainder.first);
-			if (army == nullptr)
+			if (!army)
 				break;
 
 			switch (army->addRegimentToArmy(remainder.first,
@@ -972,19 +972,19 @@ void V2::Country::convertArmies(const mappers::RegimentCostsMapper& regimentCost
 }
 
 // find the army most in need of a regiment of this category
-V2::Army* V2::Country::getArmyForRemainder(const REGIMENTTYPE chosenType)
+std::shared_ptr<V2::Army> V2::Country::getArmyForRemainder(const REGIMENTTYPE chosenType) const
 {
-	Army* retval = nullptr;
+	std::shared_ptr<Army> retval;
 	auto retvalRemainder = -1000.0;
-	for (auto& army: armies)
+	for (const auto& army: armies)
 	{
 		// only add units to armies that originally had units of the same category
-		if (army.hasRegimentsOfType(chosenType))
+		if (army->hasRegimentsOfType(chosenType))
 		{
-			if (army.getRegimentRemainder(chosenType) > retvalRemainder)
+			if (army->getRegimentRemainder(chosenType) > retvalRemainder)
 			{
-				retvalRemainder = army.getRegimentRemainder(chosenType);
-				retval = &army;
+				retvalRemainder = army->getRegimentRemainder(chosenType);
+				retval = army;
 			}
 		}
 	}

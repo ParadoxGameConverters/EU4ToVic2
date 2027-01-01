@@ -25,7 +25,7 @@ std::string outputCountry(const V2::Country& country)
 TEST(V2World_UncivReformsTests, noProgressMeansNoReforms)
 {
 	V2::Country country;
-	const V2::UncivReforms reforms(0, 0.5, 0.5, &country);
+	const V2::UncivReforms reforms(0, 0.5, 0.5, country);
 
 	std::stringstream expected;
 	expected << "land_reform=no_land_reform\n";
@@ -49,7 +49,7 @@ TEST(V2World_UncivReformsTests, noProgressMeansNoReforms)
 TEST(V2World_UncivReformsTests, progressIsSplitByFocus)
 {
 	V2::Country country;
-	const auto reforms = outputReforms(V2::UncivReforms(44, 0.5, 0.5, &country)); // 22 points each.
+	const auto reforms = outputReforms(V2::UncivReforms(44, 0.5, 0.5, country)); // 22 points each.
 
 	ASSERT_THAT(reforms, HasSubstr("yes_land_reform")); // 15
 	ASSERT_THAT(reforms, HasSubstr("no_admin_reform"));
@@ -61,7 +61,7 @@ TEST(V2World_UncivReformsTests, progressIsSplitByFocus)
 TEST(V2World_UncivReformsTests, remainingProgressIsSpentInPreferredCategory)
 {
 	V2::Country country;
-	const auto reforms = outputReforms(V2::UncivReforms(30, 0.2, 0.8, &country)); // 6 and 24 points.
+	const auto reforms = outputReforms(V2::UncivReforms(30, 0.2, 0.8, country)); // 6 and 24 points.
 
 	ASSERT_THAT(reforms, HasSubstr("yes_land_reform"));
 	ASSERT_THAT(reforms, HasSubstr("no_foreign_training"));
@@ -72,15 +72,15 @@ TEST(V2World_UncivReformsTests, secondFinanceReformReplacesFirst)
 {
 	V2::Country country;
 
-	ASSERT_THAT(outputReforms(V2::UncivReforms(45, 0, 1, &country)), HasSubstr("finance_reform=yes_finance_reform\n"));
-	ASSERT_THAT(outputReforms(V2::UncivReforms(65, 0, 1, &country)), HasSubstr("finance_reform=finance_reform_two\n"));
+	ASSERT_THAT(outputReforms(V2::UncivReforms(45, 0, 1, country)), HasSubstr("finance_reform=yes_finance_reform\n"));
+	ASSERT_THAT(outputReforms(V2::UncivReforms(65, 0, 1, country)), HasSubstr("finance_reform=finance_reform_two\n"));
 }
 
 TEST(V2World_UncivReformsTests, HPMAllowsOnlyWeaponsAndTraining)
 {
 	V2::Country country;
-	const auto weapons = outputReforms(V2::UncivReforms(10, 1, 0, &country, true));
-	const auto everything = outputReforms(V2::UncivReforms(100, 1, 0, &country, true));
+	const auto weapons = outputReforms(V2::UncivReforms(10, 1, 0, country, true));
+	const auto everything = outputReforms(V2::UncivReforms(100, 1, 0, country, true));
 
 	ASSERT_THAT(weapons, HasSubstr("yes_foreign_weapons"));
 	ASSERT_THAT(weapons, HasSubstr("no_foreign_training"));
@@ -93,8 +93,8 @@ TEST(V2World_UncivReformsTests, HPMAllowsOnlyWeaponsAndTraining)
 TEST(V2World_UncivReformsTests, navalSchoolsDoNotBringForeignNavies)
 {
 	V2::Country country;
-	const auto schools = outputReforms(V2::UncivReforms(70, 1, 0, &country));
-	const auto navies = outputReforms(V2::UncivReforms(80, 1, 0, &country));
+	const auto schools = outputReforms(V2::UncivReforms(70, 1, 0, country));
+	const auto navies = outputReforms(V2::UncivReforms(80, 1, 0, country));
 
 	ASSERT_THAT(schools, HasSubstr("naval_schools=yes_naval_schools\n"));
 	ASSERT_THAT(schools, HasSubstr("foreign_navies=no_foreign_navies\n"));
@@ -104,7 +104,7 @@ TEST(V2World_UncivReformsTests, navalSchoolsDoNotBringForeignNavies)
 TEST(V2World_UncivReformsTests, militaryReformsBringTechs)
 {
 	V2::Country country;
-	const V2::UncivReforms reforms(40, 1, 0, &country); // First four military reforms.
+	const V2::UncivReforms reforms(40, 1, 0, country); // First four military reforms.
 
 	const auto history = outputCountry(country);
 
@@ -117,7 +117,7 @@ TEST(V2World_UncivReformsTests, militaryReformsBringTechs)
 TEST(V2World_UncivReformsTests, foreignWeaponsAndArtilleryCanBeAdoptedWithoutProgress)
 {
 	V2::Country country;
-	V2::UncivReforms reforms(0, 0.5, 0.5, &country, true);
+	V2::UncivReforms reforms(0, 0.5, 0.5, country, true);
 	EXPECT_THAT(outputReforms(reforms), Not(HasSubstr("foreign_artillery")));
 
 	reforms.adoptForeignWeapons(country);

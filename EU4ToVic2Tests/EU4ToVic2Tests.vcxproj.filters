@@ -485,6 +485,12 @@
     <ClCompile Include="MapperTests\RGORandomization\BucketListTests.cpp">
       <Filter>MapperTests\RGORandomization</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\Pops\PopShapingRegionsTests.cpp">
+      <Filter>MapperTests\Pops</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\Pops\PopShapingRegionTests.cpp">
+      <Filter>MapperTests\Pops</Filter>
+    </ClCompile>
     <ClCompile Include="..\commonItems\external\googletest\googlemock\src\gmock-all.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest_main.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest-all.cc" />
