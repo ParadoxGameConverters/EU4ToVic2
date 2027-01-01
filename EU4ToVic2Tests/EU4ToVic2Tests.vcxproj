@@ -230,6 +230,9 @@
     <ClCompile Include="V2WorldTests\ReformsTests\UncivReformsTests.cpp" />
     <ClCompile Include="V2WorldTests\StateTests\StateTests.cpp" />
     <ClCompile Include="V2WorldTests\WarTests\V2WarTests.cpp" />
+    <ClCompile Include="EU4WorldTests\CountryTests\EU4CountriesTests.cpp" />
+    <ClCompile Include="EU4WorldTests\RegionsTests\SuperRegionsTests.cpp" />
+    <ClCompile Include="MapperTests\RGORandomization\BucketListTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Mocks\Vic2CountryMock.h" />

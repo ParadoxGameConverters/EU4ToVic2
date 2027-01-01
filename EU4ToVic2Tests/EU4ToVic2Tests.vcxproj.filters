@@ -476,6 +476,15 @@
     <ClCompile Include="V2WorldTests\WarTests\V2WarTests.cpp">
       <Filter>V2WorldTests\WarTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU4WorldTests\CountryTests\EU4CountriesTests.cpp">
+      <Filter>EU4WorldTests\CountryTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU4WorldTests\RegionsTests\SuperRegionsTests.cpp">
+      <Filter>EU4WorldTests\RegionsTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\RGORandomization\BucketListTests.cpp">
+      <Filter>MapperTests\RGORandomization</Filter>
+    </ClCompile>
     <ClCompile Include="..\commonItems\external\googletest\googlemock\src\gmock-all.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest_main.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest-all.cc" />

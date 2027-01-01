@@ -9,14 +9,25 @@ mappers::BucketList::BucketList()
 	// is deterministic for particular saves, but varies between saves.
 	shuffler.seed(theConfiguration.getEU4RandomSeed());
 
+	registerKeys();
+	parseFile("configurables/rgo_randomization.txt");
+	clearRegisteredKeywords();
+}
+
+mappers::BucketList::BucketList(std::istream& theStream)
+{
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
+}
+
+void mappers::BucketList::registerKeys()
+{
 	registerKeyword("bucket", [this](const std::string& key, std::istream& theStream) {
 		const Bucket newBucket(theStream);
 		buckets.push_back(newBucket);
 	});
 	registerRegex("[a-zA-Z0-9\\_.:]+", commonItems::ignoreItem);
-
-	parseFile("configurables/rgo_randomization.txt");
-	clearRegisteredKeywords();
 }
 
 void mappers::BucketList::putInBucket(std::shared_ptr<V2::Province> prov)
