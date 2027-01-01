@@ -113,3 +113,18 @@ TEST(V2World_UncivReformsTests, militaryReformsBringTechs)
 	ASSERT_THAT(history, HasSubstr("military_staff_system = 1\n"));
 	ASSERT_THAT(history, Not(HasSubstr("post_nelsonian_thought")));
 }
+
+TEST(V2World_UncivReformsTests, foreignWeaponsAndArtilleryCanBeAdoptedWithoutProgress)
+{
+	V2::Country country;
+	V2::UncivReforms reforms(0, 0.5, 0.5, &country, true);
+	EXPECT_THAT(outputReforms(reforms), Not(HasSubstr("foreign_artillery")));
+
+	reforms.adoptForeignWeapons(country);
+	reforms.adoptForeignArtillery(country);
+
+	EXPECT_THAT(outputReforms(reforms), HasSubstr("foreign_weapons=yes_foreign_weapons\n"));
+	EXPECT_THAT(outputReforms(reforms), HasSubstr("foreign_artillery=yes_foreign_artillery\n"));
+	EXPECT_THAT(outputCountry(country), HasSubstr("flintlock_rifles = 1\n"));
+	EXPECT_THAT(outputCountry(country), HasSubstr("bronze_muzzle_loaded_artillery = 1\n"));
+}

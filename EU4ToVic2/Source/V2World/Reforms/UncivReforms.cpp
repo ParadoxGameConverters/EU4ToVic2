@@ -154,3 +154,19 @@ V2::UncivReforms::UncivReforms(const int westernizationProgress, const double mi
 		country->addTech("post_nelsonian_thought");
 	}
 }
+
+void V2::UncivReforms::adoptForeignWeapons(Country& country)
+{
+	if (reforms[9])
+		return;
+	reforms[9] = true;
+	country.addTech("flintlock_rifles");
+}
+
+void V2::UncivReforms::adoptForeignArtillery(Country& country)
+{
+	if (foreignArtillery)
+		return;
+	foreignArtillery = true;
+	country.addTech("bronze_muzzle_loaded_artillery");
+}

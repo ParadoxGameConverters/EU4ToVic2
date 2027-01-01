@@ -25,6 +25,12 @@ mappers::TechGroups::TechGroups(std::istream& theStream)
 	registerKeyword("hpm_westernization", [this](std::istream& theStream) {
 		hpmWesternization = commonItems::getInt(theStream);
 	});
+	registerKeyword("hpm_foreign_weapons", [this](std::istream& theStream) {
+		foreignWeaponsProgress = commonItems::getInt(theStream);
+	});
+	registerKeyword("hpm_foreign_artillery", [this](std::istream& theStream) {
+		foreignArtilleryProgress = commonItems::getInt(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	parseStream(theStream);
@@ -34,4 +40,9 @@ mappers::TechGroups::TechGroups(std::istream& theStream)
 		cultures = hpmCultures;
 	if (theConfiguration.isHpmEnabled() && hpmWesternization != 0)
 		westernization = hpmWesternization;
+	if (!theConfiguration.isHpmEnabled())
+	{
+		foreignWeaponsProgress.reset();
+		foreignArtilleryProgress.reset();
+	}
 }
