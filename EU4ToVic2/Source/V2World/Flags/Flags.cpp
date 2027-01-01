@@ -152,13 +152,18 @@ void V2::Flags::setV2Tags(const std::map<std::string, std::shared_ptr<Country>>&
 	// All the remaining tags now need one of the usable flags.
 	for (const auto& requiredTag: requiredTags)
 	{
+		if (usableFlagTags.empty())
+		{
+			Log(LogLevel::Warning) << "There are no spare flags for " << requiredTag << " and other countries without one.";
+			break;
+		}
 		size_t randomTagIndex = std::uniform_int_distribution<size_t>(0, usableFlagTags.size() - 1)(generator);
 		auto randomTagIter = usableFlagTags.begin();
 		advance(randomTagIter, randomTagIndex);
 		tagMap[requiredTag] = *randomTagIter;
-		if (usableFlagTags.size() > requiredTags.size() - tagMap.size())
+		if (usableFlagTags.size() > 1) // Repeat flags only if we run out.
 		{
-			usableFlagTags.erase(*randomTagIter);
+			usableFlagTags.erase(randomTagIter);
 		}
 	}
 
