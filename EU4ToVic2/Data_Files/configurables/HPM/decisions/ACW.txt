@@ -618,6 +618,7 @@ political_decisions = {
                 slavery = freedom_of_womb
             }
             2209 = {
+                empty = no
                 NOT = { owner = { has_country_flag = new_world_nation } }
             }
             NOT = {
@@ -1484,7 +1485,7 @@ political_decisions = {
         potential = {
             is_culture_group = american_cultures
             NOT = { has_global_flag = guantanamo_lease }
-            44 = { OR = { owned_by = THIS owner = { NOT = { is_culture_group = american_cultures } } } }
+            44 = { empty = no OR = { owned_by = THIS owner = { owns = 2209 NOT = { is_culture_group = american_cultures } } } }
             is_greater_power = yes
             nationalism_n_imperialism = 1
         }
@@ -1504,6 +1505,7 @@ political_decisions = {
                 war_policy = pro_military
             }
             2209 = {
+                empty = no
                 owner = {
                     NOT = { is_greater_power = yes }
                     OR = {

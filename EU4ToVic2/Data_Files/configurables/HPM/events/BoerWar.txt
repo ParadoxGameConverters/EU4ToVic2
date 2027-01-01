@@ -40,7 +40,7 @@ country_event = {
             has_country_flag = attack_the_laagers
             has_country_flag = make_peace_with_the_laagers
         }
-        2087 = { owner = { NOT = { has_country_flag = boer_accepted } } }
+        2087 = { empty = no owner = { NOT = { has_country_flag = boer_accepted } } }
     }
 
     mean_time_to_happen = {

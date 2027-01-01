@@ -7058,7 +7058,7 @@ political_decisions = {
             owns = 2079
             NOT = { owns = 2081 }
             NOT = { has_global_flag = caprivi_purchase_tried }
-            2081 = { owner = { NOT = { capital_scope = { continent = africa } } } }
+            2081 = { empty = no owner = { NOT = { capital_scope = { continent = africa } } } }
             OR = {
                 2081 = { owner = { has_country_flag = treaty_of_heligoland } }
                 2081 = { owner = { NOT = { tag = ENG } } }
