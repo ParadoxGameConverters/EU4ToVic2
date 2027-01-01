@@ -723,6 +723,8 @@ void V2::Country::newCivConversionMethod(double topTech, int topInstitutions, co
 		civLevel = 0;
 
 	const auto& techGroup = srcCountry->getTechGroup();
+	const auto foreignWeapons = techGroupsMapper.hasForeignWeapons(techGroup, civLevel);
+	const auto foreignArtillery = techGroupsMapper.hasForeignArtillery(techGroup, civLevel);
 
 	if (theConfiguration.getEuroCentrism() == Configuration::EUROCENTRISM::EuroCentric)
 	{
@@ -773,6 +775,10 @@ void V2::Country::newCivConversionMethod(double topTech, int topInstitutions, co
 		const auto militaryDev = srcCountry->getMilTech() / totalTechs;
 		const auto socioEconDev = srcCountry->getAdmTech() / totalTechs;
 		uncivReforms = UncivReforms(lround(civLevel), militaryDev, socioEconDev, this, theConfiguration.isHpmEnabled());
+		if (foreignWeapons)
+			uncivReforms->adoptForeignWeapons(*this);
+		if (foreignArtillery)
+			uncivReforms->adoptForeignArtillery(*this);
 	}
 }
 

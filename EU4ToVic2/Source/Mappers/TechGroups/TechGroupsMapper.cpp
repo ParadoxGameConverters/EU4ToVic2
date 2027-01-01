@@ -25,6 +25,10 @@ void mappers::TechGroupsMapper::registerKeys()
 		const TechGroups techGroups(theStream);
 
 		westernizations[techGroup] = techGroups.getWesternization();
+		if (techGroups.getForeignWeaponsProgress())
+			foreignWeapons[techGroup] = *techGroups.getForeignWeaponsProgress();
+		if (techGroups.getForeignArtilleryProgress())
+			foreignArtillery[techGroup] = *techGroups.getForeignArtilleryProgress();
 		literacies[techGroup] = techGroups.getLiteracyBoost();
 		industries[techGroup] = techGroups.getIndustry();
 		for (const auto& culture: techGroups.getCultures())
@@ -45,6 +49,18 @@ int mappers::TechGroupsMapper::getWesternizationFromTechGroup(const std::string&
 		return techGroup->second;
 	Log(LogLevel::Warning) << "Unknown tech group: " << techGroupName;
 	return 0;
+}
+
+bool mappers::TechGroupsMapper::hasForeignWeapons(const std::string& techGroupName, const double progress) const
+{
+	const auto& required = foreignWeapons.find(techGroupName);
+	return required != foreignWeapons.end() && progress >= required->second;
+}
+
+bool mappers::TechGroupsMapper::hasForeignArtillery(const std::string& techGroupName, const double progress) const
+{
+	const auto& required = foreignArtillery.find(techGroupName);
+	return required != foreignArtillery.end() && progress >= required->second;
 }
 
 int mappers::TechGroupsMapper::getIndustryFromTechGroup(const std::string& techGroupName) const

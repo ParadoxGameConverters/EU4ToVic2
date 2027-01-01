@@ -1,5 +1,19 @@
+#include "Configuration.h"
 #include "TechGroups/TechGroupsMapper.h"
 #include "gtest/gtest.h"
+
+namespace
+{
+mappers::TechGroupsMapper loadTechGroups(const std::string& techGroups, const Configuration::HYBRIDMOD hybridMod)
+{
+	std::stringstream input(techGroups);
+	theConfiguration.setHybridMod(hybridMod);
+	mappers::TechGroupsMapper mapper(input);
+	theConfiguration.setHybridMod(Configuration::HYBRIDMOD::None);
+	return mapper;
+}
+constexpr auto muslimGroup = "muslim = { westernization = 6 hpm_westernization = 2 hpm_foreign_weapons = 0 hpm_foreign_artillery = 50 }";
+} // namespace
 
 TEST(Mappers_TechGroupsMapperTests, scoresAreFoundByTechGroup)
 {
@@ -52,4 +66,36 @@ TEST(Mappers_TechGroupsMapperTests, lastTechGroupWinsForRepeatedCulture)
 	const mappers::TechGroupsMapper mapper(input);
 
 	ASSERT_EQ(10, mapper.getWesternizationFromCulture("marathi"));
+}
+
+TEST(Mappers_TechGroupsMapperTests, laggingCountriesGetForeignWeaponsButNoArtillery)
+{
+	const auto mapper = loadTechGroups(muslimGroup, Configuration::HYBRIDMOD::HPM);
+
+	EXPECT_TRUE(mapper.hasForeignWeapons("muslim", 0));
+	EXPECT_FALSE(mapper.hasForeignArtillery("muslim", 49.9));
+}
+
+TEST(Mappers_TechGroupsMapperTests, advancedCountriesGetForeignArtillery)
+{
+	const auto mapper = loadTechGroups(muslimGroup, Configuration::HYBRIDMOD::HPM);
+
+	EXPECT_TRUE(mapper.hasForeignWeapons("muslim", 50));
+	EXPECT_TRUE(mapper.hasForeignArtillery("muslim", 50));
+}
+
+TEST(Mappers_TechGroupsMapperTests, foreignReformsAreNotGivenOutsideHPM)
+{
+	const auto mapper = loadTechGroups(muslimGroup, Configuration::HYBRIDMOD::None);
+
+	EXPECT_FALSE(mapper.hasForeignWeapons("muslim", 100));
+	EXPECT_FALSE(mapper.hasForeignArtillery("muslim", 100));
+}
+
+TEST(Mappers_TechGroupsMapperTests, groupsWithoutForeignReformsDoNotGetThem)
+{
+	const auto mapper = loadTechGroups("indian = { westernization = 5 }", Configuration::HYBRIDMOD::HPM);
+
+	EXPECT_FALSE(mapper.hasForeignWeapons("indian", 100));
+	EXPECT_FALSE(mapper.hasForeignArtillery("indian", 100));
 }

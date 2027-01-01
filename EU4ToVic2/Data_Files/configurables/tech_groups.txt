@@ -9,6 +9,11 @@
 # 5 - Uncivilized but not primitive tribes of north africa
 # 10 - A modern tea-drinking Man-o-war sailing colonial empire
 # 
+# For HPM, hpm_westernization replaces westernization. These two reforms can be given out regardless of it, as HPM does in the Middle East:
+# hpm_foreign_weapons
+# hpm_foreign_artillery
+# The number is how close to the most advanced countries one has to be, in percent. 0 gives the reform to everyone in the group.
+#
 # You can also set increased or decreased literacy to a particular technological
 # group, where:
 # 0 - These people are illiterate.
@@ -106,6 +111,8 @@ ottoman = {
 muslim = {
 	westernization = 6
 	hpm_westernization = 2
+	hpm_foreign_weapons = 0
+	hpm_foreign_artillery = 50
 	industry = 2
 	cultures = {
 	# Arabic
@@ -218,6 +225,8 @@ japanese = {
 nomad_group = {
 	westernization = 3
 	hpm_westernization = 1
+	hpm_foreign_weapons = 0
+	hpm_foreign_artillery = 50
 	industry = 1
 	cultures = {
 	# Altaic

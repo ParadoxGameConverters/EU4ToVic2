@@ -87,6 +87,11 @@ std::ostream& V2::operator<<(std::ostream& output, const UncivReforms& uncivRefo
 		output << "foreign_weapons=no_foreign_weapons\n";
 	}
 
+	if (uncivReforms.foreignArtillery)
+	{
+		output << "foreign_artillery=yes_foreign_artillery\n";
+	}
+
 	if (uncivReforms.reforms[10])
 	{
 		output << "military_constructions=yes_military_constructions\n";
