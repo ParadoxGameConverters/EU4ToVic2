@@ -1978,7 +1978,7 @@ void V2::World::outputLocalisation(const EU4::EU4Localization& localization) con
 			locName = "Name Missing"; // if it's not there, where the hell is it...
 		output << dynCulture << ";";
 		for (auto i = 0; i < 13; i++)
-			output << *locName << ";";
+			output << commonItems::convertUTF8ToWin1252(*locName) << ";";
 		output << "x\n";
 	}
 	output.close();
