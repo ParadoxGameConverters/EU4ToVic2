@@ -7109,7 +7109,8 @@ country_event = {
         prestige_factor = -0.5
 
         #re-establish Breton cores and release them
-        FRA_420 = { add_core = BRT secede_province = BRT }
+        FRA_420 = { add_core = BRT }
+        any_owned = { limit = { region = FRA_420 } secede_province = BRT }
 
         #remove cores from Alsace-Lorraine if Germany has a truce
         random_country = {
@@ -7129,7 +7130,7 @@ country_event = {
                 THIS = { owns = 412 }
                 NOT = { exists = GER }
             }
-            FRA_412 = { secede_province = PRU }
+            THIS = { any_owned = { limit = { region = FRA_412 } secede_province = PRU } }
         }
         random_country = {
             limit = {
@@ -7138,7 +7139,7 @@ country_event = {
                 THIS = { owns = 412 }
                 NOT = { exists = GER }
             }
-            FRA_412 = { secede_province = AUS }
+            THIS = { any_owned = { limit = { region = FRA_412 } secede_province = AUS } }
         }
         random_country = {
             limit = {
@@ -7147,7 +7148,7 @@ country_event = {
                 THIS = { owns = 412 }
                 NOT = { exists = GER }
             }
-            FRA_412 = { secede_province = KUK }
+            THIS = { any_owned = { limit = { region = FRA_412 } secede_province = KUK } }
         }
         random_country = {
             limit = {
@@ -7156,7 +7157,7 @@ country_event = {
                 THIS = { owns = 412 }
                 NOT = { exists = GER }
             }
-            FRA_412 = { secede_province = BAV }
+            THIS = { any_owned = { limit = { region = FRA_412 } secede_province = BAV } }
         }
 
         #Remove French Cores if they already have a truce with Italy/Sardinia-Piedmont
@@ -7183,20 +7184,24 @@ country_event = {
                 tag = ITA
                 truce_with = THIS
             }
-            SAR_466 = {
-                add_core = ITA
-                secede_province = ITA
-            }
-            472 = {
-                add_core = ITA
-                secede_province = ITA
-            }
-            473 = { add_core = ITA secede_province = ITA }
+            SAR_466 = { add_core = ITA }
+            473 = { add_core = ITA }
 
-            454 = { secede_province = ITA }
-            469 = { secede_province = ITA }
-            470 = { secede_province = ITA }
-            471 = { secede_province = ITA }
+            THIS = {
+                any_owned = {
+                    limit = {
+                        OR = {
+                            region = SAR_466
+                            province_id = 473
+                            province_id = 454
+                            province_id = 469
+                            province_id = 470
+                            province_id = 471
+                        }
+                    }
+                    secede_province = ITA
+                }
+            }
         }
         random_country = {
             limit = {
@@ -7204,14 +7209,24 @@ country_event = {
                 NOT = { exists = ITA }
                 truce_with = THIS
             }
-            SAR_466 = { add_core = SAR secede_province = SAR }
-            472 = { add_core = SAR secede_province = SAR }
-            473 = { add_core = SAR secede_province = SAR }
+            SAR_466 = { add_core = SAR }
+            473 = { add_core = SAR }
 
-            454 = { secede_province = SAR }
-            469 = { secede_province = SAR }
-            470 = { secede_province = SAR }
-            471 = { secede_province = SAR }
+            THIS = {
+                any_owned = {
+                    limit = {
+                        OR = {
+                            region = SAR_466
+                            province_id = 473
+                            province_id = 454
+                            province_id = 469
+                            province_id = 470
+                            province_id = 471
+                        }
+                    }
+                    secede_province = SAR
+                }
+            }
         }
 
 
@@ -7238,18 +7253,42 @@ country_event = {
                 tag = SPA
                 truce_with = THIS
             }
-            457 = { add_core = SPA secede_province = SPA }
-            460 = { add_core = SPA secede_province = SPA }
-            464 = { add_core = SPA secede_province = SPA }
+            457 = { add_core = SPA }
+            460 = { add_core = SPA }
+            464 = { add_core = SPA }
+            THIS = {
+                any_owned = {
+                    limit = {
+                        OR = {
+                            province_id = 457
+                            province_id = 460
+                            province_id = 464
+                        }
+                    }
+                    secede_province = SPA
+                }
+            }
         }
         random_country = {
             limit = {
                 tag = SPC
                 truce_with = THIS
             }
-            457 = { add_core = SPC secede_province = SPC }
-            460 = { add_core = SPC secede_province = SPC }
-            464 = { add_core = SPC secede_province = SPC }
+            457 = { add_core = SPC }
+            460 = { add_core = SPC }
+            464 = { add_core = SPC }
+            THIS = {
+                any_owned = {
+                    limit = {
+                        OR = {
+                            province_id = 457
+                            province_id = 460
+                            province_id = 464
+                        }
+                    }
+                    secede_province = SPC
+                }
+            }
         }
 
         #if any Congress Poland cores owned, re-add cores to Russia
@@ -10922,11 +10961,11 @@ country_event = {
         name = "EVT96091OPTA"
         396 = {
             add_core = THIS
-            secede_province = THIS
             remove_core = PRU
             remove_core = NGF
             remove_core = GER
             }
+        FROM = { any_owned = { limit = { province_id = 396 } secede_province = THIS } }
 
     }
 }
@@ -10941,7 +10980,8 @@ country_event = {
 
     option = {
         name = "EVT96092OPTA"
-        77 = { secede_province = THIS add_core = CAN }
+        77 = { add_core = CAN }
+        FROM = { any_owned = { limit = { province_id = 77 } secede_province = THIS } }
     }
 }
 
@@ -10959,25 +10999,34 @@ country_event = {
             399 = {
                 add_core = THIS
                 add_core = FLA
-                secede_province = THIS
             }
             400 = {
                 add_core = THIS
                 add_core = FLA
-                secede_province = THIS
             }
             401 = {
                 add_core = THIS
                 add_core = FLA
-                secede_province = THIS
             }
             404 = {
                 add_core = THIS
-                secede_province = THIS
             }
             405 = {
                 add_core = THIS
-                secede_province = THIS
+            }
+            FROM = {
+                any_owned = {
+                    limit = {
+                        OR = {
+                            province_id = 399
+                            province_id = 400
+                            province_id = 401
+                            province_id = 404
+                            province_id = 405
+                        }
+                    }
+                    secede_province = THIS
+                }
             }
     }
 }

@@ -275,7 +275,8 @@ country_event = {
             ZAN = { political_reform = no_slavery }
         }
 
-        ZAN = { all_core = { secede_province = ZAN remove_core = OMA } }
+        any_owned = { limit = { is_core = ZAN } secede_province = ZAN }
+        ZAN = { all_core = { remove_core = OMA } }
 
         random_country = {
             limit = {
