@@ -1081,8 +1081,11 @@ country_event = {
 		}
 		DEN_251 = {
 			add_core = JAN		
-			secede_province = JAN
 			remove_core = DEN
+		}
+		any_owned = {
+			limit = { region = DEN_251 }
+			secede_province = JAN
 		}
 		ai_chance = { factor = 100 }
 	}

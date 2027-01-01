@@ -353,7 +353,6 @@ country_event = {
 			country_event = { id=32510 days=0 }
 		}
 		USA_1 = {
-			secede_province = USA
 			remove_core = RUS
 		}
 		any_owned = {
