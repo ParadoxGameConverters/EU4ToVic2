@@ -9,7 +9,7 @@ TEST(V2World_CountryDetailsTests, detailsDefaultToUncivilizedMonarchy)
 	const V2::CountryDetails details(input);
 
 	ASSERT_EQ("dummy", details.primaryCulture);
-	ASSERT_EQ("shamanist", details.religion);
+	ASSERT_EQ("dummy_religion", details.religion);
 	ASSERT_EQ("absolute_monarchy", details.government);
 	ASSERT_EQ("nv_order", details.nationalValue);
 	ASSERT_FALSE(details.civilized);

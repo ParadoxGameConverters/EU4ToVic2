@@ -59,7 +59,7 @@ class CountryDetails: commonItems::parser
 	std::string eu4PrimaryCulture;
 	std::set<std::string> acceptedCultures;
 	std::set<std::string> eu4acceptedCultures;
-	std::string religion = "shamanist";
+	std::string religion = "dummy_religion"; // Resolved in game, by events in Noculture.txt.
 	std::string government = "absolute_monarchy";
 	bool civilized = false;
 	bool isReleasableVassal = true;
