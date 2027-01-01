@@ -1,5 +1,6 @@
 #include "ProvinceMappings/ProvinceMapping.h"
 #include "ProvinceMappings/ProvinceMappingsVersion.h"
+#include "gmock/gmock-matchers.h"
 #include "gtest/gtest.h"
 
 TEST(Mappers_ProvinceMappingsVersionTests, VersionCanBeSet)
@@ -35,9 +36,8 @@ TEST(Mappers_ProvinceMappingsVersionTests, MappingsCanBeLoaded)
 	ASSERT_EQ(2, mapper.getMappings().size());
 	ASSERT_TRUE(mapper.getMappings()[0].getEU4Provinces().contains(90));
 	ASSERT_TRUE(mapper.getMappings()[0].getEU4Provinces().contains(1));
-	ASSERT_TRUE(mapper.getMappings()[0].getVic2Provinces().contains(1));
+	ASSERT_THAT(mapper.getMappings()[0].getVic2Provinces(), testing::ElementsAre(1));
 
 	ASSERT_TRUE(mapper.getMappings()[1].getEU4Provinces().contains(2));
-	ASSERT_TRUE(mapper.getMappings()[1].getVic2Provinces().contains(2));
-	ASSERT_TRUE(mapper.getMappings()[1].getVic2Provinces().contains(3));
+	ASSERT_THAT(mapper.getMappings()[1].getVic2Provinces(), testing::ElementsAre(2, 3));
 }

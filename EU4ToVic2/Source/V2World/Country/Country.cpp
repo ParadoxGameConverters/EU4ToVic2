@@ -144,9 +144,9 @@ void V2::Country::initFromEU4Country(const EU4::Regions& eu4Regions,
 
 	// Capital
 	const auto oldCapital = srcCountry->getCapital();
-	auto potentialCapitals = provinceMapper.getVic2ProvinceNumbers(oldCapital);
+	const auto& potentialCapitals = provinceMapper.getVic2ProvinceNumbers(oldCapital);
 	if (!potentialCapitals.empty())
-		details.capital = *potentialCapitals.begin();
+		details.capital = potentialCapitals.front();
 
 	// HRE / Emperors
 	details.inHRE = srcCountry->getInHRE();
@@ -549,6 +549,21 @@ void V2::Country::addProvince(std::shared_ptr<Province> _province)
 	if (itr != provinces.end())
 		Log(LogLevel::Error) << "Inserting province " << _province->getID() << " multiple times (addProvince())";
 	provinces.insert(make_pair(_province->getID(), _province));
+}
+
+void V2::Country::moveCapitalToOwnedProvince(const mappers::ProvinceMapper& provinceMapper)
+{
+	if (!srcCountry)
+		return;
+
+	// Provinces of the capital's link may end up with different owners. Take the first one that's ours. If none are, the capital remains in the
+	// first one.
+	const auto& potentialCapitals = provinceMapper.getVic2ProvinceNumbers(srcCountry->getCapital());
+	const auto& ownedCapital = std::ranges::find_if(potentialCapitals, [this](const int provinceID) {
+		return provinces.contains(provinceID);
+	});
+	if (ownedCapital != potentialCapitals.end())
+		details.capital = *ownedCapital;
 }
 
 void V2::Country::addState(std::shared_ptr<State> newState, const mappers::PortProvinces& portProvincesMapper)

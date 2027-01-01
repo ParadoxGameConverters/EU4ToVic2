@@ -85,7 +85,8 @@ void V2::Army::placeArmy(const int eu4Location,
 	 const mappers::ProvinceMapper& provinceMapper,
 	 const mappers::PortProvinces& portProvincesMapper)
 {
-	auto locationCandidates = provinceMapper.getVic2ProvinceNumbers(eu4Location);
+	const auto& vic2Locations = provinceMapper.getVic2ProvinceNumbers(eu4Location);
+	std::set<int> locationCandidates(vic2Locations.begin(), vic2Locations.end());
 	if (locationCandidates.empty())
 	{
 		// Mapping issues, great. Dissolve the army.
@@ -185,7 +186,8 @@ V2::AddRegimentToArmyResult V2::Army::addRegimentToArmy(const REGIMENTTYPE chose
 		return AddRegimentToArmyResult::fail;
 
 	// Map the home to V2 province
-	auto homeCandidates = provinceMapper.getVic2ProvinceNumbers(*eu4Home);
+	const auto& vic2Homes = provinceMapper.getVic2ProvinceNumbers(*eu4Home);
+	std::set<int> homeCandidates(vic2Homes.begin(), vic2Homes.end());
 	if (homeCandidates.empty())
 	{
 		// This was a province that doesn't map to anything. Let's pretend that's fine and there's

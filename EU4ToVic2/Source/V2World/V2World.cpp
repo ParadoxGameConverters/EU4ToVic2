@@ -67,6 +67,8 @@ V2::World::World(const EU4::World& sourceWorld,
 
 	Log(LogLevel::Info) << "-> Converting Provinces";
 	convertProvinces(sourceWorld, techGroupsMapper, sourceWorld.getRegions());
+	for (const auto& country: countries | std::views::values)
+		country->moveCapitalToOwnedProvince(provinceMapper);
 	Log(LogLevel::Progress) << "53 %";
 
 	Log(LogLevel::Info) << "-> Cataloguing Invasive Fauna";

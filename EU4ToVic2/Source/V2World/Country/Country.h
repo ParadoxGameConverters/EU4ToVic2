@@ -89,6 +89,7 @@ class Country
 	void setPrestige(const double prestige) { details.prestige = prestige; }
 	void absorbColony(Country& vassal);
 	void addProvince(std::shared_ptr<Province> _province);
+	void moveCapitalToOwnedProvince(const mappers::ProvinceMapper& provinceMapper);
 	void addState(std::shared_ptr<State> newState, const mappers::PortProvinces& portProvincesMapper);
 	void convertLeaders(const mappers::LeaderTraitMapper& leaderTraitMapper);
 	void convertUncivReforms(CIV_ALGORITHM techGroupAlgorithm, double topTech, int topInstitutions, const mappers::TechGroupsMapper& techGroupsMapper);

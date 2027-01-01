@@ -48,7 +48,10 @@ mappers::PortProvinces prepPortProvinces(const std::string& script = {})
 mappers::ProvinceMapper prepProvinceMapper()
 {
 	std::stringstream input;
-	input << "0.0.0.0 = { link = { eu4 = 131 v2 = 623 } }\n";
+	input << "0.0.0.0 = {\n";
+	input << "\tlink = { eu4 = 131 v2 = 623 }\n";
+	input << "\tlink = { eu4 = 151 v2 = 860 v2 = 859 v2 = 858 } # Constantinople -> Istanbul, Gallipoli, Kirklareli\n";
+	input << "}\n";
 	std::stringstream colonialInput;
 	return mappers::ProvinceMapper(input, colonialInput, Configuration());
 }
@@ -180,6 +183,45 @@ TEST(V2World_CountryTests, countryIsInitializedFromEU4)
 	ASSERT_THAT(history, HasSubstr("set_country_flag = eu4_country_CRO\n"));
 	auto relations = country;
 	ASSERT_EQ(-100, relations.getRelation("TUR").getRelations());
+}
+
+TEST(V2World_CountryTests, capitalIsTheFirstProvinceOfItsLink)
+{
+	const auto country = prepCountry("capital = 151");
+
+	ASSERT_EQ(860, country.getCapital());
+}
+
+TEST(V2World_CountryTests, capitalStaysInTheFirstProvinceOfItsLinkWhenOwned)
+{
+	auto country = prepCountry("capital = 151");
+	country.addProvince(prepProvince(858));
+	country.addProvince(prepProvince(860));
+
+	country.moveCapitalToOwnedProvince(prepProvinceMapper());
+
+	ASSERT_EQ(860, country.getCapital());
+}
+
+TEST(V2World_CountryTests, capitalMovesToTheNextOwnedProvinceOfItsLink)
+{
+	auto country = prepCountry("capital = 151");
+	country.addProvince(prepProvince(858));
+	country.addProvince(prepProvince(859));
+
+	country.moveCapitalToOwnedProvince(prepProvinceMapper());
+
+	ASSERT_EQ(859, country.getCapital());
+}
+
+TEST(V2World_CountryTests, capitalDoesNotMoveOutsideItsLink)
+{
+	auto country = prepCountry("capital = 151");
+	country.addProvince(prepProvince(623));
+
+	country.moveCapitalToOwnedProvince(prepProvinceMapper());
+
+	ASSERT_EQ(860, country.getCapital());
 }
 
 TEST(V2World_CountryTests, onlyLandedCountriesWarnAboutMissingReligion)

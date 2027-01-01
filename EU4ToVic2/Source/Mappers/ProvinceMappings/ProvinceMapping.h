@@ -2,6 +2,7 @@
 #define PROVINCE_MAPPING_H
 #include "Parser.h"
 #include <set>
+#include <vector>
 
 namespace mappers
 {
@@ -17,7 +18,7 @@ class ProvinceMapping: commonItems::parser
 	void registerKeys();
 
 	std::set<int> eu4Provinces;
-	std::set<int> vic2Provinces;
+	std::vector<int> vic2Provinces; // in order of the link, most important province first.
 };
 } // namespace mappers
 
