@@ -1410,7 +1410,7 @@ country_event = {
 		NOT = { exists = IMG }
 		NOT = { number_of_states = 6 }
 		capital_scope = {
-			region = 1532
+			region = CHI_1532
 		}
 		OR = {
 			primary_culture = manchu
