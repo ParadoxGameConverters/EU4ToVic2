@@ -2227,6 +2227,8 @@ void V2::World::copyHpmFiles() const
 	// events & decisions
 	overwriteFiles(hpm / "events", out / "events");
 	overwriteFiles(hpm / "decisions", out / "decisions");
+	std::filesystem::copy(hpm / "gfx/pictures/events", out / "gfx/pictures/events", overwrite);
+	std::filesystem::copy(hpm / "gfx/pictures/decisions", out / "gfx/pictures/decisions", overwrite);
 
 	// common
 	std::filesystem::copy_file(hpm / "common/cb_types.txt", out / "common/cb_types.txt", overwrite);
