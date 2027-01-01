@@ -611,7 +611,7 @@ country_event = {
 		is_cultural_union = no
 		NOT = { literacy = 0.5 }
 		NOT = { number_of_states = 5 } #Let's avoid big countries getting annexed
-		ai = no
+		ai = yes
 		has_global_flag = der_postcolonialism
 		OR = {
 			capital_scope = {
@@ -640,8 +640,7 @@ country_event = {
 		}
 		sphere_owner = {
 			civilized = yes
-			neighbour = FROM
-			stronger_army_than = FROM
+			neighbour = THIS
 		}
 	}
 	
@@ -667,8 +666,10 @@ country_event = {
 	
 	option = {
 		name = "EVTOPTA451001"
-		sphere_owner = { inherit = FROM }
-		sphere_owner = { badboy = 5 }
+		sphere_owner = {
+			badboy = 5
+			inherit = THIS
+		}
 	}
 }
 country_event = {
