@@ -56,7 +56,7 @@ link = { eu4 = d_estonia v2 = EST } # Estonia
 link = { eu4 = SMI v2 = SMI } # Sami
 link = { eu4 = d_sami v2 = SMI } #Sami
 link = { eu4 = k_sapmi v2 = SMI } #Sami
-#link = { eu4 = KRL v2 = XXX } # Karelia => d_karelia
+link = { eu4 = KRL v2 = KRL } # Karelia
 link = { eu4 = ICE v2 = ICL } # Iceland
 link = { eu4 = d_iceland v2 = ICL } # Iceland
 
@@ -143,6 +143,7 @@ link = { eu4 = k_wales v2 = WHA } # Wales
 link = { eu4 = NOL v2 = NOL } # Northumberland
 link = { eu4 = d_northumberland v2 = NOL } # Northumberland
 link = { eu4 = GBR v2 = ENG } # Great Britain => United Kingdom
+link = { eu4 = EIC v2 = EIC } # East India Company
 link = { eu4 = e_britannia v2 = ENG } # Britannia => United Kingdom
 #link = { eu4 = MTH v2 = XXX } # Meath => d_meath
 link = { eu4 = ULS v2 = TYR } # Ulster => Tyrone
@@ -412,8 +413,8 @@ link = { eu4 = MOD v2 = MOD } # Modena
 link = { eu4 = d_modena v2 = MOD } # Modena
 link = { eu4 = NAP v2 = NAP } # Naples
 link = { eu4 = k_naples v2 = NAP } # Naples
-link = { eu4 = PAP v2 = PAP } # Papal States
 link = { eu4 = PAP v2 = ITP reform = kingdom_of_god_reform } # Kingdom of God => Papal Italy
+link = { eu4 = PAP v2 = PAP } # Papal States
 link = { eu4 = k_papal_state v2 = PAP } # Papal States
 link = { eu4 = k_papacy v2 = PAP } # Papal States
 link = { eu4 = PAR v2 = PAR } # Parma
@@ -641,6 +642,7 @@ link = { eu4 = KHO v2 = KHO } # Khorasan
 link = { eu4 = k_khorasan v2 = KHO } # Khorasan
 link = { eu4 = d_khorasan v2 = KHO } # Khorasan
 link = { eu4 = PER v2 = PER } # Persia
+link = { eu4 = ERS v2 = PER } # Iran => Persia
 link = { eu4 = k_persia v2 = PER } # Persia
 link = { eu4 = e_persia v2 = PER } # Persia
 link = { eu4 = QAR v2 = QAR } # Qara Koyunlu
@@ -741,7 +743,7 @@ link = { eu4 = JIM v2 = JIM } # Jima
 link = { eu4 = WLY v2 = WLY } # Welayta
 #link = { eu4 = DAM v2 = XXX } # Damot => d_damot
 link = { eu4 = HDY v2 = HDY } # Hadiya
-#link = { eu4 = SOA v2 = XXX } # Shewa => d_shewa
+link = { eu4 = SOA v2 = SHW } # Shewa
 link = { eu4 = JJI v2 = JJI } # Janjiro
 link = { eu4 = ABB v2 = ABB } # Dongola
 
@@ -1531,7 +1533,6 @@ link = { eu4 = c_makran v2 = MAK } #Makran
 link = { eu4 = c_weimar v2 = WEI } #Weimar
 link = { eu4 = k_alania v2 = ALN } #Alania
 link = { eu4 = d_yugra v2 = UGR } #Yugra
-link = { eu4 = k_rum v2 = RUM } #Rûm
 link = { eu4 = e_lechczechrus v2 = SLA } #the Slavic Union
 link = { eu4 = e_turkestan v2 = TKS } #Turkestan
 link = { eu4 = k_galicia-volhynia v2 = GLM } #Galicia-Volhynia
@@ -1579,7 +1580,6 @@ link = { eu4 = CVS v2 = CVS } # Chuvashia
 ## CK3 titles with a Vic2 equivalent
 # Empires
 link = { eu4 = e_guinea v2 = GNE } # Guinea
-link = { eu4 = e_maghreb v2 = MGH } # Maghreb
 link = { eu4 = e_siberia v2 = SIB } # Siberia
 link = { eu4 = e_kirghiz_khanate v2 = KYR } # Kyrgyz Khanate => Kyrgyzstan
 link = { eu4 = e_slavia v2 = SLA } # Slavia => Slavic Union
@@ -1665,7 +1665,6 @@ link = { eu4 = MRR v2 = MRR } # Merya Mari
 link = { eu4 = MUZ v2 = MUZ } # Muzaffarid
 link = { eu4 = NRI v2 = NRI } # Nri
 link = { eu4 = OUA v2 = OUA } # Ouarsenis
-link = { eu4 = PAH v2 = PHG } # Pahang
 link = { eu4 = PBG v2 = PBG } # Palatinate-Burgundy
 link = { eu4 = PDA v2 = PDA } # Podolia
 link = { eu4 = PIN v2 = PNY } # Pinya
@@ -1807,7 +1806,6 @@ link = { eu4 = URU v2 = URU } #Uruguay
 link = { eu4 = GVO v2 = VOL } #HalychVolhynia
 link = { eu4 = SWR v2 = WEI } #Weimar
 link = { eu4 = UIG v2 = XIN } #Uighurustan
-link = { eu4 = YEM v2 = YEM } #Yemen
 link = { eu4 = YRK v2 = YRK } #Yarkand
 link = { eu4 = ZOU v2 = ZHO } #Zhou
 
