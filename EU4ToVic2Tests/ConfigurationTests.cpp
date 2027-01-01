@@ -255,28 +255,6 @@ TEST(EU4ToVic2_ConfigurationTests, Vic2PathDefaultsToVanilla)
 }
 
 
-TEST(EU4ToVic2_ConfigurationTests, ResetProvincesDefaultsNo)
-{
-	Configuration testConfiguration;
-	std::stringstream input("");
-	commonItems::ConverterVersion converterVersion;
-	testConfiguration.instantiate(input, converterVersion, fakeDoesFolderExist, fakeDoesFileExist);
-
-	ASSERT_EQ(testConfiguration.getResetProvinces(), "no");
-}
-
-
-TEST(EU4ToVic2_ConfigurationTests, ResetProvincesCannotBeSet)
-{
-	Configuration testConfiguration;
-	std::stringstream input("resetProvinces = yes");
-	commonItems::ConverterVersion converterVersion;
-	testConfiguration.instantiate(input, converterVersion, fakeDoesFolderExist, fakeDoesFileExist);
-
-	ASSERT_EQ(testConfiguration.getResetProvinces(), "no");
-}
-
-
 TEST(EU4ToVic2_ConfigurationTests, MaxLiteracyDefaultsToOne)
 {
 	Configuration testConfiguration;

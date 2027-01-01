@@ -241,6 +241,7 @@ void V2::Diplomacy::output() const
 	if (!puppetStates.is_open())
 		throw std::runtime_error("Could not create puppet states history file!");
 
+	// We never create personal unions, but an empty file needs to replace the vanilla one.
 	std::ofstream unions("output" / theConfiguration.getOutputName() / "history/diplomacy/Unions.txt");
 	if (!unions.is_open())
 		throw std::runtime_error("Could not create unions history file!");
@@ -250,10 +251,6 @@ void V2::Diplomacy::output() const
 		if (agreement.getType() == "guarantee")
 		{
 			guarantees << agreement;
-		}
-		else if (agreement.getType() == "union")
-		{
-			unions << agreement;
 		}
 		else if (agreement.getType() == "vassal")
 		{

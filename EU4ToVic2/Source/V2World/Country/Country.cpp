@@ -255,11 +255,6 @@ V2::NationalValue V2::Country::getNationalValueScores() const
 	return investments;
 }
 
-void V2::Country::addRelation(Relation& newRelation)
-{
-	relations.insert(std::make_pair(newRelation.getTarget(), newRelation));
-}
-
 V2::Relation& V2::Country::getRelation(const std::string& target)
 {
 	const auto& relation = relations.find(target);

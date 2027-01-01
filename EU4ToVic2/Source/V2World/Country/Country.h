@@ -84,9 +84,7 @@ class Country
 		 const mappers::PortProvinces& portProvincesMapper,
 		 const mappers::ProvinceMapper& provinceMapper);
 
-	void setNewCountry() { newCountry = true; }
 	void setColonyOverlord(const std::string& colony) { colonyOverlord = colony; }
-	void addRelation(Relation& newRelation);
 	void addPrestige(const double additionalPrestige) { details.prestige += additionalPrestige; }
 	void setPrestige(const double prestige) { details.prestige = prestige; }
 	void absorbColony(Country& vassal);
@@ -150,7 +148,6 @@ class Country
 	[[nodiscard]] const auto& getPrimaryCulture() const { return details.primaryCulture; }
 	[[nodiscard]] const auto& getEU4PrimaryCulture() const { return details.eu4PrimaryCulture; }
 	[[nodiscard]] const auto& getAcceptedCultures() const { return details.acceptedCultures; }
-	[[nodiscard]] const auto& getEU4AcceptedCultures() const { return details.eu4acceptedCultures; }
 	[[nodiscard]] bool isEmperorHRE() const { return details.holyRomanEmperor; }
 	[[nodiscard]] bool isMemberHRE() const { return details.inHRE; }
 	[[nodiscard]] const auto& getParties() const { return details.parties; }

@@ -505,9 +505,6 @@
     <Filter Include="MapperTests">
       <UniqueIdentifier>{464b88af-654c-465b-a04b-5006c936bb45}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Mocks">
-      <UniqueIdentifier>{ee4bf73c-f3a3-44d9-96c7-d17c2ef2af32}</UniqueIdentifier>
-    </Filter>
     <Filter Include="HelpersTests">
       <UniqueIdentifier>{990552e6-b585-4a97-8e3c-63c6099e25e1}</UniqueIdentifier>
     </Filter>
@@ -733,10 +730,5 @@
     <Filter Include="V2WorldTests\WarTests">
       <UniqueIdentifier>{a0fd873a-52a5-4acd-8716-cba9cf37727a}</UniqueIdentifier>
     </Filter>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Mocks\Vic2CountryMock.h">
-      <Filter>Mocks</Filter>
-    </ClInclude>
   </ItemGroup>
 </Project>

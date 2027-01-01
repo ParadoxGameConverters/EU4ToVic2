@@ -20,9 +20,7 @@ class CustomColors: public commonItems::parser
 
 	[[nodiscard]] const auto& getCustomColors() const { return customColors; }
 
-	void setFlag(const int fl) { customColors.flag = fl; }
 	void setColor(const int col) { customColors.color = col; }
-	void setSymbolIndex(const int si) { customColors.symbolIndex = si; }
 	void setFlagColors(const commonItems::Color& col) { customColors.flagColors = col; }
 
   private:

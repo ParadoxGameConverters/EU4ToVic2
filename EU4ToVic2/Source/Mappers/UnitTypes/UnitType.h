@@ -11,7 +11,6 @@ class UnitType: commonItems::parser
 	explicit UnitType(std::istream& theStream);
 	explicit UnitType(const std::filesystem::path& filePath);
 
-	void setStrength(const int theStrength) { strength = theStrength; }
 
 	[[nodiscard]] auto getCategory() const { return unitType; }
 	[[nodiscard]] auto getStrength() const { return strength; }

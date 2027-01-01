@@ -23,8 +23,6 @@ class Culture: commonItems::parser
 	[[nodiscard]] auto isNeoCulture() const { return neoCulture; }
 	[[nodiscard]] auto getRadicalism() const { return radicalism; }
 
-	void setFirstNames(const std::vector<std::string>& theFirstNames) { firstNames = theFirstNames; }
-	void setLastNames(const std::vector<std::string>& theLastNames) { lastNames = theLastNames; }
 	void setColor(const commonItems::Color& theColor) { color = theColor; }
 
 	void addMaleNames(const std::vector<std::string>& names) { maleNames.insert(maleNames.end(), names.begin(), names.end()); }

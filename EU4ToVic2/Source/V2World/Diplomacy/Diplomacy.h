@@ -18,7 +18,6 @@ class Diplomacy
 	explicit Diplomacy(mappers::AgreementMapper theAgreementMapper): agreementMapper(std::move(theAgreementMapper)) {}
 
 	void output() const;
-	void addAgreement(const Agreement& agreement) { agreements.push_back(agreement); }
 	void convertDiplomacy(std::vector<EU4::EU4Agreement> agreements,
 		 const mappers::CountryMappings& countryMapper,
 		 std::map<std::string, std::shared_ptr<Country>>& countries);
@@ -28,7 +27,6 @@ class Diplomacy
 	std::vector<Agreement> agreements;
 
 	mappers::AgreementMapper agreementMapper;
-	std::map<std::string, double> conglomerateCache;
 	std::map<std::string, double> vassalCache;
 	std::map<std::string, double> masterCache;
 	std::map<std::string, std::set<std::string>> masterVassals;

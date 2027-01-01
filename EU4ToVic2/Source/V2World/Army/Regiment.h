@@ -20,14 +20,6 @@ enum class REGIMENTTYPE
 	clipper_transport,
 };
 
-static std::map<std::string, REGIMENTTYPE> RegimentNameToType{{"irregular", REGIMENTTYPE::irregular},
-	 {"infantry", REGIMENTTYPE::infantry},
-	 {"cavalry", REGIMENTTYPE::cavalry},
-	 {"artillery", REGIMENTTYPE::artillery},
-	 {"manowar", REGIMENTTYPE::manowar},
-	 {"frigate", REGIMENTTYPE::frigate},
-	 {"clipper_transport", REGIMENTTYPE::clipper_transport}};
-
 static std::map<REGIMENTTYPE, std::string> RegimentTypeToName{{REGIMENTTYPE::irregular, "irregular"},
 	 {REGIMENTTYPE::infantry, "infantry"},
 	 {REGIMENTTYPE::cavalry, "cavalry"},

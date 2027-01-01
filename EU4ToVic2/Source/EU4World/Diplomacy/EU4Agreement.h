@@ -11,7 +11,6 @@ class EU4Agreement: commonItems::parser
 	explicit EU4Agreement(std::istream& theStream);
 
 	void setAgreementType(const std::string& _type) { agreementType = _type; }
-	void setTargetTag(const std::string& tag) { targetTag = tag; }
 
 	[[nodiscard]] const auto& getAgreementType() const { return agreementType; }
 	[[nodiscard]] const auto& getOriginTag() const { return originTag; }
