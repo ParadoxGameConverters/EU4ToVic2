@@ -1,35 +1,17 @@
 #include "MappingChecker.h"
 #include "../../EU4World/World.h"
 #include "../../Mappers/CultureMapper/CultureMapper.h"
-#include "../../Mappers/ProvinceMappings/ProvinceMapper.h"
 #include "../../Mappers/ReligionMapper/ReligionMapper.h"
 #include "CultureGroups/Culture.h"
 #include "CultureGroups/CultureGroup.h"
 #include "Log.h"
 
-void V2::MappingChecker::check(const EU4::World& sourceWorld,
-	 const mappers::ProvinceMapper& provinceMapper,
-	 const mappers::ReligionMapper& religionMapper,
-	 const mappers::CultureMapper& cultureMapper) const
+void V2::MappingChecker::check(const EU4::World& sourceWorld, const mappers::ReligionMapper& religionMapper, const mappers::CultureMapper& cultureMapper) const
 {
-	// Log(LogLevel::Info) << "-> Checking all Land Provinces Mapped (and may kraken take the rest)";
-	// checkAllEU4ProvincesMapped(sourceWorld, provinceMapper); TODO: REenable after land/lake/sea filtering
 	Log(LogLevel::Info) << "-> Checking all Cultures Mapped";
 	checkAllEU4CulturesMapped(sourceWorld, cultureMapper);
 	Log(LogLevel::Info) << "-> Checking all Religions Mapped";
 	checkAllEU4ReligionsMapped(sourceWorld, religionMapper);
-}
-
-
-void V2::MappingChecker::checkAllEU4ProvincesMapped(const EU4::World& sourceWorld, const mappers::ProvinceMapper& provinceMapper)
-{
-	for (const auto& eu4province: sourceWorld.getProvinces())
-	{
-		if (provinceMapper.getVic2ProvinceNumbers(eu4province.first).empty())
-		{
-			Log(LogLevel::Warning) << "No mapping for EU4 province " << eu4province.first << ", check province_mappings.txt!";
-		}
-	}
 }
 
 void V2::MappingChecker::checkAllEU4ReligionsMapped(const EU4::World& sourceWorld, const mappers::ReligionMapper& religionMapper)
