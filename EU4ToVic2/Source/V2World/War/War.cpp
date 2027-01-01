@@ -10,27 +10,8 @@ bool V2::War::loadWar(const EU4::War& eu4War,
 	details = eu4War.getDetails();
 	name = eu4War.getName();
 
-	std::vector<std::string> translatedAttackers; // vector to preserve order. First attacker is primary.
-	std::vector<std::string> translatedDefenders; // vector to preserve order. First attacker is primary.
-	for (const auto& actor: eu4War.getAttackers())
-	{
-		// The preambule to make sure we're not fighting ghosts.
-		const auto& V2Tag = translateActor(actor, countryMapper, countries);
-		if (!V2Tag)
-			continue;
-		translatedAttackers.push_back(*V2Tag);
-	}
-	for (const auto& actor: eu4War.getDefenders())
-	{
-		// The preambule to make sure we're not fighting ghosts.
-		const auto& V2Tag = translateActor(actor, countryMapper, countries);
-		if (!V2Tag)
-			continue;
-		translatedDefenders.push_back(*V2Tag);
-	}
-
-	attackers.swap(translatedAttackers);
-	defenders.swap(translatedDefenders);
+	attackers = translateActors(eu4War.getAttackers(), countryMapper, countries);
+	defenders = translateActors(eu4War.getDefenders(), countryMapper, countries);
 
 	const auto& ifWarGoal = warGoalMapper.translateWarGoal(details.warGoalType);
 	if (ifWarGoal)
@@ -48,19 +29,26 @@ bool V2::War::loadWar(const EU4::War& eu4War,
 		return false;
 
 	const auto& ifTargetTag = translateActor(details.targetTag, countryMapper, countries);
-	if (ifTargetTag)
-	{
-		details.targetTag = *ifTargetTag;
-	}
-	else
-	{
-		details.targetTag.clear();
-	}
+	details.targetTag = ifTargetTag.value_or("");
 
 	// we should map the target province to something, or reset it to zero if we cannot.
 	const auto& ifProvinceID = provinceMapper.getVic2ProvinceNumbers(details.targetProvinceID);
 	!ifProvinceID.empty() ? details.targetProvinceID = *ifProvinceID.begin() : details.targetProvinceID = 0;
 	return true;
+}
+
+std::vector<std::string> V2::War::translateActors(const std::vector<std::string>& actors,
+	 const mappers::CountryMappings& countryMapper,
+	 std::map<std::string, std::shared_ptr<Country>>& countries)
+{
+	std::vector<std::string> translatedActors; // vector to preserve order. First one is primary.
+	for (const auto& actor: actors)
+	{
+		// The preambule to make sure we're not fighting ghosts.
+		if (const auto& V2Tag = translateActor(actor, countryMapper, countries); V2Tag)
+			translatedActors.push_back(*V2Tag);
+	}
+	return translatedActors;
 }
 
 std::optional<std::string> V2::War::translateActor(const std::string& actor,

@@ -38,6 +38,9 @@ class CultureMappingRule: commonItems::parser
 
   private:
 	void registerKeys();
+	[[nodiscard]] static bool qualifierMatches(const std::set<std::string>& qualifiers, const std::string& value);
+	[[nodiscard]] bool provinceMatches(int eu4Province) const;
+	[[nodiscard]] bool regionMatches(const EU4::Regions& eu4Regions, int eu4Province) const;
 
 	std::string destinationCulture;
 	std::string hpmCulture;

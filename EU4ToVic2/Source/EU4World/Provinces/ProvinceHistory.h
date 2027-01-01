@@ -36,6 +36,10 @@ class ProvinceHistory: commonItems::convenientParser
 
   private:
 	void registerKeys();
+	[[nodiscard]] static date getEndDate();
+	[[nodiscard]] static date getEventDate(const std::vector<std::pair<date, std::string>>& history,
+		 const std::vector<std::pair<date, std::string>>::const_iterator& event);
+	void storePopRatio(const date& oldDate, const date& newDate, PopRatio& currentPop, double assimilationFactor);
 	void decayPopRatios(const date& oldDate, const date& newDate, PopRatio& currentPop, double assimilationFactor);
 
 	std::string startingCulture;

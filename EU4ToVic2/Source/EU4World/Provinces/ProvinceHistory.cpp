@@ -4,6 +4,7 @@
 #include "DateItems.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include <algorithm>
 #include <ranges>
 
 EU4::ProvinceHistory::ProvinceHistory(std::istream& theStream)
@@ -96,82 +97,55 @@ void EU4::ProvinceHistory::buildPopRatios(const double assimilationFactor)
 	if (cultureHistory.empty() || religionHistory.empty())
 		return;
 
-	auto endDate = theConfiguration.getLastEU4Date();
-	if (endDate > HARD_ENDING_DATE || endDate == date(1, 1, 1))
-		endDate = HARD_ENDING_DATE;
-
-	std::string startCulture;
 	auto cultureEvent = cultureHistory.begin();
-	if (cultureEvent != cultureHistory.end())
-	{
-		startCulture = cultureEvent->second;
-		++cultureEvent;
-	}
-
-	std::string startReligion;
 	auto religionEvent = religionHistory.begin();
-	if (religionEvent != religionHistory.end())
-	{
-		startReligion = religionEvent->second;
-		++religionEvent;
-	}
+	PopRatio currentRatio(cultureEvent->second, religionEvent->second);
+	++cultureEvent;
+	++religionEvent;
 
-	PopRatio currentRatio(startCulture, startReligion);
-	date cultureEventDate;
-	date religionEventDate;
 	auto lastLoopDate = theConfiguration.getStartEU4Date();
 	while (cultureEvent != cultureHistory.end() || religionEvent != religionHistory.end())
 	{
-		if (cultureEvent == cultureHistory.end())
-			cultureEventDate = FUTURE_DATE;
+		const auto cultureEventDate = getEventDate(cultureHistory, cultureEvent);
+		const auto religionEventDate = getEventDate(religionHistory, religionEvent);
+		const auto eventDate = std::min(cultureEventDate, religionEventDate);
+
+		storePopRatio(lastLoopDate, eventDate, currentRatio, assimilationFactor);
+
+		if (cultureEventDate == religionEventDate) // culture and religion change on the same day;
+			currentRatio.convertTo((cultureEvent++)->second, (religionEvent++)->second);
+		else if (cultureEventDate == eventDate)
+			currentRatio.convertToCulture((cultureEvent++)->second);
 		else
-			cultureEventDate = cultureEvent->first;
-
-		if (religionEvent == religionHistory.end())
-			religionEventDate = FUTURE_DATE;
-		else
-			religionEventDate = religionEvent->first;
-
-		if (cultureEventDate < religionEventDate)
-		{
-			decayPopRatios(lastLoopDate, cultureEventDate, currentRatio, assimilationFactor);
-			popRatios.push_back(currentRatio);
-			for (auto& itr: popRatios)
-				itr.convertFrom();
-
-			currentRatio.convertToCulture(cultureEvent->second);
-			lastLoopDate = cultureEventDate;
-			++cultureEvent;
-		}
-		else if (cultureEventDate == religionEventDate)
-		{
-			// culture and religion change on the same day;
-			decayPopRatios(lastLoopDate, cultureEventDate, currentRatio, assimilationFactor);
-			popRatios.push_back(currentRatio);
-			for (auto& itr: popRatios)
-				itr.convertFrom();
-
-			currentRatio.convertTo(cultureEvent->second, religionEvent->second);
-			lastLoopDate = cultureEventDate;
-			++cultureEvent;
-			++religionEvent;
-		}
-		else if (religionEventDate < cultureEventDate)
-		{
-			decayPopRatios(lastLoopDate, religionEventDate, currentRatio, assimilationFactor);
-			popRatios.push_back(currentRatio);
-			for (auto& itr: popRatios)
-				itr.convertFrom();
-
-			currentRatio.convertToReligion(religionEvent->second);
-			lastLoopDate = religionEventDate;
-			++religionEvent;
-		}
+			currentRatio.convertToReligion((religionEvent++)->second);
+		lastLoopDate = eventDate;
 	}
-	decayPopRatios(lastLoopDate, endDate, currentRatio, assimilationFactor);
+	decayPopRatios(lastLoopDate, getEndDate(), currentRatio, assimilationFactor);
 
 	if (!currentRatio.getCulture().empty() || !currentRatio.getReligion().empty())
 		popRatios.push_back(currentRatio);
+}
+
+date EU4::ProvinceHistory::getEventDate(const std::vector<std::pair<date, std::string>>& history,
+	 const std::vector<std::pair<date, std::string>>::const_iterator& event)
+{
+	return event != history.end() ? event->first : FUTURE_DATE;
+}
+
+date EU4::ProvinceHistory::getEndDate()
+{
+	const auto endDate = theConfiguration.getLastEU4Date();
+	if (endDate > HARD_ENDING_DATE || endDate == date(1, 1, 1))
+		return HARD_ENDING_DATE;
+	return endDate;
+}
+
+void EU4::ProvinceHistory::storePopRatio(const date& oldDate, const date& newDate, PopRatio& currentPop, const double assimilationFactor)
+{
+	decayPopRatios(oldDate, newDate, currentPop, assimilationFactor);
+	popRatios.push_back(currentPop);
+	for (auto& popRatio: popRatios)
+		popRatio.convertFrom();
 }
 
 void EU4::ProvinceHistory::decayPopRatios(const date& oldDate, const date& newDate, PopRatio& currentPop, const double assimilationFactor)

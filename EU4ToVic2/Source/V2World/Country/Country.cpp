@@ -17,6 +17,7 @@
 #include "Configuration.h"
 #include "Log.h"
 #include "OSCompatibilityLayer.h"
+#include <algorithm>
 #include <cmath>
 #include <ranges>
 
@@ -315,79 +316,48 @@ void V2::Country::determineGovernmentType(const mappers::IdeaEffectMapper& ideaE
 
 void V2::Country::finalizeInvestments(const mappers::IdeaEffectMapper& ideaEffectMapper)
 {
-	details.technologies.army = srcCountry->getArmy();
-	details.technologies.navy = srcCountry->getNavy();
-	details.technologies.commerce = srcCountry->getCommerce();
-	details.technologies.industry = srcCountry->getIndustry();
-	details.technologies.culture = srcCountry->getCulture();
-	details.reforms.slavery = srcCountry->getSlavery();
-	details.reforms.upper_house_composition = srcCountry->getUpper_house_composition();
-	details.reforms.vote_franchise = srcCountry->getVote_franchise();
-	details.reforms.voting_system = srcCountry->getVoting_system();
-	details.reforms.public_meetings = srcCountry->getPublic_meetings();
-	details.reforms.press_rights = srcCountry->getPress_rights();
-	details.reforms.trade_unions = srcCountry->getTrade_unions();
-	details.reforms.political_parties = srcCountry->getPolitical_parties();
-	details.nationalValues.liberty = srcCountry->getLiberty();
-	details.nationalValues.equality = srcCountry->getEquality();
-	details.nationalValues.order = srcCountry->getOrder();
-	details.literacyInvestment = srcCountry->getLiteracy();
-	details.upperHouses.reactionary = srcCountry->getReactionary();
-	details.upperHouses.liberal = srcCountry->getLiberal();
-
 	// Collect and finalize all idea/reform/government effects. We have combined reforms + ideas incoming, but lack government component (the last 33%)
 	// Resulting scores for all of these will be between -5 and 5, with 0 being average and ignored.
 	// Each point above or below 5 should alter absolute values by 10%.
+	const auto& government = details.government;
 
-	if (ideaEffectMapper.getArmyFromIdea(details.government) && *ideaEffectMapper.getArmyFromIdea(details.government) != 0)
-		details.technologies.army = (2 * details.technologies.army + *ideaEffectMapper.getArmyFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getNavyFromIdea(details.government) && *ideaEffectMapper.getNavyFromIdea(details.government) != 0)
-		details.technologies.navy = (2 * details.technologies.navy + *ideaEffectMapper.getNavyFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getCommerceFromIdea(details.government) && *ideaEffectMapper.getCommerceFromIdea(details.government) != 0)
-		details.technologies.commerce = (2 * details.technologies.commerce + *ideaEffectMapper.getCommerceFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getIndustryFromIdea(details.government) && *ideaEffectMapper.getIndustryFromIdea(details.government) != 0)
-		details.technologies.industry = (2 * details.technologies.industry + *ideaEffectMapper.getIndustryFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getCultureFromIdea(details.government) && *ideaEffectMapper.getCultureFromIdea(details.government) != 0)
-		details.technologies.culture = (2 * details.technologies.culture + *ideaEffectMapper.getCultureFromIdea(details.government)) / 3;
+	details.technologies.army = addGovernmentEffect(srcCountry->getArmy(), ideaEffectMapper.getArmyFromIdea(government));
+	details.technologies.navy = addGovernmentEffect(srcCountry->getNavy(), ideaEffectMapper.getNavyFromIdea(government));
+	details.technologies.commerce = addGovernmentEffect(srcCountry->getCommerce(), ideaEffectMapper.getCommerceFromIdea(government));
+	details.technologies.industry = addGovernmentEffect(srcCountry->getIndustry(), ideaEffectMapper.getIndustryFromIdea(government));
+	details.technologies.culture = addGovernmentEffect(srcCountry->getCulture(), ideaEffectMapper.getCultureFromIdea(government));
 
-	if (ideaEffectMapper.getSlaveryFromIdea(details.government) && *ideaEffectMapper.getSlaveryFromIdea(details.government) != 0)
-		details.reforms.slavery = (2 * details.reforms.slavery + *ideaEffectMapper.getSlaveryFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getUpper_house_compositionFromIdea(details.government) && *ideaEffectMapper.getUpper_house_compositionFromIdea(details.government) != 0)
-		details.reforms.upper_house_composition =
-			 (2 * details.reforms.upper_house_composition + *ideaEffectMapper.getUpper_house_compositionFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getVote_franchiseFromIdea(details.government) && *ideaEffectMapper.getVote_franchiseFromIdea(details.government) != 0)
-		details.reforms.vote_franchise = (2 * details.reforms.vote_franchise + *ideaEffectMapper.getVote_franchiseFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getVoting_systemFromIdea(details.government) && *ideaEffectMapper.getVoting_systemFromIdea(details.government) != 0)
-		details.reforms.voting_system = (2 * details.reforms.voting_system + *ideaEffectMapper.getVoting_systemFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getPublic_meetingsFromIdea(details.government) && *ideaEffectMapper.getPublic_meetingsFromIdea(details.government) != 0)
-		details.reforms.public_meetings = (2 * details.reforms.public_meetings + *ideaEffectMapper.getPublic_meetingsFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getPress_rightsFromIdea(details.government) && *ideaEffectMapper.getPress_rightsFromIdea(details.government) != 0)
-		details.reforms.press_rights = (2 * details.reforms.press_rights + *ideaEffectMapper.getPress_rightsFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getTrade_unionsFromIdea(details.government) && *ideaEffectMapper.getTrade_unionsFromIdea(details.government) != 0)
-		details.reforms.trade_unions = (2 * details.reforms.trade_unions + *ideaEffectMapper.getTrade_unionsFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getPolitical_partiesFromIdea(details.government) && *ideaEffectMapper.getPolitical_partiesFromIdea(details.government) != 0)
-		details.reforms.political_parties = (2 * details.reforms.political_parties + *ideaEffectMapper.getPolitical_partiesFromIdea(details.government)) / 3;
+	details.reforms.slavery = addGovernmentEffect(srcCountry->getSlavery(), ideaEffectMapper.getSlaveryFromIdea(government));
+	details.reforms.upper_house_composition =
+		 addGovernmentEffect(srcCountry->getUpper_house_composition(), ideaEffectMapper.getUpper_house_compositionFromIdea(government));
+	details.reforms.vote_franchise = addGovernmentEffect(srcCountry->getVote_franchise(), ideaEffectMapper.getVote_franchiseFromIdea(government));
+	details.reforms.voting_system = addGovernmentEffect(srcCountry->getVoting_system(), ideaEffectMapper.getVoting_systemFromIdea(government));
+	details.reforms.public_meetings = addGovernmentEffect(srcCountry->getPublic_meetings(), ideaEffectMapper.getPublic_meetingsFromIdea(government));
+	details.reforms.press_rights = addGovernmentEffect(srcCountry->getPress_rights(), ideaEffectMapper.getPress_rightsFromIdea(government));
+	details.reforms.trade_unions = addGovernmentEffect(srcCountry->getTrade_unions(), ideaEffectMapper.getTrade_unionsFromIdea(government));
+	details.reforms.political_parties = addGovernmentEffect(srcCountry->getPolitical_parties(), ideaEffectMapper.getPolitical_partiesFromIdea(government));
 
-	if (ideaEffectMapper.getLibertyFromIdea(details.government) && *ideaEffectMapper.getLibertyFromIdea(details.government) != 0)
-		details.nationalValues.liberty = (2 * details.nationalValues.liberty + *ideaEffectMapper.getLibertyFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getEqualityFromIdea(details.government) && *ideaEffectMapper.getEqualityFromIdea(details.government) != 0)
-		details.nationalValues.equality = (2 * details.nationalValues.equality + *ideaEffectMapper.getEqualityFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getOrderFromIdea(details.government) && *ideaEffectMapper.getOrderFromIdea(details.government) != 0)
-		details.nationalValues.order = (2 * details.nationalValues.order + *ideaEffectMapper.getOrderFromIdea(details.government)) / 3;
+	details.nationalValues.liberty = addGovernmentEffect(srcCountry->getLiberty(), ideaEffectMapper.getLibertyFromIdea(government));
+	details.nationalValues.equality = addGovernmentEffect(srcCountry->getEquality(), ideaEffectMapper.getEqualityFromIdea(government));
+	details.nationalValues.order = addGovernmentEffect(srcCountry->getOrder(), ideaEffectMapper.getOrderFromIdea(government));
 
-	if (ideaEffectMapper.getReactionaryFromIdea(details.government) && *ideaEffectMapper.getReactionaryFromIdea(details.government) != 0)
-		details.upperHouses.reactionary = (2 * details.upperHouses.reactionary + *ideaEffectMapper.getReactionaryFromIdea(details.government)) / 3;
-	if (ideaEffectMapper.getLiberalFromIdea(details.government) && *ideaEffectMapper.getLiberalFromIdea(details.government) != 0)
-		details.upperHouses.liberal = (2 * details.upperHouses.liberal + *ideaEffectMapper.getLiberalFromIdea(details.government)) / 3;
+	details.upperHouses.reactionary = addGovernmentEffect(srcCountry->getReactionary(), ideaEffectMapper.getReactionaryFromIdea(government));
+	details.upperHouses.liberal = addGovernmentEffect(srcCountry->getLiberal(), ideaEffectMapper.getLiberalFromIdea(government));
 
-	if (ideaEffectMapper.getLiteracyFromIdea(details.government) && *ideaEffectMapper.getLiteracyFromIdea(details.government) != 0)
-		details.literacyInvestment = (2 * details.literacyInvestment + *ideaEffectMapper.getLiteracyFromIdea(details.government)) / 3;
+	details.literacyInvestment = addGovernmentEffect(srcCountry->getLiteracy(), ideaEffectMapper.getLiteracyFromIdea(government));
 
 	// Finally a patch for those silly democracies that go too low.
 	if (details.government == "democracy" && details.reforms.vote_franchise < -2.5)
 		details.reforms.vote_franchise = -2;
 	if (details.government == "democracy" && details.reforms.upper_house_composition < 0)
 		details.reforms.upper_house_composition = 1;
+}
+
+double V2::Country::addGovernmentEffect(const double investment, const std::optional<int>& governmentEffect)
+{
+	if (!governmentEffect || *governmentEffect == 0)
+		return investment;
+	return (2 * investment + *governmentEffect) / 3;
 }
 
 void V2::Country::resolvePolitics()
@@ -430,13 +400,7 @@ void V2::Country::resolvePolitics()
 		ideology = "conservative";
 	}
 
-	std::vector<Party> parties;
-	if (!modCommons.getParties().empty())
-		parties = modCommons.getParties();
-	else
-		parties = details.parties;
-
-	for (const auto& party: parties)
+	for (const auto& party: getActiveParties())
 	{
 		if (party.isActiveOn(date("1836.1.1")) && party.getIdeology() == ideology)
 		{
@@ -444,6 +408,16 @@ void V2::Country::resolvePolitics()
 			break;
 		}
 	}
+}
+
+const std::vector<V2::Party>& V2::Country::getActiveParties() const
+{
+	return modCommons.getParties().empty() ? details.parties : modCommons.getParties();
+}
+
+std::shared_ptr<V2::UnitNames> V2::Country::getUnitNames() const
+{
+	return modCommons.getUnitNames() ? modCommons.getUnitNames() : details.unitNames;
 }
 
 void V2::Country::generateRelations(const mappers::CountryMappings& countryMapper)
@@ -463,32 +437,42 @@ void V2::Country::calculateLiteracy()
 {
 	details.literacy = 0.4;
 
-	if (srcCountry->getReligion() == "protestant" || srcCountry->getReligion() == "anglican" || srcCountry->getReligion() == "confucian" ||
-		 srcCountry->getReligion() == "reformed")
-	{
+	static const std::set<std::string> literateReligions = {"protestant", "anglican", "confucian", "reformed"};
+	if (literateReligions.contains(srcCountry->getReligion()))
 		details.literacy += 0.1;
+
+	static const std::set<std::string> literacyModifiers = {"the_school_establishment_act",
+		 "sunday_schools",
+		 "the_education_act",
+		 "monastic_education_system",
+		 "western_embassy_mission"};
+	for (const auto& modifier: literacyModifiers)
+		if (srcCountry->hasModifier(modifier))
+			details.literacy += 0.05;
+
+	details.literacy += getSchoolLiteracy();
+
+	if (details.literacy > theConfiguration.getMaxLiteracy())
+	{
+		details.literacy = theConfiguration.getMaxLiteracy();
 	}
 
-	if (srcCountry->hasModifier("the_school_establishment_act"))
-		details.literacy += 0.05;
-	if (srcCountry->hasModifier("sunday_schools"))
-		details.literacy += 0.05;
-	if (srcCountry->hasModifier("the_education_act"))
-		details.literacy += 0.05;
-	if (srcCountry->hasModifier("monastic_education_system"))
-		details.literacy += 0.05;
-	if (srcCountry->hasModifier("western_embassy_mission"))
-		details.literacy += 0.05;
+	// Finally apply collective national literacy modifier.
 
+	details.literacy *= 1 + details.literacyInvestment * 10 / 100;
+}
+
+double V2::Country::getSchoolLiteracy() const
+{
 	// Universities grant at most 10% literacy, with either having 10 or when having them in 10% of provinces, whichever comes sooner.
 	// Colleges do half of what universities do.
 
-	const auto& provinces = srcCountry->getProvinces();
-	const auto numProvinces = provinces.size();
+	const auto& sourceProvinces = srcCountry->getProvinces();
+	const auto numProvinces = sourceProvinces.size();
 	auto numColleges = 0;
 	auto numUniversities = 0;
 
-	for (const auto& province: provinces)
+	for (const auto& province: sourceProvinces)
 	{
 		if (province->hasBuilding("college"))
 			numColleges++;
@@ -509,16 +493,7 @@ void V2::Country::calculateLiteracy()
 	const auto collegeBonus = std::min(std::max(collegeBonus1, collegeBonus2), 0.05);
 	const auto universityBonus = std::min(std::max(universityBonus1, universityBonus2), 0.1);
 
-	details.literacy += collegeBonus + universityBonus;
-
-	if (details.literacy > theConfiguration.getMaxLiteracy())
-	{
-		details.literacy = theConfiguration.getMaxLiteracy();
-	}
-
-	// Finally apply collective national literacy modifier.
-
-	details.literacy *= 1 + details.literacyInvestment * 10 / 100;
+	return collegeBonus + universityBonus;
 }
 
 void V2::Country::determineTechSchool(const mappers::TechSchoolMapper& techSchoolMapper)
@@ -657,52 +632,49 @@ void V2::Country::oldCivConversionMethod()
 {
 	if (!srcCountry)
 		return;
+
+	static const std::set<std::string> civilizedTechGroups = {"western", "high_american", "eastern", "ottoman"};
+	if (civilizedTechGroups.contains(srcCountry->getTechGroup()) || srcCountry->numEmbracedInstitutions() >= 7) // civilized, do nothing
+	{
+		details.civilized = true;
+		return;
+	}
+
 	const auto totalTechs = srcCountry->getMilTech() + srcCountry->getAdmTech();
 	const auto militaryDev = srcCountry->getMilTech() / totalTechs;
 	const auto socioEconDev = srcCountry->getAdmTech() / totalTechs;
+	uncivReforms = UncivReforms(getOldWesternizationProgress(), militaryDev, socioEconDev, *this);
+}
 
-	if (srcCountry->getTechGroup() == "western" || srcCountry->getTechGroup() == "high_american" || srcCountry->getTechGroup() == "eastern" ||
-		 srcCountry->getTechGroup() == "ottoman" || srcCountry->numEmbracedInstitutions() >= 7) // civilized, do nothing
-	{
-		details.civilized = true;
-	}
-	else if ((srcCountry->getTechGroup() == "north_american" || srcCountry->getTechGroup() == "mesoamerican" || srcCountry->getTechGroup() == "south_american" ||
-					 srcCountry->getTechGroup() == "new_world" || srcCountry->getTechGroup() == "andean") &&
-				srcCountry->numEmbracedInstitutions() <= 3)
-	{
-		uncivReforms = UncivReforms(0, militaryDev, socioEconDev, *this);
-	}
-	else if (srcCountry->getIsolationism() == 0 && srcCountry->numEmbracedInstitutions() >= 6)
-	{
-		uncivReforms = UncivReforms(50, militaryDev, socioEconDev, *this);
-	}
-	else if (srcCountry->getTechGroup() == "muslim" || srcCountry->numEmbracedInstitutions() >= 6)
-	{
-		uncivReforms = UncivReforms(44, militaryDev, socioEconDev, *this);
-	}
-	else if (srcCountry->getTechGroup() == "indian" || srcCountry->getIsolationism() == 0)
-	{
-		uncivReforms = UncivReforms(40, militaryDev, socioEconDev, *this);
-	}
-	else if (srcCountry->getTechGroup() == "chinese" || srcCountry->numEmbracedInstitutions() == 5)
-	{
-		uncivReforms = UncivReforms(36, militaryDev, socioEconDev, *this);
-	}
-	else if (srcCountry->getTechGroup() == "nomad_group")
-	{
-		uncivReforms = UncivReforms(30, militaryDev, socioEconDev, *this);
-	}
-	else if (srcCountry->getTechGroup() == "sub_saharan" || srcCountry->getTechGroup() == "central_african" || srcCountry->getTechGroup() == "east_african" ||
-				srcCountry->numEmbracedInstitutions() == 4)
-	{
-		uncivReforms = UncivReforms(20, militaryDev, socioEconDev, *this);
-	}
-	else
-	{
-		Log(LogLevel::Warning) << "Unhandled tech group (" << srcCountry->getTechGroup() << " with " << srcCountry->numEmbracedInstitutions()
-									  << " institutions) for " << tag << " - giving no reforms";
-		uncivReforms = UncivReforms(0, militaryDev, socioEconDev, *this);
-	}
+int V2::Country::getOldWesternizationProgress() const
+{
+	static const std::set<std::string> americanTechGroups = {"north_american", "mesoamerican", "south_american", "new_world", "andean"};
+	static const std::map<std::string, int> techGroupProgress =
+		 {{"muslim", 44}, {"indian", 40}, {"chinese", 36}, {"nomad_group", 30}, {"sub_saharan", 20}, {"central_african", 20}, {"east_african", 20}};
+
+	const auto& techGroup = srcCountry->getTechGroup();
+	const auto institutions = srcCountry->numEmbracedInstitutions();
+	const auto openToWorld = srcCountry->getIsolationism() == 0;
+
+	if (americanTechGroups.contains(techGroup) && institutions <= 3)
+		return 0;
+
+	// Most favourable of tech group, institutions and isolationism wins.
+	auto progress = 0;
+	if (const auto& groupItr = techGroupProgress.find(techGroup); groupItr != techGroupProgress.end())
+		progress = groupItr->second;
+	if (openToWorld)
+		progress = std::max(progress, 40);
+	if (institutions >= 6)
+		progress = std::max(progress, openToWorld ? 50 : 44);
+	else if (institutions == 5)
+		progress = std::max(progress, 36);
+	else if (institutions == 4)
+		progress = std::max(progress, 20);
+
+	if (progress == 0)
+		Log(LogLevel::Warning) << "Unhandled tech group (" << techGroup << " with " << institutions << " institutions) for " << tag << " - giving no reforms";
+	return progress;
 }
 
 // civilization level conversion method for games 1.19+
@@ -720,10 +692,7 @@ void V2::Country::newCivConversionMethod(double topTech, int topInstitutions, co
 
 	auto civLevel = (totalTechs + 31.0 - topTech) * 4;
 	civLevel = civLevel + (static_cast<double>(srcCountry->numEmbracedInstitutions()) - topInstitutions) * 8;
-	if (civLevel > 100)
-		civLevel = 100;
-	if (civLevel < 0)
-		civLevel = 0;
+	civLevel = std::clamp(civLevel, 0.0, 100.0);
 
 	const auto& techGroup = srcCountry->getTechGroup();
 	const auto foreignWeapons = techGroupsMapper.hasForeignWeapons(techGroup, civLevel);
@@ -840,33 +809,17 @@ void V2::Country::setTechs(const mappers::StartingTechMapper& startingTechMapper
 
 bool V2::Country::addFactory(std::shared_ptr<Factory> factory)
 {
-	// check factory techs
-	const auto requiredTech = factory->getRequiredTech();
-	if (!requiredTech.empty())
-	{
-		if (!techs.count(requiredTech))
-			return false;
-	}
-
-	// check factory inventions
-	const auto requiredInvention = factory->getRequiredInvention();
-	if (!requiredInvention.empty())
-	{
-		if (!inventions.count(requiredInvention))
-			return false;
-	}
+	if (!canBuildFactory(*factory))
+		return false;
 
 	// find a state to add the factory to, which meets the factory's requirements
 	std::vector<std::pair<double, std::shared_ptr<State>>> candidates;
 	for (const auto& candidate: states)
 	{
-		if (candidate->isColonial())
+		if (candidate->isColonial() || candidate->getFactoryCount() >= 8)
 			continue;
-		if (candidate->getFactoryCount() >= 8)
+		if (factory->requiresCoastal() && !candidate->isCoastal())
 			continue;
-		if (factory->requiresCoastal())
-			if (!candidate->isCoastal())
-				continue;
 
 		auto candidateScore = candidate->getSuppliedInputs(factory) * 100;
 		candidateScore -= static_cast<double>(candidate->getFactoryCount()) * 10;
@@ -886,6 +839,16 @@ bool V2::Country::addFactory(std::shared_ptr<Factory> factory)
 	candidates[0].second->addFactory(factory);
 	details.numFactories++;
 	return true;
+}
+
+bool V2::Country::canBuildFactory(const Factory& factory) const
+{
+	const auto& requiredTech = factory.getRequiredTech();
+	if (!requiredTech.empty() && !techs.contains(requiredTech))
+		return false;
+
+	const auto& requiredInvention = factory.getRequiredInvention();
+	return requiredInvention.empty() || inventions.contains(requiredInvention);
 }
 
 void V2::Country::setupPops(const double popWeightRatio,
@@ -908,15 +871,7 @@ void V2::Country::convertArmies(const mappers::RegimentCostsMapper& regimentCost
 	if (provinces.empty())
 		return;
 
-	std::shared_ptr<UnitNames> unitNames;
-	if (modCommons.getUnitNames())
-	{
-		unitNames = modCommons.getUnitNames();
-	}
-	else if (details.unitNames)
-	{
-		unitNames = details.unitNames;
-	}
+	const auto& unitNames = getUnitNames();
 
 	// set up armies with whatever regiments they deserve, rounded down
 	// and keep track of the remainders for later
@@ -941,32 +896,39 @@ void V2::Country::convertArmies(const mappers::RegimentCostsMapper& regimentCost
 	}
 
 	// allocate the remainders from the whole country to the armies according to their need, rounding up
-	for (auto& remainder: countryRemainders)
-	{
-		while (remainder.second > 0.0)
-		{
-			auto army = getArmyForRemainder(remainder.first);
-			if (!army)
-				break;
+	for (const auto& regimentType: countryRemainders | std::views::keys)
+		allocateRemainder(regimentType, allProvinces, portProvincesMapper, provinceMapper);
+}
 
-			switch (army->addRegimentToArmy(remainder.first,
-				 allProvinces,
-				 provinceMapper,
-				 portProvincesMapper,
-				 unitNames,
-				 unitNameCount,
-				 localisation.getLocalAdjective()))
-			{
-				case AddRegimentToArmyResult::success:
-					remainder.second -= 1.0;
-					army->addRegimentRemainder(remainder.first, -1.0);
-					break;
-				case AddRegimentToArmyResult::retry:
-					break;
-				case AddRegimentToArmyResult::fail:
-					army->addRegimentRemainder(remainder.first, -2000.0);
-					break;
-			}
+void V2::Country::allocateRemainder(const REGIMENTTYPE regimentType,
+	 const std::map<int, std::shared_ptr<Province>>& allProvinces,
+	 const mappers::PortProvinces& portProvincesMapper,
+	 const mappers::ProvinceMapper& provinceMapper)
+{
+	auto& remainder = countryRemainders.at(regimentType);
+	while (remainder > 0.0)
+	{
+		const auto army = getArmyForRemainder(regimentType);
+		if (!army)
+			break;
+
+		switch (army->addRegimentToArmy(regimentType,
+			 allProvinces,
+			 provinceMapper,
+			 portProvincesMapper,
+			 getUnitNames(),
+			 unitNameCount,
+			 localisation.getLocalAdjective()))
+		{
+			case AddRegimentToArmyResult::success:
+				remainder -= 1.0;
+				army->addRegimentRemainder(regimentType, -1.0);
+				break;
+			case AddRegimentToArmyResult::retry:
+				break;
+			case AddRegimentToArmyResult::fail:
+				army->addRegimentRemainder(regimentType, -2000.0);
+				break;
 		}
 	}
 }
@@ -1028,83 +990,75 @@ void V2::Country::setHpmNationalValues()
 {
 	// Take nv_equality and nv_liberty from the Converter
 	if (details.nationalValue == "nv_equality" || details.nationalValue == "nv_liberty")
-	{
 		return;
-	}
 
-	double productionEff = 0.0;
-	double tradeEff = 0.0;
-	const auto& reforms = srcCountry->getReforms();
-	const auto& ideas = srcCountry->getNationalIdeas();
-	const auto& policies = srcCountry->getPolicies();
-
-	// Production
-	if (reforms.contains("administrative_monarchy") || reforms.contains("administrative_republic") || reforms.contains("constitutional_republic") ||
-		 reforms.contains("peasants_republic_legacy") || reforms.contains("general_estates_reform") || reforms.contains("peasants_republic"))
-	{
-		productionEff += 0.1;
-	}
-	if (ideas.contains("economic_ideas"))
-		productionEff += 0.1;
-	if (ideas.contains("custom_idea_production_efficiency"))
-		productionEff += 0.05;
-	if (policies.contains("the_combination_act"))
-		productionEff += 0.2;
-	if (policies.contains("enlightened_aristocracy"))
-		productionEff += 0.1;
-	if (policies.contains("the_transportation_act"))
-		productionEff += 0.1;
-	if (policies.contains("the_statute_of_monopolies"))
-		productionEff += 0.1;
-	if (policies.contains("taxation_with_representation"))
-		productionEff += 0.1;
-
-	// Trade
-	if (reforms.contains("constitutional_republic") || reforms.contains("imperial_city") || reforms.contains("dutch_republic_legacy") ||
-		 reforms.contains("enforce_trader_privileges_reform") || reforms.contains("bengali_reform") || reforms.contains("free_city") ||
-		 reforms.contains("dutch_republic"))
-	{
-		tradeEff += 0.1;
-	}
-	if (ideas.contains("trade_ideas"))
-		tradeEff += 0.1;
-	if (ideas.contains("custom_idea_trade_efficiency"))
-		tradeEff += 0.05;
-	if (policies.contains("the_statute_of_monopolies"))
-		tradeEff += 0.1;
-	if (policies.contains("the_banking_system"))
-		tradeEff += 0.1;
-	if (policies.contains("the_importation_act"))
-		tradeEff += 0.2;
-	if (policies.contains("cloth_quality_edict"))
-		tradeEff += 0.2;
-	if (policies.contains("encouragement_of_merchant_navy"))
-		tradeEff += 0.1;
-	if (policies.contains("public_road_act"))
-		tradeEff += 0.1;
-
-	// nv_order
-	const auto& armyTradition = srcCountry->getArmyTradition();
-	const auto& navyTradition = srcCountry->getNavyTradition();
-	const auto& armyProfessionalism = srcCountry->getArmyProfessionalism();
-	const auto& absolutism = srcCountry->getAbsolutism();
-
-	if (productionEff + tradeEff >= 0.6)
-	{
+	if (getProductionEfficiency() + getTradeEfficiency() >= 0.6)
 		details.nationalValue = "nv_productivity";
-	}
-	else if (armyTradition > 50 || navyTradition > 75 || armyProfessionalism > 0.8)
-	{
+	else if (srcCountry->getArmyTradition() > 50 || srcCountry->getNavyTradition() > 75 || srcCountry->getArmyProfessionalism() > 0.8)
 		details.nationalValue = "nv_order";
-	}
-	else if (absolutism > 75)
-	{
+	else if (srcCountry->getAbsolutism() > 75)
 		details.nationalValue = "nv_autocracy";
-	}
 	else
-	{
 		details.nationalValue = "nv_tradition";
-	}
+}
+
+double V2::Country::getProductionEfficiency() const
+{
+	static const std::set<std::string> productionReforms = {"administrative_monarchy",
+		 "administrative_republic",
+		 "constitutional_republic",
+		 "peasants_republic_legacy",
+		 "general_estates_reform",
+		 "peasants_republic"};
+	static const std::vector<std::pair<std::string, double>> productionIdeas = {{"economic_ideas", 0.1}, {"custom_idea_production_efficiency", 0.05}};
+	static const std::vector<std::pair<std::string, double>> productionPolicies = {{"the_combination_act", 0.2},
+		 {"enlightened_aristocracy", 0.1},
+		 {"the_transportation_act", 0.1},
+		 {"the_statute_of_monopolies", 0.1},
+		 {"taxation_with_representation", 0.1}};
+
+	auto efficiency = hasAnyReform(productionReforms) ? 0.1 : 0.0;
+	efficiency = addEfficiencies(efficiency, srcCountry->getNationalIdeas(), productionIdeas);
+	return addEfficiencies(efficiency, srcCountry->getPolicies(), productionPolicies);
+}
+
+double V2::Country::getTradeEfficiency() const
+{
+	static const std::set<std::string> tradeReforms = {"constitutional_republic",
+		 "imperial_city",
+		 "dutch_republic_legacy",
+		 "enforce_trader_privileges_reform",
+		 "bengali_reform",
+		 "free_city",
+		 "dutch_republic"};
+	static const std::vector<std::pair<std::string, double>> tradeIdeas = {{"trade_ideas", 0.1}, {"custom_idea_trade_efficiency", 0.05}};
+	static const std::vector<std::pair<std::string, double>> tradePolicies = {{"the_statute_of_monopolies", 0.1},
+		 {"the_banking_system", 0.1},
+		 {"the_importation_act", 0.2},
+		 {"cloth_quality_edict", 0.2},
+		 {"encouragement_of_merchant_navy", 0.1},
+		 {"public_road_act", 0.1}};
+
+	auto efficiency = hasAnyReform(tradeReforms) ? 0.1 : 0.0;
+	efficiency = addEfficiencies(efficiency, srcCountry->getNationalIdeas(), tradeIdeas);
+	return addEfficiencies(efficiency, srcCountry->getPolicies(), tradePolicies);
+}
+
+bool V2::Country::hasAnyReform(const std::set<std::string>& reformNames) const
+{
+	return std::ranges::any_of(reformNames, [this](const std::string& reform) {
+		return srcCountry->hasReform(reform);
+	});
+}
+
+double V2::Country::addEfficiencies(double efficiency,
+	 const std::set<std::string>& activeSources,
+	 const std::vector<std::pair<std::string, double>>& efficiencySources)
+{
+	for (const auto& [source, sourceEfficiency]: efficiencySources)
+		if (activeSources.contains(source))
+			efficiency += sourceEfficiency;
+	return efficiency;
 }
 
 bool V2::Country::isCountryOutsideVNScope(const mappers::ProvinceMapper& provinceMapper) const

@@ -33,6 +33,11 @@ class Diplomacy
 	std::map<std::string, double> masterCache;
 	std::map<std::string, std::set<std::string>> masterVassals;
 
+	[[nodiscard]] static std::shared_ptr<Country> getLivingCountry(const std::string& eu4Tag,
+		 const mappers::CountryMappings& countryMapper,
+		 const std::map<std::string, std::shared_ptr<Country>>& countries);
+	static bool absorbColony(Country& overlord, Country& colony);
+	void convertRelations(const std::string& agreementType, Relation& r1, Relation& r2) const;
 	static void convertRelationsToInfluence(const std::map<std::string, std::shared_ptr<Country>>& countries);
 	void reduceVassalPrestige(const std::map<std::string, std::shared_ptr<Country>>& countries);
 	static void processVassal(Relation& r1, Relation& r2);

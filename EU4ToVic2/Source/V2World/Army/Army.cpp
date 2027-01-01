@@ -16,9 +16,35 @@ V2::Army::Army(const EU4::EU4Army& eu4Army,
 	 std::map<REGIMENTTYPE, int>& unitNameCount,
 	 const std::string& localAdjective):
 	 name(eu4Army.getName()),
+	 isNavy(eu4Army.getArmyFloats()),
 	 tag(std::move(_tag))
 {
-	// See what we're dealing with
+	countRegiments(eu4Army, civilized);
+	createBuildOrder(eu4Army, civilized, regimentCostsMapper);
+
+	// Let's build some regiments.
+	for (const auto& [chosenType, orderSize]: buildOrder)
+	{
+		for (auto regimentCounter = 0; regimentCounter < orderSize; ++regimentCounter)
+		{
+			if (addRegimentToArmy(chosenType, allProvinces, provinceMapper, portProvincesMapper, unitNames, unitNameCount, localAdjective) !=
+				 AddRegimentToArmyResult::success)
+			{
+				// couldn't add, dissolve into pool
+				armyRemainders[chosenType] += 1;
+			}
+			else
+			{
+				++buildSuceeded[chosenType];
+			}
+		}
+	}
+
+	placeArmy(eu4Army.getLocation(), allProvinces, provinceMapper, portProvincesMapper);
+}
+
+void V2::Army::countRegiments(const EU4::EU4Army& eu4Army, const bool civilized)
+{
 	for (const auto& eu4Regiment: eu4Army.getRegiments())
 	{
 		// Count the regiments by color.
@@ -28,8 +54,10 @@ V2::Army::Army(const EU4::EU4Army& eu4Army,
 		if (eu4Regiment.getHome() > 0)
 			eu4homeProvinces[chosenType].push_back(eu4Regiment.getHome());
 	}
-	isNavy = eu4Army.getArmyFloats();
+}
 
+void V2::Army::createBuildOrder(const EU4::EU4Army& eu4Army, const bool civilized, const mappers::RegimentCostsMapper& regimentCostsMapper)
+{
 	// Create a build order and store remainders aside.
 	for (const auto& eu4RegimentItr: regimentCounts)
 	{
@@ -50,81 +78,54 @@ V2::Army::Army(const EU4::EU4Army& eu4Army,
 		buildOrder[chosenType] = static_cast<int>(std::floor(remainder));
 		remainder -= buildOrder[chosenType];
 	}
+}
 
-	// Let's build some regiments.
-
-	for (auto buildItem: buildOrder)
-	{
-		for (auto regimentCounter = 0; regimentCounter < buildItem.second; ++regimentCounter)
-		{
-			if (addRegimentToArmy(buildItem.first, allProvinces, provinceMapper, portProvincesMapper, unitNames, unitNameCount, localAdjective) !=
-				 AddRegimentToArmyResult::success)
-			{
-				// couldn't add, dissolve into pool
-				armyRemainders[buildItem.first] += 1;
-			}
-			else
-			{
-				++buildSuceeded[buildItem.first];
-			}
-		}
-	}
-
-	// Place the army somewhere.
-
-	auto locationCandidates = provinceMapper.getVic2ProvinceNumbers(eu4Army.getLocation());
+void V2::Army::placeArmy(const int eu4Location,
+	 const std::map<int, std::shared_ptr<Province>>& allProvinces,
+	 const mappers::ProvinceMapper& provinceMapper,
+	 const mappers::PortProvinces& portProvincesMapper)
+{
+	auto locationCandidates = provinceMapper.getVic2ProvinceNumbers(eu4Location);
 	if (locationCandidates.empty())
 	{
-		Log(LogLevel::Warning) << "no mapping for province : " << eu4Army.getLocation();
 		// Mapping issues, great. Dissolve the army.
-		for (auto buildItem: buildSuceeded)
-		{
-			armyRemainders[buildItem.first] += buildItem.second;
-		}
-		created = false;
+		Log(LogLevel::Warning) << "no mapping for province : " << eu4Location;
+		dissolve();
 		return;
 	}
 	if (locationCandidates.size() == 1 && *locationCandidates.begin() == 0)
 	{
-		Log(LogLevel::Warning) << "zero mapping for province : " << eu4Army.getLocation();
 		// Good news - we have mapped the location province! Bad news, it's actually unmapped. How do we even get here?
-		// Dissolve the army.
-		for (auto buildItem: buildSuceeded)
-		{
-			armyRemainders[buildItem.first] += buildItem.second;
-		}
-		created = false;
+		Log(LogLevel::Warning) << "zero mapping for province : " << eu4Location;
+		dissolve();
 		return;
 	}
-	auto usePort = false;
+
 	// guarantee that navies are assigned to sea provinces, or land provinces with naval bases
-	if (isNavy)
+	const auto usePort = isNavy && allProvinces.contains(*locationCandidates.begin()); // It's in land provinces, so docked.
+	if (usePort)
 	{
-		const auto& provinceItr = allProvinces.find(*locationCandidates.begin());
-		if (provinceItr != allProvinces.end())
-			usePort = true; // It's in land provinces, so docked.
-		if (usePort)
+		locationCandidates = getPortProvinces(locationCandidates, allProvinces, portProvincesMapper);
+		if (locationCandidates.empty())
 		{
-			locationCandidates = getPortProvinces(locationCandidates, allProvinces, portProvincesMapper);
-			if (locationCandidates.empty())
-			{
-				// We have a navy and no port candidates. Yay. Better get rid of it.
-				for (auto buildItem: buildSuceeded)
-				{
-					armyRemainders[buildItem.first] += buildItem.second;
-				}
-				created = false;
-				return;
-			}
+			// We have a navy and no port candidates. Yay. Better get rid of it.
+			dissolve();
+			return;
 		}
 	}
 
-	const auto selectedLocation = pickRandomProvinceID(locationCandidates);
-	if (isNavy && usePort && !portProvincesMapper.isProvinceIDAllowed(selectedLocation))
+	location = pickRandomProvinceID(locationCandidates);
+	if (usePort && !portProvincesMapper.isProvinceIDAllowed(location))
 	{
-		Log(LogLevel::Warning) << "Assigning navy to non-allowed port province " << selectedLocation << " - if the save crashes, try deny-listing this province";
+		Log(LogLevel::Warning) << "Assigning navy to non-allowed port province " << location << " - if the save crashes, try deny-listing this province";
 	}
-	location = selectedLocation;
+}
+
+void V2::Army::dissolve()
+{
+	for (const auto& [chosenType, regimentCount]: buildSuceeded)
+		armyRemainders[chosenType] += regimentCount;
+	created = false;
 }
 
 V2::REGIMENTTYPE V2::Army::pickCategory(const std::string& incCategory, const bool civilized)
@@ -194,7 +195,6 @@ V2::AddRegimentToArmyResult V2::Army::addRegimentToArmy(const REGIMENTTYPE chose
 	}
 
 	std::shared_ptr<Province> homeProvince;
-
 	if (isNavy)
 	{
 		// Navies should only get homes in port provinces
@@ -205,75 +205,11 @@ V2::AddRegimentToArmyResult V2::Army::addRegimentToArmy(const REGIMENTTYPE chose
 	}
 	else
 	{
-		// Armies should get a home in the candidate most capable of supporting them
-		std::vector<std::shared_ptr<Province>> sortedHomeCandidates;
-		for (auto candidate: homeCandidates)
-		{
-			auto provinceItr = allProvinces.find(candidate);
-			if (provinceItr != allProvinces.end())
-				sortedHomeCandidates.push_back(provinceItr->second);
-		}
-		sort(sortedHomeCandidates.begin(), sortedHomeCandidates.end(), provinceRegimentCapacityPredicate);
-		if (!sortedHomeCandidates.empty())
-		{
-			for (const auto& sortedCandidate: sortedHomeCandidates)
-			{
-				// Check owner!
-				if (sortedCandidate->getOwner() == tag)
-				{
-					homeProvince = sortedCandidate;
-					break;
-				}
-			}
-		}
-		if (!homeProvince)
-		{
-			// Well now. Either all candidates belong to someone else, or we have a mapping issue.
-			// Or candidates belong to someone else because of mapping. Time for something drastic.
-			homeProvince = getProvinceForExpeditionaryArmy(allProvinces, tag);
-		}
-		if (!homeProvince)
-		{
-			// Seriously now, not a single province with any soldiers left? Then what are we doing?
-			return AddRegimentToArmyResult::fail;
-		}
-		///////// We have a home! Champagne and biscuits!
 		// Armies need to be associated with pops
-		auto soldierPop = homeProvince->getSoldierPopForArmy();
-		if (!soldierPop)
-		{
-			// Try turning it into an "expeditionary" army - ie. assign home to any reasonable owned province.
-			std::shared_ptr<Province> expSender = getProvinceForExpeditionaryArmy(allProvinces, tag);
-			if (expSender)
-			{
-				const auto& expSoldierPop = expSender->getSoldierPopForArmy();
-				if (expSoldierPop)
-				{
-					homeProvince = expSender;
-					soldierPop = expSoldierPop;
-				}
-			}
-		}
-		if (!soldierPop)
-		{
-			// We failed to get any province with soldier population that can support this regiment.
-			// Make it a depleted one then.
-			std::shared_ptr<Province> expSender = getProvinceForExpeditionaryArmy(allProvinces, tag);
-			if (expSender)
-			{
-				const auto& expSoldierPop = expSender->getSoldierPopForArmy(true);
-				if (expSoldierPop)
-				{
-					homeProvince = expSender;
-					soldierPop = expSoldierPop;
-				}
-			}
-		}
-		if (!soldierPop)
-		{
-			// We failed repeatedly to get a province for these pops, even when forcing. Time to fail.
+		homeProvince = drawSoldiers(homeCandidates, allProvinces);
+		if (!homeProvince)
 			return AddRegimentToArmyResult::fail;
-		}
+		///////// We have a home! Champagne and biscuits!
 		regiment.setHome(homeProvince->getID());
 	}
 	// Everyone except for ships at sea now has a home. Name the regiment.
@@ -292,6 +228,51 @@ V2::AddRegimentToArmyResult V2::Army::addRegimentToArmy(const REGIMENTTYPE chose
 	}
 	regiments.push_back(regiment);
 	return AddRegimentToArmyResult::success;
+}
+
+std::shared_ptr<V2::Province> V2::Army::drawSoldiers(const std::set<int>& homeCandidates, const std::map<int, std::shared_ptr<Province>>& allProvinces) const
+{
+	auto homeProvince = pickSoldierProvince(homeCandidates, allProvinces);
+	if (!homeProvince)
+	{
+		// Well now. Either all candidates belong to someone else, or we have a mapping issue.
+		// Or candidates belong to someone else because of mapping. Time for something drastic.
+		homeProvince = getProvinceForExpeditionaryArmy(allProvinces, tag);
+	}
+	if (!homeProvince)
+	{
+		// Seriously now, not a single province with any soldiers left? Then what are we doing?
+		return nullptr;
+	}
+	if (homeProvince->getSoldierPopForArmy())
+		return homeProvince;
+
+	// Try turning it into an "expeditionary" army - ie. assign home to any reasonable owned province.
+	// Failing to get any province with soldier population that can support this regiment, make it a depleted one.
+	auto expSender = getProvinceForExpeditionaryArmy(allProvinces, tag);
+	if (expSender && (expSender->getSoldierPopForArmy() || expSender->getSoldierPopForArmy(true)))
+		return expSender;
+
+	// We failed repeatedly to get a province for these pops, even when forcing. Time to fail.
+	return nullptr;
+}
+
+std::shared_ptr<V2::Province> V2::Army::pickSoldierProvince(const std::set<int>& homeCandidates,
+	 const std::map<int, std::shared_ptr<Province>>& allProvinces) const
+{
+	// Armies should get a home in the candidate most capable of supporting them
+	std::vector<std::shared_ptr<Province>> sortedHomeCandidates;
+	for (const auto& candidate: homeCandidates)
+	{
+		const auto& provinceItr = allProvinces.find(candidate);
+		if (provinceItr != allProvinces.end())
+			sortedHomeCandidates.push_back(provinceItr->second);
+	}
+	sort(sortedHomeCandidates.begin(), sortedHomeCandidates.end(), provinceRegimentCapacityPredicate);
+	for (const auto& sortedCandidate: sortedHomeCandidates)
+		if (sortedCandidate->getOwner() == tag)
+			return sortedCandidate;
+	return nullptr;
 }
 
 std::optional<int> V2::Army::getProbabilisticHomeProvince(const REGIMENTTYPE chosenType) const

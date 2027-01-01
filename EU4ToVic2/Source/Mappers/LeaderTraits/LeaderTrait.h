@@ -20,6 +20,7 @@ class LeaderTrait: commonItems::parser
 
   private:
 	void registerKeys();
+	[[nodiscard]] int getOtherSum(int leaderFire, int leaderShock, int leaderManeuver, int leaderSiege) const;
 
 	std::string name;
 	int fire = 0;

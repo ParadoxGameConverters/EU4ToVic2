@@ -16,63 +16,63 @@ void V2::Flags::setV2Tags(const std::map<std::string, std::shared_ptr<Country>>&
 {
 	tagMap.clear();
 
-	static std::mt19937 generator(static_cast<int>(std::chrono::system_clock::now().time_since_epoch().count()));
-
 	determineUseableFlags();
 	getRequiredTags(V2Countries);
 	mapTrivialTags();
 
-	std::vector<std::shared_ptr<Country>> colonialFail;
-
 	// Get the CK2 and colonial flags.
-	for (const auto& country: V2Countries)
+	mapTitleFlags(V2Countries, countryMapper);
+	dropNonTitleFlags();
+	const auto colonialFail = mapColonialFlags(V2Countries);
+	if (!colonialFail.empty())
+		mapRandomColonialFlags(colonialFail);
+
+	mapRandomFlags();
+	mapCustomFlags(V2Countries);
+}
+
+void V2::Flags::mapTitleFlags(const std::map<std::string, std::shared_ptr<Country>>& V2Countries, const mappers::CountryMappings& countryMapper)
+{
+	for (const auto& [tag, country]: V2Countries)
 	{
 		// If this is an eu4 import and we need to do this at all
-		if (country.second->getSourceCountry() && requiredTags.count(country.first))
+		if (!country->getSourceCountry() || !requiredTags.contains(tag))
+			continue;
+
+		// Check for ck2 name, if one exists, and if we have a ready ck2 map
+		auto title = countryMapper.getTitle(country->getLocalName());
+		if (!title || !usableFlagTags.contains(*title))
 		{
-			// Check for ck2 name, if one exists
-			auto title = countryMapper.getTitle(country.second->getLocalName());
+			// try something patronymic
+			if (!mappers::CountryMappings::tagIsAlphaDigitAlphaNum(tag))
+				continue;
+			title = getRandomTitle(country->getReligion(), countryMapper.getTitleMapper());
+		}
 
-			// do we have a ready ck2 map?
-			if (title && usableFlagTags.count(*title))
-			{
-				tagMap[country.first] = *title;
-				usableFlagTags.erase(*title);
-				requiredTags.erase(country.first);
-			}
-			else // try something patronymic
-			{
-				if (!mappers::CountryMappings::tagIsAlphaDigitAlphaNum(country.first))
-					continue;
-
-				std::string religion = country.second->getReligion();
-				std::optional<std::string> randomTitle;
-
-				// Yay hardcoded paths. If I get round to it, I'll point these at religion.txt instead.
-				if (religion == "sunni" || religion == "shiite" || religion == "ibadi")
-				{
-					randomTitle = countryMapper.getTitleMapper().getRandomIslamicTitle();
-				}
-				else if (religion == "mahayana" || religion == "gelugpa" || religion == "theravada" || religion == "sikh" || religion == "hindu" ||
-							religion == "jain")
-				{
-					randomTitle = countryMapper.getTitleMapper().getRandomIndianTitle();
-				}
-
-				if (randomTitle && usableFlagTags.count(*randomTitle))
-				{
-					tagMap[country.first] = *randomTitle;
-					usableFlagTags.erase(*randomTitle);
-					requiredTags.erase(country.first);
-				}
-				else
-				{
-					// skipping
-				}
-			}
+		if (title && usableFlagTags.contains(*title))
+		{
+			tagMap[tag] = *title;
+			usableFlagTags.erase(*title);
+			requiredTags.erase(tag);
 		}
 	}
+}
 
+std::optional<std::string> V2::Flags::getRandomTitle(const std::string& religion, const mappers::TitleMapper& titleMapper)
+{
+	// Yay hardcoded paths. If I get round to it, I'll point these at religion.txt instead.
+	static const std::set<std::string> islamicReligions = {"sunni", "shiite", "ibadi"};
+	static const std::set<std::string> indianReligions = {"mahayana", "gelugpa", "theravada", "sikh", "hindu", "jain"};
+
+	if (islamicReligions.contains(religion))
+		return titleMapper.getRandomIslamicTitle();
+	if (indianReligions.contains(religion))
+		return titleMapper.getRandomIndianTitle();
+	return std::nullopt;
+}
+
+void V2::Flags::dropNonTitleFlags()
+{
 	// Drop all incoming flag titles with _ in second spot (k_bavaria)
 	for (auto flagItr = usableFlagTags.begin(); flagItr != usableFlagTags.end();)
 	{
@@ -86,7 +86,11 @@ void V2::Flags::setV2Tags(const std::map<std::string, std::shared_ptr<Country>>&
 			++flagItr;
 		}
 	}
+}
 
+std::vector<std::shared_ptr<V2::Country>> V2::Flags::mapColonialFlags(const std::map<std::string, std::shared_ptr<Country>>& V2Countries)
+{
+	std::vector<std::shared_ptr<Country>> colonialFail;
 	for (const auto& country: V2Countries)
 	{
 		if (!requiredTags.count(country.first))
@@ -114,40 +118,46 @@ void V2::Flags::setV2Tags(const std::map<std::string, std::shared_ptr<Country>>&
 		requiredTags.erase(country.first);
 		colonialFlagsMapper.removeFlag(colonialtitle->getName());
 	}
+	return colonialFail;
+}
 
-	if (!colonialFail.empty())
+void V2::Flags::mapRandomColonialFlags(std::vector<std::shared_ptr<Country>> colonialFail)
+{
+	std::vector<std::string> colonyFlagsKeys = colonialFlagsMapper.getCommonNames();
+
+	std::random_device rd;
+	std::mt19937 g(rd());
+	std::shuffle(colonyFlagsKeys.begin(), colonyFlagsKeys.end(), g);
+
+	for (const auto& key: colonyFlagsKeys)
 	{
-		std::vector<std::string> colonyFlagsKeys = colonialFlagsMapper.getCommonNames();
+		auto flag = colonialFlagsMapper.getFlag(key);
 
-		std::random_device rd;
-		std::mt19937 g(rd());
-		std::shuffle(colonyFlagsKeys.begin(), colonyFlagsKeys.end(), g);
+		if (!flag)
+			continue;
+		if (!flag->getOverlord().empty())
+			continue;
 
-		for (const auto& key: colonyFlagsKeys)
+		for (auto failCountryItr = colonialFail.begin(); failCountryItr != colonialFail.end(); ++failCountryItr)
 		{
-			auto flag = colonialFlagsMapper.getFlag(key);
-
-			if (!flag)
-				continue;
-			if (!flag->getOverlord().empty())
-				continue;
-
-			for (auto failCountryItr = colonialFail.begin(); failCountryItr != colonialFail.end(); ++failCountryItr)
+			std::string region = (*failCountryItr)->getColonialRegion();
+			if (region.empty() || flag->getRegion() == region)
 			{
-				std::string region = (*failCountryItr)->getColonialRegion();
-				if (region.empty() || flag->getRegion() == region)
-				{
-					auto overlord = (*failCountryItr)->getColonyOverlord();
-					flag->setOverlord(overlord);
-					colonialFlagMapping[(*failCountryItr)->getTag()] = *flag;
-					usableFlagTags.erase(flag->getName());
-					requiredTags.erase((*failCountryItr)->getTag());
-					colonialFail.erase(failCountryItr);
-					break;
-				}
+				auto overlord = (*failCountryItr)->getColonyOverlord();
+				flag->setOverlord(overlord);
+				colonialFlagMapping[(*failCountryItr)->getTag()] = *flag;
+				usableFlagTags.erase(flag->getName());
+				requiredTags.erase((*failCountryItr)->getTag());
+				colonialFail.erase(failCountryItr);
+				break;
 			}
 		}
 	}
+}
+
+void V2::Flags::mapRandomFlags()
+{
+	static std::mt19937 generator(static_cast<int>(std::chrono::system_clock::now().time_since_epoch().count()));
 
 	// All the remaining tags now need one of the usable flags.
 	for (const auto& requiredTag: requiredTags)
@@ -166,7 +176,10 @@ void V2::Flags::setV2Tags(const std::map<std::string, std::shared_ptr<Country>>&
 			usableFlagTags.erase(randomTagIter);
 		}
 	}
+}
 
+void V2::Flags::mapCustomFlags(const std::map<std::string, std::shared_ptr<Country>>& V2Countries)
+{
 	for (const auto& country: V2Countries)
 	{
 		auto eu4country = country.second->getSourceCountry();
@@ -338,51 +351,47 @@ void V2::Flags::createCustomFlags() const
 
 		auto colourCount = static_cast<int>(flagColorMapper.getNumFlagColors());
 
-		if (r > colourCount || g > colourCount || b > colourCount)
+		if (std::max({r, g, b}) > colourCount)
 		{
 			Log(LogLevel::Error) << V2Tag << "'s flag has some missing colours.";
 			continue;
 		}
 
+		if (baseFlag == 0)
+			baseFlagStr = "tricolor";
+
 		// We have 5 flags for every tag
 		for (auto i = 0; i < 5; i++)
 		{
-			if (baseFlag == 0)
-				baseFlagStr = "tricolor";
-
 			// For custom/revolutionary flags we only create the fascist, absolutist and communist
 			if (baseFlag == 0 && i != 0 && i != 4)
 				continue;
 
 			const auto& suffix = flagFileSuffixes[i];
-			auto flagFileFound = false;
-			auto sourceEmblemPath = baseFlagFolder / "CustomEmblems" / (std::to_string(emblem) + suffix);
-			auto sourceFlagPath = baseFlagFolder / "CustomBases" / (baseFlagStr + ".tga");
+			const auto sourceEmblemPath = baseFlagFolder / "CustomEmblems" / (std::to_string(emblem) + suffix);
+			const auto sourceFlagPath = baseFlagFolder / "CustomBases" / (baseFlagStr + ".tga");
+			verifyFlagExists(sourceFlagPath, V2Tag);
+			verifyFlagExists(sourceEmblemPath, V2Tag);
 
-			flagFileFound = commonItems::DoesFileExist(sourceFlagPath) && commonItems::DoesFileExist(sourceEmblemPath);
-			if (flagFileFound)
-			{
-				auto destFlagPath = "output" / theConfiguration.getOutputName() / "gfx/flags" / (V2Tag + suffix);
-
-				auto rColor = flagColorMapper.getFlagColorByIndex(r);
-				auto gColor = flagColorMapper.getFlagColorByIndex(g);
-				auto bColor = flagColorMapper.getFlagColorByIndex(b);
-				if (!rColor)
-					rColor = commonItems::Color();
-				if (!gColor)
-					gColor = commonItems::Color();
-				if (!bColor)
-					bColor = commonItems::Color();
-				createCustomFlag(*rColor, *gColor, *bColor, sourceEmblemPath, sourceFlagPath, destFlagPath);
-			}
-			else
-			{
-				if (!commonItems::DoesFileExist(sourceFlagPath))
-					throw std::runtime_error("Could not find " + sourceFlagPath.string() + " for " + V2Tag);
-				throw std::runtime_error("Could not find " + sourceEmblemPath.string() + " for " + V2Tag);
-			}
+			createCustomFlag(flagColorMapper.getFlagColorByIndex(r).value_or(commonItems::Color()),
+				 flagColorMapper.getFlagColorByIndex(g).value_or(commonItems::Color()),
+				 flagColorMapper.getFlagColorByIndex(b).value_or(commonItems::Color()),
+				 sourceEmblemPath,
+				 sourceFlagPath,
+				 getOutputFlagPath(V2Tag, suffix));
 		}
 	}
+}
+
+void V2::Flags::verifyFlagExists(const std::filesystem::path& flagPath, const std::string& V2Tag)
+{
+	if (!commonItems::DoesFileExist(flagPath))
+		throw std::runtime_error("Could not find " + flagPath.string() + " for " + V2Tag);
+}
+
+std::filesystem::path V2::Flags::getOutputFlagPath(const std::string& V2Tag, const std::string& suffix)
+{
+	return "output" / theConfiguration.getOutputName() / "gfx/flags" / (V2Tag + suffix);
 }
 
 void V2::Flags::createColonialFlags() const
@@ -407,45 +416,24 @@ void V2::Flags::createColonialFlags() const
 		for (auto i = 0; i < 5; i++)
 		{
 			const auto& suffix = flagFileSuffixes[i];
-			const std::filesystem::path& folderPath = "flags";
-			bool flagFileFound;
+			const std::filesystem::path folderPath = "flags";
+			const auto sourceFlagPath = folderPath / (baseFlag + suffix);
+			verifyFlagExists(sourceFlagPath, V2Tag);
 
 			if ((i == 0 || i == 3) // monarchy or vanilla
-				 && UniqueColonialFlags.find(baseFlag) == UniqueColonialFlags.end())
+				 && !UniqueColonialFlags.contains(baseFlag))
 			{
-				auto sourceFlagPath = folderPath / (baseFlag + suffix);
-
-				auto overlordFlag = tagMap.find(overlord);
+				const auto& overlordFlag = tagMap.find(overlord);
 				if (overlordFlag == tagMap.end())
 					throw std::runtime_error("No flag exists for " + V2Tag + "'s overlord " + overlord + ". Cannot create colony flag.");
 
-				auto overlordFlagPath = folderPath / (overlordFlag->second + ".tga");
-				flagFileFound = commonItems::DoesFileExist(sourceFlagPath) && commonItems::DoesFileExist(overlordFlagPath);
-				if (flagFileFound)
-				{
-					auto destFlagPath = "output" / theConfiguration.getOutputName() / "gfx/flags" / (V2Tag + suffix);
-					createColonialFlag(overlordFlagPath, sourceFlagPath, destFlagPath);
-				}
-				else
-				{
-					if (!commonItems::DoesFileExist(sourceFlagPath))
-						throw std::runtime_error("Could not find " + sourceFlagPath.string());
-					throw std::runtime_error("Could not find " + overlordFlagPath.string());
-				}
+				const auto overlordFlagPath = folderPath / (overlordFlag->second + ".tga");
+				verifyFlagExists(overlordFlagPath, V2Tag);
+				createColonialFlag(overlordFlagPath, sourceFlagPath, getOutputFlagPath(V2Tag, suffix));
 			}
 			else
 			{
-				auto sourceFlagPath = folderPath / (baseFlag + suffix);
-				flagFileFound = commonItems::DoesFileExist(sourceFlagPath);
-				if (flagFileFound)
-				{
-					auto destFlagPath = "output" / theConfiguration.getOutputName() / "gfx/flags" / (V2Tag + suffix);
-					std::filesystem::copy_file(sourceFlagPath, destFlagPath, std::filesystem::copy_options::overwrite_existing);
-				}
-				else
-				{
-					throw std::runtime_error("Could not find " + sourceFlagPath.string());
-				}
+				std::filesystem::copy_file(sourceFlagPath, getOutputFlagPath(V2Tag, suffix), std::filesystem::copy_options::overwrite_existing);
 			}
 		}
 	}

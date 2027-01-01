@@ -4,7 +4,10 @@
 #include "CountryMappings/CountryMappings.h"
 #include "EU4World/Country/EU4NationalSymbol.h"
 #include "FlagColors/FlagColorMapper.h"
+#include <filesystem>
 #include <map>
+#include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -23,11 +26,20 @@ class Flags
 	static std::set<std::filesystem::path> determineAvailableFlags();
 	void getRequiredTags(const std::map<std::string, std::shared_ptr<Country>>& V2Countries);
 	void mapTrivialTags();
+	void mapTitleFlags(const std::map<std::string, std::shared_ptr<Country>>& V2Countries, const mappers::CountryMappings& countryMapper);
+	[[nodiscard]] static std::optional<std::string> getRandomTitle(const std::string& religion, const mappers::TitleMapper& titleMapper);
+	void dropNonTitleFlags();
+	[[nodiscard]] std::vector<std::shared_ptr<Country>> mapColonialFlags(const std::map<std::string, std::shared_ptr<Country>>& V2Countries);
+	void mapRandomColonialFlags(std::vector<std::shared_ptr<Country>> colonialFail);
+	void mapRandomFlags();
+	void mapCustomFlags(const std::map<std::string, std::shared_ptr<Country>>& V2Countries);
 
 	static void createOutputFolders();
 	void copyFlags() const;
 	void createCustomFlags() const;
 	void createColonialFlags() const;
+	static void verifyFlagExists(const std::filesystem::path& flagPath, const std::string& V2Tag);
+	[[nodiscard]] static std::filesystem::path getOutputFlagPath(const std::string& V2Tag, const std::string& suffix);
 
 	std::set<std::string> usableFlagTags;
 	std::set<std::string> requiredTags;

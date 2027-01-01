@@ -53,6 +53,18 @@ class Army // also Navy
 		 const mappers::PortProvinces& portProvincesMapper);
 
   private:
+	void countRegiments(const EU4::EU4Army& eu4Army, bool civilized);
+	void createBuildOrder(const EU4::EU4Army& eu4Army, bool civilized, const mappers::RegimentCostsMapper& regimentCostsMapper);
+	void placeArmy(int eu4Location,
+		 const std::map<int, std::shared_ptr<Province>>& allProvinces,
+		 const mappers::ProvinceMapper& provinceMapper,
+		 const mappers::PortProvinces& portProvincesMapper);
+	void dissolve();
+
+	[[nodiscard]] std::shared_ptr<Province> drawSoldiers(const std::set<int>& homeCandidates,
+		 const std::map<int, std::shared_ptr<Province>>& allProvinces) const;
+	[[nodiscard]] std::shared_ptr<Province> pickSoldierProvince(const std::set<int>& homeCandidates,
+		 const std::map<int, std::shared_ptr<Province>>& allProvinces) const;
 	[[nodiscard]] std::optional<int> getProbabilisticHomeProvince(REGIMENTTYPE chosenType) const;
 	void blockHomeProvince(int blocked);
 

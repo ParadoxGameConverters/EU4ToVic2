@@ -158,8 +158,8 @@ class Country
 	[[nodiscard]] double getIndustryFactor() const { return details.industryFactor; }
 
 	friend std::ostream& operator<<(std::ostream& output, const Country& country);
-	void outputCommons(std::ostream& output);
-	void outputOOB(std::ostream& output);
+	void outputCommons(std::ostream& output) const;
+	void outputOOB(std::ostream& output) const;
 
   private:
 	bool dynamicCountry = false; // true if this country is a Vic2 dynamic country
@@ -192,15 +192,35 @@ class Country
 	void setPrimaryCulture(const mappers::CultureMapper& cultureMapper, const EU4::Regions& eu4Regions);
 	void determineGovernmentType(const mappers::IdeaEffectMapper& ideaEffectMapper, const mappers::GovernmentMapper& governmentMapper);
 	void finalizeInvestments(const mappers::IdeaEffectMapper& ideaEffectMapper);
+	[[nodiscard]] static double addGovernmentEffect(double investment, const std::optional<int>& governmentEffect);
+	[[nodiscard]] double getProductionEfficiency() const;
+	[[nodiscard]] double getTradeEfficiency() const;
+	[[nodiscard]] bool hasAnyReform(const std::set<std::string>& reformNames) const;
+	[[nodiscard]] static double addEfficiencies(double efficiency,
+		 const std::set<std::string>& activeSources,
+		 const std::vector<std::pair<std::string, double>>& efficiencySources);
 	void resolvePolitics();
 	void generateRelations(const mappers::CountryMappings& countryMapper);
 	void calculateLiteracy();
+	[[nodiscard]] double getSchoolLiteracy() const;
 	void calculateConsciousness();
 	void determineTechSchool(const mappers::TechSchoolMapper& techSchoolMapper);
 	void buildCanals();
 	void oldCivConversionMethod();
+	[[nodiscard]] int getOldWesternizationProgress() const;
 	void newCivConversionMethod(double topTech, int topInstitutions, const mappers::TechGroupsMapper& techGroupsMapper);
 	[[nodiscard]] std::shared_ptr<Army> getArmyForRemainder(REGIMENTTYPE chosenType) const;
+	void allocateRemainder(REGIMENTTYPE regimentType,
+		 const std::map<int, std::shared_ptr<Province>>& allProvinces,
+		 const mappers::PortProvinces& portProvincesMapper,
+		 const mappers::ProvinceMapper& provinceMapper);
+	[[nodiscard]] bool canBuildFactory(const Factory& factory) const;
+	[[nodiscard]] const std::vector<Party>& getActiveParties() const;
+	[[nodiscard]] std::shared_ptr<UnitNames> getUnitNames() const;
+
+	void outputPoliticalReforms(std::ostream& output) const;
+	void outputDecisions(std::ostream& output) const;
+	void outputCountryFlags(std::ostream& output) const;
 };
 } // namespace V2
 

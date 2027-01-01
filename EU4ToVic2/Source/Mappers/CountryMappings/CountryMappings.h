@@ -39,6 +39,8 @@ class CountryMappings: commonItems::parser
 	[[nodiscard]] std::optional<std::string> determineMappableCKTitle(const EU4::Country& country);
 	[[nodiscard]] std::string generateNewTag();
 	[[nodiscard]] bool attemptStraightMapping(const EU4::Country& country, const std::string& EU4Identifier);
+	[[nodiscard]] static bool hasRequiredReform(const EU4::Country& country, const CountryMapping& rule);
+	[[nodiscard]] static bool hasRequiredFlag(const EU4::Country& country, const CountryMapping& rule);
 	[[nodiscard]] bool mapToVic2Country(const std::string& V2Tag, const std::string& EU4Tag);
 	[[nodiscard]] bool attemptColonialReplacement(EU4::Country& country, const ProvinceMapper& provinceMapper);
 	[[nodiscard]] static bool isPotentialColonialReplacement(const std::pair<std::string, std::shared_ptr<EU4::Country>>& country);

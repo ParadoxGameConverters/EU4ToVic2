@@ -19,6 +19,9 @@ class UncivReforms
 	friend std::ostream& operator<<(std::ostream& output, const UncivReforms& uncivReforms);
 
   private:
+	double enactReforms(size_t firstReform, size_t endReform, double progress);
+	void applyReformEffects(Country& country) const;
+
 	std::array<bool, 16> reforms = {};
 	bool foreignArtillery = false;
 };

@@ -42,6 +42,7 @@ class Province: commonItems::convenientParser
 	[[nodiscard]] const auto& getPopRatios() const { return provinceHistory.getPopRatios(); }
 	[[nodiscard]] const auto& getBuildings() const { return buildings.getBuildings(); }
 
+	[[nodiscard]] int getManufactoryCount() const;
 	[[nodiscard]] double getCulturePercent(const std::string& theCulture) const;
 
 	void addCore(const std::string& tag) { cores.insert(tag); }
@@ -58,6 +59,9 @@ class Province: commonItems::convenientParser
 
   private:
 	void registerKeys();
+	void recoverBrokenHistory();
+	void overrideCustomNationCulture();
+	void overrideCustomNationReligion();
 
 	int num = 0;
 	std::string name;

@@ -29,6 +29,9 @@ class War
 	std::vector<std::string> attackers; // order maters! first is primary.
 	std::vector<std::string> defenders; // order maters! first is primary.
 
+	static std::vector<std::string> translateActors(const std::vector<std::string>& actors,
+		 const mappers::CountryMappings& countryMapper,
+		 std::map<std::string, std::shared_ptr<Country>>& countries);
 	static std::optional<std::string> translateActor(const std::string& actor,
 		 const mappers::CountryMappings& countryMapper,
 		 std::map<std::string, std::shared_ptr<Country>>& countries);
