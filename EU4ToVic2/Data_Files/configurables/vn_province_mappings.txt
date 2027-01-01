@@ -109,7 +109,7 @@
 	link = { eu4 = 2755 eu4 = 2522 eu4 = 580 eu4 = 1946 eu4 = 824 eu4 = 2570 v2 = 1700 } # Tipaza, Bou Ismaïl, Blida, Al-Djazair, Reghaïa, Boumerdès -> Algiers
 	link = { eu4 = 5960 eu4 = 5106 v2 = 1720 } # El-Goléa, Tuat -> Bechar
 	link = { eu4 = 5097 eu4 = 5098 v2 = 1711 } # Ouargla, Ghardaïa -> Ouargla
-	link = { eu4 = 5103 eu4 = 5104 v2 = 1715 v2 = 1697 } # MANY-TO-MANY: El-Abiodh, Figuig -> Naama, Figuig
+	link = { eu4 = 5103 eu4 = 5104 v2 = 1697 v2 = 1715 } # MANY-TO-MANY: El-Abiodh, Figuig -> Figuig, Naama
 	link = { eu4 = 4619 eu4 = 4647 eu4 = 4646 eu4 = 4648 eu4 = 4618 eu4 = 4617 v2 = 1684 } # El-Euyun, Debdu, Tawryrt, Garsif, Naïma, Ujda -> Wujda
 	link = { eu4 = 4656 eu4 = 4653 eu4 = 4654 eu4 = 4652 eu4 = 4655 eu4 = 4657 eu4 = 4662 v2 = 1680 } # Fas, Aïn Aïcha, Tawnat, Tahala, Sefrou, Bushabil, Terual -> Fez
 	link = { eu4 = 4650 eu4 = 4651 eu4 = 4641 eu4 = 3163 eu4 = 4649 v2 = 1683 } # Taza, Mezguitem, Aïn Zohra, Atlas, Taddart -> Taza
