@@ -1,5 +1,5 @@
 country_event = { 
-	id = 850001 
+	id = 250001 
 	title = EVTNAME250001
 	desc = EVTDESC250001
 	is_triggered_only = yes 
