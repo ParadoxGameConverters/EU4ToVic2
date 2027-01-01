@@ -10,10 +10,13 @@ class Unreleasables: commonItems::parser
 {
   public:
 	Unreleasables();
+	explicit Unreleasables(std::istream& theStream);
 
 	[[nodiscard]] bool isTagReleasable(const std::string& tag) const;
 
   private:
+	void registerKeys();
+
 	std::set<std::string> unreleasables;
 };
 } // namespace mappers

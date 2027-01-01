@@ -14,6 +14,7 @@ class BucketList: commonItems::parser
 {
   public:
 	BucketList();
+	explicit BucketList(std::istream& theStream);
 
 	[[nodiscard]] auto empty() const { return buckets.empty(); }
 
@@ -21,6 +22,8 @@ class BucketList: commonItems::parser
 	void shuffle();
 
   private:
+	void registerKeys();
+
 	std::vector<Bucket> buckets;
 	std::default_random_engine shuffler;
 };

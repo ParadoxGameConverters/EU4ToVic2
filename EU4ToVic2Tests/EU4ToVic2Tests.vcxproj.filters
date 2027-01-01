@@ -362,6 +362,129 @@
     <ClCompile Include="MapperTests\CultureGroupsMapper\CultureGroupsMappingTests.cpp">
       <Filter>MapperTests\CultureGroupsMapper</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\FactoryCounts\FactoryStartingCountsTests.cpp">
+      <Filter>MapperTests\FactoryCounts</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\Pops\CustomPopShapingTests.cpp">
+      <Filter>MapperTests\Pops</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ReligiousGroups\ReligionTests.cpp">
+      <Filter>MapperTests\ReligiousGroups</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ReligiousGroups\ReligiousGroupsTests.cpp">
+      <Filter>MapperTests\ReligiousGroups</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ReligiousGroups\ReligiousGroupTests.cpp">
+      <Filter>MapperTests\ReligiousGroups</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\RGORandomization\BucketTests.cpp">
+      <Filter>MapperTests\RGORandomization</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\StartingInventionMapper\StartingInventionDetailsTests.cpp">
+      <Filter>MapperTests\StartingInventionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\StartingInventionMapper\StartingInventionLimitTests.cpp">
+      <Filter>MapperTests\StartingInventionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\StartingInventionMapper\StartingInventionMapperTests.cpp">
+      <Filter>MapperTests\StartingInventionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\StartingTechMapper\StartingTechMapperTests.cpp">
+      <Filter>MapperTests\StartingTechMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\StartingTechMapper\StartingTechTests.cpp">
+      <Filter>MapperTests\StartingTechMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\SuperGroupMapper\AssimilationTests.cpp">
+      <Filter>MapperTests\SuperGroupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\SuperGroupMapper\SuperGroupMapperTests.cpp">
+      <Filter>MapperTests\SuperGroupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\SuperGroupMapper\SuperGroupRegionTests.cpp">
+      <Filter>MapperTests\SuperGroupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\TechGroups\TechGroupsMapperTests.cpp">
+      <Filter>MapperTests\TechGroups</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\TechGroups\TechGroupsTests.cpp">
+      <Filter>MapperTests\TechGroups</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\Unreleasables\UnreleasablesTests.cpp">
+      <Filter>MapperTests\Unreleasables</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\WarGoalMapper\WarGoalMapperTests.cpp">
+      <Filter>MapperTests\WarGoalMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\ArmyTests\RegimentTests.cpp">
+      <Filter>V2WorldTests\ArmyTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\CountryTests\CountryDetailsTests.cpp">
+      <Filter>V2WorldTests\CountryTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\CountryTests\UnitNamesTests.cpp">
+      <Filter>V2WorldTests\CountryTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\DiplomacyTests\AgreementTests.cpp">
+      <Filter>V2WorldTests\DiplomacyTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\DiplomacyTests\V2RelationTests.cpp">
+      <Filter>V2WorldTests\DiplomacyTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\FactoryTests\FactoryTests.cpp">
+      <Filter>V2WorldTests\FactoryTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\LeaderTests\V2LeaderTests.cpp">
+      <Filter>V2WorldTests\LeaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\LocalisationTests\LocalisationTests.cpp">
+      <Filter>V2WorldTests\LocalisationTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\PartyTests\PartyTests.cpp">
+      <Filter>V2WorldTests\PartyTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\PopTests\PopTests.cpp">
+      <Filter>V2WorldTests\PopTests</Filter>
+    </ClCompile>
+    <ClCompile Include="HelpersTests\TechValuesTests\TechValuesTests.cpp">
+      <Filter>HelpersTests\TechValuesTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\ArmyTests\ArmyTests.cpp">
+      <Filter>V2WorldTests\ArmyTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\CountryTests\V2CountryTests.cpp">
+      <Filter>V2WorldTests\CountryTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\DiplomacyTests\V2DiplomacyTests.cpp">
+      <Filter>V2WorldTests\DiplomacyTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\ProvinceTests\ProvinceNameParserTests.cpp">
+      <Filter>V2WorldTests\ProvinceTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\ProvinceTests\V2ProvinceTests.cpp">
+      <Filter>V2WorldTests\ProvinceTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\ReformsTests\ReformsTests.cpp">
+      <Filter>V2WorldTests\ReformsTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\ReformsTests\UncivReformsTests.cpp">
+      <Filter>V2WorldTests\ReformsTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\StateTests\StateTests.cpp">
+      <Filter>V2WorldTests\StateTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\WarTests\V2WarTests.cpp">
+      <Filter>V2WorldTests\WarTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU4WorldTests\CountryTests\EU4CountriesTests.cpp">
+      <Filter>EU4WorldTests\CountryTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU4WorldTests\RegionsTests\SuperRegionsTests.cpp">
+      <Filter>EU4WorldTests\RegionsTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\RGORandomization\BucketListTests.cpp">
+      <Filter>MapperTests\RGORandomization</Filter>
+    </ClCompile>
     <ClCompile Include="..\commonItems\external\googletest\googlemock\src\gmock-all.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest_main.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest-all.cc" />
@@ -537,6 +660,72 @@
     </Filter>
     <Filter Include="MapperTests\CultureGroupsMapper">
       <UniqueIdentifier>{78f32389-075d-46fb-8c31-eb1aab1f5b86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\ReligiousGroups">
+      <UniqueIdentifier>{247f9951-a4fb-4de3-9570-51023989c2e1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\RGORandomization">
+      <UniqueIdentifier>{2590dce9-7fa4-4aa8-b26e-1507c28359b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\StartingInventionMapper">
+      <UniqueIdentifier>{2cbeff29-ec6b-4a73-bf4a-8088e8a661a1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\StartingTechMapper">
+      <UniqueIdentifier>{e0be8920-4a3e-48d6-8bd8-e95be861b8d8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\SuperGroupMapper">
+      <UniqueIdentifier>{effbeebc-6140-4a38-a576-4056d0703fcb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\TechGroups">
+      <UniqueIdentifier>{66402927-ac83-49b8-9d3a-10154d1cf436}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\Unreleasables">
+      <UniqueIdentifier>{dd3fa6ed-9a17-43cf-9bdc-fa4be1d03a98}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\WarGoalMapper">
+      <UniqueIdentifier>{5646083c-b1e7-4b96-80a3-b8d6ba44bf1f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests">
+      <UniqueIdentifier>{2bb95070-6646-4433-92bf-d2735c00bafa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\ArmyTests">
+      <UniqueIdentifier>{cdf6561c-2a50-4670-a16c-581bd782b203}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\CountryTests">
+      <UniqueIdentifier>{7cafccc7-1301-4f6a-b3a7-b026a1347559}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\DiplomacyTests">
+      <UniqueIdentifier>{88da3fa0-b12d-48e3-9b2a-c5eb90accc4c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\FactoryTests">
+      <UniqueIdentifier>{f9661f68-bede-43e8-acd0-a58c1d8d362f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\LeaderTests">
+      <UniqueIdentifier>{1a8e7cb2-1c96-4a07-b5e6-5c1fc47b4ddd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\LocalisationTests">
+      <UniqueIdentifier>{057e0e0f-15c3-4f22-a65d-67b36189f5af}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\PartyTests">
+      <UniqueIdentifier>{dd0b6724-0ed5-45a7-87d9-a90baf990e8b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\PopTests">
+      <UniqueIdentifier>{a47cce57-1c95-44b1-ae74-e57a7d661e3f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="HelpersTests\TechValuesTests">
+      <UniqueIdentifier>{77488ca2-5910-4ccf-9d39-b019c62aa55d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\ProvinceTests">
+      <UniqueIdentifier>{b5d3c6a5-38d1-41d6-8bd2-eb3ad406216f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\ReformsTests">
+      <UniqueIdentifier>{58cd2ad0-2f55-4adc-b7ad-8f514773c76f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\StateTests">
+      <UniqueIdentifier>{2fc51359-ee77-44bb-b337-6937b6ab0eff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V2WorldTests\WarTests">
+      <UniqueIdentifier>{a0fd873a-52a5-4acd-8716-cba9cf37727a}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

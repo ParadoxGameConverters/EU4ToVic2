@@ -14,6 +14,9 @@ class Country;
 class Diplomacy
 {
   public:
+	Diplomacy() = default;
+	explicit Diplomacy(mappers::AgreementMapper theAgreementMapper): agreementMapper(std::move(theAgreementMapper)) {}
+
 	void output() const;
 	void addAgreement(const Agreement& agreement) { agreements.push_back(agreement); }
 	void convertDiplomacy(std::vector<EU4::EU4Agreement> agreements,

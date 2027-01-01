@@ -25,14 +25,24 @@ V2::ProvinceNameParser::ProvinceNameParser()
 	}
 }
 
+V2::ProvinceNameParser::ProvinceNameParser(std::istream& theStream)
+{
+	importProvinceLocalizations(theStream);
+}
+
 void V2::ProvinceNameParser::importProvinceLocalizations(const std::filesystem::path& file)
 {
 	std::ifstream locFile(file);
+	importProvinceLocalizations(locFile);
+	locFile.close();
+}
 
-	while (locFile.good() && !locFile.eof())
+void V2::ProvinceNameParser::importProvinceLocalizations(std::istream& theStream)
+{
+	while (theStream.good() && !theStream.eof())
 	{
 		std::string line;
-		getline(locFile, line);
+		getline(theStream, line);
 		if (!(line.substr(0, 4) == "PROV") || !isdigit(line[4]))
 			continue;
 
@@ -42,7 +52,6 @@ void V2::ProvinceNameParser::importProvinceLocalizations(const std::filesystem::
 
 		provinceNames.insert(std::make_pair(provID, name));
 	}
-	locFile.close();
 }
 
 std::optional<std::string> V2::ProvinceNameParser::getProvinceName(int provID) const
