@@ -326,11 +326,6 @@ void EU4::World::enableVN() const
 	{
 		Log(LogLevel::Notice) << "VN support requires HPM. Enabling HPM automatically.";
 		theConfiguration.setHybridMod(Configuration::HYBRIDMOD::HPM);
-		if (!theConfiguration.isHPMVerified())
-		{
-			Log(LogLevel::Error) << "Voltaire's Nightmare uses HPM hybridization.";
-			throw std::runtime_error("HPM installation cannot be found in " + theConfiguration.getVic2Path().string() + "/mod/HPM");
-		}
 		theConfiguration.swapInstallationPathToHPM();
 	}
 	if (theConfiguration.getEuroCentrism() != Configuration::EUROCENTRISM::EuroCentric)

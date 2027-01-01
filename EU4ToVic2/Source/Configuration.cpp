@@ -111,28 +111,16 @@ void Configuration::instantiate(std::istream& theStream,
 	parseStream(theStream);
 	clearRegisteredKeywords();
 	setOutputName();
-	verifyHPMInstallPath(DoesFolderExist);
-	Log(LogLevel::Progress) << "3 %";
-}
-
-void Configuration::verifyHPMInstallPath(bool (*DoesFolderExist)(const std::filesystem::path& path2))
-{
-	if (DoesFolderExist(Vic2Path / "mod/HPM"))
-		HPMverified = true;
-
 	if (isHpmEnabled())
-	{
-		if (HPMverified)
-			swapInstallationPathToHPM();
-		else
-			throw std::runtime_error("HPM installation cannot be found in " + Vic2Path.string() + "/mod/HPM");
-	}
+		swapInstallationPathToHPM();
+	Log(LogLevel::Progress) << "3 %";
 }
 
 void Configuration::swapInstallationPathToHPM()
 {
 	VanillaVic2Path = Vic2Path; // necessary for importing province localisations
-	Vic2Path = Vic2Path / "mod/HPM";
+	// HPM, with our changes, ships with the converter.
+	Vic2Path = "configurables/HPM";
 }
 
 void Configuration::verifyEU4Path(const std::filesystem::path& path,
