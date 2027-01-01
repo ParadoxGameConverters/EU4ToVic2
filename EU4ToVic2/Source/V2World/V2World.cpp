@@ -2053,7 +2053,7 @@ void V2::World::outputCountries() const
 				if (commonItems::DoesFileExist(filePath))
 				{
 					std::filesystem::copy_file(filePath, outPath, std::filesystem::copy_options::overwrite_existing);
-					commonsDone = true;
+					historyDone = true;
 				}
 
 				filePath = theConfiguration.getVic2Path() / "common/countries" / clipCountryFileName(country.second->getCommonCountryFile());
@@ -2061,7 +2061,7 @@ void V2::World::outputCountries() const
 				if (commonItems::DoesFileExist(filePath))
 				{
 					std::filesystem::copy_file(filePath, outPath, std::filesystem::copy_options::overwrite_existing);
-					historyDone = true;
+					commonsDone = true;
 				}
 
 				filePath = theConfiguration.getVic2Path() / "history/units" / (country.first + "_OOB.txt");
