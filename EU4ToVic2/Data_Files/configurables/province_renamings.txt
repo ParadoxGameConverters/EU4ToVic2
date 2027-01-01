@@ -2924,7 +2924,7 @@ link = { province = 828 culture = tatar name = "Ädirnä" }
 link = { province = 828 culture = thracian name = "Odrysa" }
 link = { province = 847 culture = catalan name = "La Canea" }
 link = { province = 847 culture = french name = "La Canée" }
-link = { province = 847 culture = italian name = "La Canea" }
+link = { province = 847 culture = north_italian name = "La Canea" }
 link = { province = 847 culture = occitan name = "La Canée" }
 link = { province = 847 culture = picard name = "La Canée" }
 link = { province = 847 culture = spanish name = "La Canea" }
@@ -2977,7 +2977,7 @@ link = { province = 853 culture = turkish name = "Ergeri" }
 link = { province = 858 culture = alexandrine name = "Saranda Eklisies" }
 link = { province = 858 culture = anatolian name = "Saranda Eklisies" }
 link = { province = 858 culture = bulgarian name = "Lozengrad" }
-link = { province = 858 culture = greek name = "Saranda Eklisies" }
+link = { province = 858 culture = greek name = "Saranta Ekklisies" }
 link = { province = 858 culture = latin name = "Quadraginta Ecclesiae" }
 link = { province = 858 culture = macedonian name = "Lozengrad" }
 link = { province = 858 culture = magnagreek name = "Saranda Eklisies" }
@@ -3081,7 +3081,6 @@ link = { province = 2583 culture = south_italian name = "Cettigne" }
 link = { province = 2583 culture = turkish name = "Çetince" }
 
 link = { province = 830 culture = greek name = "Alexandroupolis" }
-link = { province = 858 culture = greek name = "Saranta Ekklisies" }
 link = { province = 860 culture = greek name = "Constantinopolis" }
 link = { province = 861 culture = greek name = "Scutarion" }
 link = { province = 862 culture = greek name = "Nicomedia" }

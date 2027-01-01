@@ -337,7 +337,7 @@ cultural_ideas = {
 
 piracy_ideas = {
 	navy = 8
-	comemrce = 7
+	commerce = 7
 	culture = 2
 	liberty = 2
 }

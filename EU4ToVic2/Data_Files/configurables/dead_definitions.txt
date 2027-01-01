@@ -44,7 +44,7 @@ link = { tag = ARU civilized = yes capital = 926 }
 link = { tag = ASH capital = 1910 }
 link = { tag = ASM capital = 1259 }
 link = { tag = ASR civilized = yes capital = 1155 }
-link = { tag = ASY primary_culture = assyrian add_accepted_culture = syriac civilized = yes capital = 927 }
+link = { tag = ASY primary_culture = assyrian civilized = yes capital = 927 }
 link = { tag = ATH civilized = yes capital = 834 }
 link = { tag = ATM capital = 2115 }
 link = { tag = ATR government = hms_government civilized = yes capital = 475 }
@@ -54,7 +54,7 @@ link = { tag = AUV civilized = yes capital = 448 }
 link = { tag = AVI government = theocracy civilized = yes capital = 468 }
 link = { tag = AWS capital = 1858 }
 link = { tag = AYD capital = 869 }
-link = { tag = AZT primary_culture = aztec capital = 2172 }
+link = { tag = AZT primary_culture = nahua capital = 2172 }
 link = { tag = BMN capital = 1283 }
 link = { tag = BAN civilized = yes capital = 652 }
 link = { tag = BXR civilized = yes capital = 408 }
@@ -277,7 +277,7 @@ link = { tag = JOR civilized = yes capital = 908 }
 link = { tag = KAG capital = 1646 }
 link = { tag = KAM civilized = yes capital = 1074 }
 link = { tag = KAR capital = 1343 civilized = yes primary_culture = karen }
-link = { tag = KAZ primary_culture = kazakh religion = sunni capital = 1195 }
+link = { tag = KAZ primary_culture = kazak religion = sunni capital = 1195 }
 link = { tag = KBO religion = sunni capital = 1821 }
 link = { tag = KCH capital = 1314 primary_culture = kachin }
 link = { tag = SRN primary_culture = kurdish government = democracy civilized = yes capital = 924 }
@@ -589,7 +589,7 @@ link = { tag = OSP capital = 487 primary_culture = oldspain }
 link = { tag = VAN capital = 706 primary_culture = vandal civilized = yes }
 
 # Further additions
-link = { tag = ENS primary_culture = danish add_accepted_culture = union civilized = yes capital = 372 }
+link = { tag = ENS primary_culture = danish add_accepted_culture = english civilized = yes capital = 372 }
 link = { tag = SRB primary_culture = sorbian religion = catholic capital = 549 civilized = yes }
 link = { tag = DNL primary_culture = elsinorian add_accepted_culture = danish civilized = yes capital = 278 }
 link = { tag = SAB primary_culture = sabellian civilized = yes }

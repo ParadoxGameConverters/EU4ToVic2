@@ -2529,7 +2529,7 @@
 	link = { comment = "# Anhui, Jianxi" }
 	link = { eu4 = 2143 v2 = 1476 v2 = 1472 } # Fengyang -> Sizhou, Fengyang
 	link = { eu4 = 2144 v2 = 1478 } # Fuyang -> Yingzhou
-	link = { eu4 = 1838 eu4 = 4213 v2 = 1474 } # Hefei, Luzhou -> Luzhou
+	link = { eu4 = 1838 v2 = 1474 } # Hefei -> Luzhou
 	link = { eu4 = 2146 v2 = 1475 } # Ningguo -> Ningguo
 	link = { eu4 = 686 v2 = 1471 v2 = 1470 } # Anqing -> Chizhou, Anqing
 	link = { eu4 = 2147 v2 = 1473 } # Huizhou -> Huizhou
@@ -2555,7 +2555,7 @@
 	link = { eu4 = 2169 eu4 = 4211 v2 = 1581 v2 = 1583 v2 = 1579 } # MANY-TO-MANY: Langzhong, Dazhou -> Kuizhou, Shunqing, Baotung
 	link = { eu4 = 680 v2 = 1577 } # Chongqing -> Chongqing
 	link = { eu4 = 679 eu4 = 4212 v2 = 1580 v2 = 1584 v2 = 1578 } # MANY-TO-MANY: Chengdu, Jiazhou -> Jiading, Tongchuan, Chengdu
-	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 v2 = 1585 } # Umung, Jianchang, Bozhou -> Yibin
+	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 eu4 = 4213 v2 = 1585 } # Umung, Jianchang, Bozhou, Luzhou -> Yibin
 	link = { comment = "# Yun-Gui" }
 	link = { eu4 = 2166 eu4 = 661 eu4 = 2167 v2 = 1602 } # Dehong, Dali, Lijiang -> Dali
 	link = { eu4 = 662 v2 = 1601 v2 = 1506 } # Yunnan -> Kunming, Anshun
@@ -5296,7 +5296,7 @@
 	link = { comment = "# Anhui, Jianxi" }
 	link = { eu4 = 2143 v2 = 1476 v2 = 1472 } # Fengyang -> Sizhou, Fengyang
 	link = { eu4 = 2144 v2 = 1478 } # Fuyang -> Yingzhou
-	link = { eu4 = 1838 eu4 = 4213 v2 = 1474 } # Hefei, Luzhou -> Luzhou
+	link = { eu4 = 1838 v2 = 1474 } # Hefei -> Luzhou
 	link = { eu4 = 2146 v2 = 1475 } # Ningguo -> Ningguo
 	link = { eu4 = 686 v2 = 1471 v2 = 1470 } # Anqing -> Chizhou, Anqing
 	link = { eu4 = 2147 v2 = 1473 } # Huizhou -> Huizhou
@@ -5322,7 +5322,7 @@
 	link = { eu4 = 2169 eu4 = 4211 v2 = 1581 v2 = 1583 v2 = 1579 } # MANY-TO-MANY: Langzhong, Dazhou -> Kuizhou, Shunqing, Baotung
 	link = { eu4 = 680 v2 = 1577 } # Chongqing -> Chongqing
 	link = { eu4 = 679 eu4 = 4212 v2 = 1580 v2 = 1584 v2 = 1578 } # MANY-TO-MANY: Chengdu, Jiazhou -> Jiading, Tongchuan, Chengdu
-	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 v2 = 1585 } # Umung, Jianchang, Bozhou -> Yibin
+	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 eu4 = 4213 v2 = 1585 } # Umung, Jianchang, Bozhou, Luzhou -> Yibin
 	link = { comment = "# Yun-Gui" }
 	link = { eu4 = 2166 eu4 = 661 eu4 = 2167 v2 = 1602 } # Dehong, Dali, Lijiang -> Dali
 	link = { eu4 = 662 v2 = 1601 v2 = 1506 } # Yunnan -> Kunming, Anshun
@@ -7968,7 +7968,7 @@
 	link = { comment = "# Anhui, Jianxi" }
 	link = { eu4 = 2143 v2 = 1476 v2 = 1472 } # Fengyang -> Sizhou, Fengyang
 	link = { eu4 = 2144 v2 = 1478 } # Fuyang -> Yingzhou
-	link = { eu4 = 1838 eu4 = 4213 v2 = 1474 } # Hefei, Luzhou -> Luzhou
+	link = { eu4 = 1838 v2 = 1474 } # Hefei -> Luzhou
 	link = { eu4 = 2146 v2 = 1475 } # Ningguo -> Ningguo
 	link = { eu4 = 686 v2 = 1471 v2 = 1470 } # Anqing -> Chizhou, Anqing
 	link = { eu4 = 2147 v2 = 1473 } # Huizhou -> Huizhou
@@ -7994,7 +7994,7 @@
 	link = { eu4 = 2169 eu4 = 4211 v2 = 1581 v2 = 1583 v2 = 1579 } # MANY-TO-MANY: Langzhong, Dazhou -> Kuizhou, Shunqing, Baotung
 	link = { eu4 = 680 v2 = 1577 } # Chongqing -> Chongqing
 	link = { eu4 = 679 eu4 = 4212 v2 = 1580 v2 = 1584 v2 = 1578 } # MANY-TO-MANY: Chengdu, Jiazhou -> Jiading, Tongchuan, Chengdu
-	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 v2 = 1585 } # Umung, Jianchang, Bozhou -> Yibin
+	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 eu4 = 4213 v2 = 1585 } # Umung, Jianchang, Bozhou, Luzhou -> Yibin
 	link = { comment = "# Yun-Gui" }
 	link = { eu4 = 2166 eu4 = 661 eu4 = 2167 v2 = 1602 } # Dehong, Dali, Lijiang -> Dali
 	link = { eu4 = 662 v2 = 1601 v2 = 1506 } # Yunnan -> Kunming, Anshun
@@ -10649,7 +10649,7 @@
 	link = { comment = "# Anhui, Jianxi" }
 	link = { eu4 = 2143 v2 = 1476 v2 = 1472 } # Fengyang -> Sizhou, Fengyang
 	link = { eu4 = 2144 v2 = 1478 } # Fuyang -> Yingzhou
-	link = { eu4 = 1838 eu4 = 4213 v2 = 1474 } # Hefei, Luzhou -> Luzhou
+	link = { eu4 = 1838 v2 = 1474 } # Hefei -> Luzhou
 	link = { eu4 = 2146 v2 = 1475 } # Ningguo -> Ningguo
 	link = { eu4 = 686 v2 = 1471 v2 = 1470 } # Anqing -> Chizhou, Anqing
 	link = { eu4 = 2147 v2 = 1473 } # Huizhou -> Huizhou
@@ -10675,7 +10675,7 @@
 	link = { eu4 = 2169 eu4 = 4211 v2 = 1581 v2 = 1583 v2 = 1579 } # MANY-TO-MANY: Langzhong, Dazhou -> Kuizhou, Shunqing, Baotung
 	link = { eu4 = 680 v2 = 1577 } # Chongqing -> Chongqing
 	link = { eu4 = 679 eu4 = 4212 v2 = 1580 v2 = 1584 v2 = 1578 } # MANY-TO-MANY: Chengdu, Jiazhou -> Jiading, Tongchuan, Chengdu
-	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 v2 = 1585 } # Umung, Jianchang, Bozhou -> Yibin
+	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 eu4 = 4213 v2 = 1585 } # Umung, Jianchang, Bozhou, Luzhou -> Yibin
 	link = { comment = "# Yun-Gui" }
 	link = { eu4 = 2166 eu4 = 661 eu4 = 2167 v2 = 1602 } # Dehong, Dali, Lijiang -> Dali
 	link = { eu4 = 662 v2 = 1601 v2 = 1506 } # Yunnan -> Kunming, Anshun
@@ -13302,7 +13302,7 @@
 	link = { comment = "# Anhui, Jianxi" }
 	link = { eu4 = 2143 v2 = 1476 v2 = 1472 } # Fengyang -> Sizhou, Fengyang
 	link = { eu4 = 2144 v2 = 1478 } # Fuyang -> Yingzhou
-	link = { eu4 = 1838 eu4 = 4213 v2 = 1474 } # Hefei, Luzhou -> Luzhou
+	link = { eu4 = 1838 v2 = 1474 } # Hefei -> Luzhou
 	link = { eu4 = 2146 v2 = 1475 } # Ningguo -> Ningguo
 	link = { eu4 = 686 v2 = 1471 v2 = 1470 } # Anqing -> Chizhou, Anqing
 	link = { eu4 = 2147 v2 = 1473 } # Huizhou -> Huizhou
@@ -13328,7 +13328,7 @@
 	link = { eu4 = 2169 eu4 = 4211 v2 = 1581 v2 = 1583 v2 = 1579 } # MANY-TO-MANY: Langzhong, Dazhou -> Kuizhou, Shunqing, Baotung
 	link = { eu4 = 680 v2 = 1577 } # Chongqing -> Chongqing
 	link = { eu4 = 679 eu4 = 4212 v2 = 1580 v2 = 1584 v2 = 1578 } # MANY-TO-MANY: Chengdu, Jiazhou -> Jiading, Tongchuan, Chengdu
-	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 v2 = 1585 } # Umung, Jianchang, Bozhou -> Yibin
+	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 eu4 = 4213 v2 = 1585 } # Umung, Jianchang, Bozhou, Luzhou -> Yibin
 	link = { comment = "# Yun-Gui" }
 	link = { eu4 = 2166 eu4 = 661 eu4 = 2167 v2 = 1602 } # Dehong, Dali, Lijiang -> Dali
 	link = { eu4 = 662 v2 = 1601 v2 = 1506 } # Yunnan -> Kunming, Anshun
@@ -15955,7 +15955,7 @@
 	link = { comment = "# Anhui, Jianxi" }
 	link = { eu4 = 2143 v2 = 1476 v2 = 1472 } # Fengyang -> Sizhou, Fengyang
 	link = { eu4 = 2144 v2 = 1478 } # Fuyang -> Yingzhou
-	link = { eu4 = 1838 eu4 = 4213 v2 = 1474 } # Hefei, Luzhou -> Luzhou
+	link = { eu4 = 1838 v2 = 1474 } # Hefei -> Luzhou
 	link = { eu4 = 2146 v2 = 1475 } # Ningguo -> Ningguo
 	link = { eu4 = 686 v2 = 1471 v2 = 1470 } # Anqing -> Chizhou, Anqing
 	link = { eu4 = 2147 v2 = 1473 } # Huizhou -> Huizhou
@@ -15981,7 +15981,7 @@
 	link = { eu4 = 2169 eu4 = 4211 v2 = 1581 v2 = 1583 v2 = 1579 } # MANY-TO-MANY: Langzhong, Dazhou -> Kuizhou, Shunqing, Baotung
 	link = { eu4 = 680 v2 = 1577 } # Chongqing -> Chongqing
 	link = { eu4 = 679 eu4 = 4212 v2 = 1580 v2 = 1584 v2 = 1578 } # MANY-TO-MANY: Chengdu, Jiazhou -> Jiading, Tongchuan, Chengdu
-	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 v2 = 1585 } # Umung, Jianchang, Bozhou -> Yibin
+	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 eu4 = 4213 v2 = 1585 } # Umung, Jianchang, Bozhou, Luzhou -> Yibin
 	link = { comment = "# Yun-Gui" }
 	link = { eu4 = 2166 eu4 = 661 eu4 = 2167 v2 = 1602 } # Dehong, Dali, Lijiang -> Dali
 	link = { eu4 = 662 v2 = 1601 v2 = 1506 } # Yunnan -> Kunming, Anshun
@@ -18606,7 +18606,7 @@
 	link = { comment = "# Anhui, Jianxi" }
 	link = { eu4 = 2143 v2 = 1476 v2 = 1472 } # Fengyang -> Sizhou, Fengyang
 	link = { eu4 = 2144 v2 = 1478 } # Fuyang -> Yingzhou
-	link = { eu4 = 1838 eu4 = 4213 v2 = 1474 } # Hefei, Luzhou -> Luzhou
+	link = { eu4 = 1838 v2 = 1474 } # Hefei -> Luzhou
 	link = { eu4 = 2146 v2 = 1475 } # Ningguo -> Ningguo
 	link = { eu4 = 686 v2 = 1471 v2 = 1470 } # Anqing -> Chizhou, Anqing
 	link = { eu4 = 2147 v2 = 1473 } # Huizhou -> Huizhou
@@ -18632,7 +18632,7 @@
 	link = { eu4 = 2169 eu4 = 4211 v2 = 1581 v2 = 1583 v2 = 1579 } # MANY-TO-MANY: Langzhong, Dazhou -> Kuizhou, Shunqing, Baotung
 	link = { eu4 = 680 v2 = 1577 } # Chongqing -> Chongqing
 	link = { eu4 = 679 eu4 = 4212 v2 = 1580 v2 = 1584 v2 = 1578 } # MANY-TO-MANY: Chengdu, Jiazhou -> Jiading, Tongchuan, Chengdu
-	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 v2 = 1585 } # Umung, Jianchang, Bozhou -> Yibin
+	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 eu4 = 4213 v2 = 1585 } # Umung, Jianchang, Bozhou, Luzhou -> Yibin
 	link = { comment = "# Yun-Gui" }
 	link = { eu4 = 2166 eu4 = 661 eu4 = 2167 v2 = 1602 } # Dehong, Dali, Lijiang -> Dali
 	link = { eu4 = 662 v2 = 1601 v2 = 1506 } # Yunnan -> Kunming, Anshun
@@ -21226,7 +21226,7 @@
 	link = { comment = "# Anhui, Jianxi" }
 	link = { eu4 = 2143 v2 = 1476 v2 = 1472 } # Fengyang -> Sizhou, Fengyang
 	link = { eu4 = 2144 v2 = 1478 } # Fuyang -> Yingzhou
-	link = { eu4 = 1838 eu4 = 4213 v2 = 1474 } # Hefei, Luzhou -> Luzhou
+	link = { eu4 = 1838 v2 = 1474 } # Hefei -> Luzhou
 	link = { eu4 = 2146 v2 = 1475 } # Ningguo -> Ningguo
 	link = { eu4 = 686 v2 = 1471 v2 = 1470 } # Anqing -> Chizhou, Anqing
 	link = { eu4 = 2147 v2 = 1473 } # Huizhou -> Huizhou
@@ -21252,7 +21252,7 @@
 	link = { eu4 = 2169 eu4 = 4211 v2 = 1581 v2 = 1583 v2 = 1579 } # MANY-TO-MANY: Langzhong, Dazhou -> Kuizhou, Shunqing, Baotung
 	link = { eu4 = 680 v2 = 1577 } # Chongqing -> Chongqing
 	link = { eu4 = 679 eu4 = 4212 v2 = 1580 v2 = 1584 v2 = 1578 } # MANY-TO-MANY: Chengdu, Jiazhou -> Jiading, Tongchuan, Chengdu
-	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 v2 = 1585 } # Umung, Jianchang, Bozhou -> Yibin
+	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 eu4 = 4213 v2 = 1585 } # Umung, Jianchang, Bozhou, Luzhou -> Yibin
 	link = { comment = "# Yun-Gui" }
 	link = { eu4 = 2166 eu4 = 661 eu4 = 2167 v2 = 1602 } # Dehong, Dali, Lijiang -> Dali
 	link = { eu4 = 662 v2 = 1601 v2 = 1506 } # Yunnan -> Kunming, Anshun
@@ -23802,7 +23802,7 @@
 	link = { comment = "# Anhui, Jianxi" }
 	link = { eu4 = 2143 v2 = 1476 v2 = 1472 } # Fengyang -> Sizhou, Fengyang
 	link = { eu4 = 2144 v2 = 1478 } # Fuyang -> Yingzhou
-	link = { eu4 = 1838 eu4 = 4213 v2 = 1474 } # Hefei, Luzhou -> Luzhou
+	link = { eu4 = 1838 v2 = 1474 } # Hefei -> Luzhou
 	link = { eu4 = 2146 v2 = 1475 } # Ningguo -> Ningguo
 	link = { eu4 = 686 v2 = 1471 v2 = 1470 } # Anqing -> Chizhou, Anqing
 	link = { eu4 = 2147 v2 = 1473 } # Huizhou -> Huizhou
@@ -23828,7 +23828,7 @@
 	link = { eu4 = 2169 eu4 = 4211 v2 = 1581 v2 = 1583 v2 = 1579 } # MANY-TO-MANY: Langzhong, Dazhou -> Kuizhou, Shunqing, Baotung
 	link = { eu4 = 680 v2 = 1577 } # Chongqing -> Chongqing
 	link = { eu4 = 679 eu4 = 4212 v2 = 1580 v2 = 1584 v2 = 1578 } # MANY-TO-MANY: Chengdu, Jiazhou -> Jiading, Tongchuan, Chengdu
-	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 v2 = 1585 } # Umung, Jianchang, Bozhou -> Yibin
+	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 eu4 = 4213 v2 = 1585 } # Umung, Jianchang, Bozhou, Luzhou -> Yibin
 	link = { comment = "# Yun-Gui" }
 	link = { eu4 = 2166 eu4 = 661 eu4 = 2167 v2 = 1602 } # Dehong, Dali, Lijiang -> Dali
 	link = { eu4 = 662 v2 = 1601 v2 = 1506 } # Yunnan -> Kunming, Anshun
@@ -26377,7 +26377,7 @@
 	link = { comment = "# Anhui, Jianxi" }
 	link = { eu4 = 2143 v2 = 1476 v2 = 1472 } # Fengyang -> Sizhou, Fengyang
 	link = { eu4 = 2144 v2 = 1478 } # Fuyang -> Yingzhou
-	link = { eu4 = 1838 eu4 = 4213 v2 = 1474 } # Hefei, Luzhou -> Luzhou
+	link = { eu4 = 1838 v2 = 1474 } # Hefei -> Luzhou
 	link = { eu4 = 2146 v2 = 1475 } # Ningguo -> Ningguo
 	link = { eu4 = 686 v2 = 1471 v2 = 1470 } # Anqing -> Chizhou, Anqing
 	link = { eu4 = 2147 v2 = 1473 } # Huizhou -> Huizhou
@@ -26403,7 +26403,7 @@
 	link = { eu4 = 2169 eu4 = 4211 v2 = 1581 v2 = 1583 v2 = 1579 } # MANY-TO-MANY: Langzhong, Dazhou -> Kuizhou, Shunqing, Baotung
 	link = { eu4 = 680 v2 = 1577 } # Chongqing -> Chongqing
 	link = { eu4 = 679 eu4 = 4212 v2 = 1580 v2 = 1584 v2 = 1578 } # MANY-TO-MANY: Chengdu, Jiazhou -> Jiading, Tongchuan, Chengdu
-	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 v2 = 1585 } # Umung, Jianchang, Bozhou -> Yibin
+	link = { eu4 = 675 eu4 = 2748 eu4 = 2168 eu4 = 4213 v2 = 1585 } # Umung, Jianchang, Bozhou, Luzhou -> Yibin
 	link = { comment = "# Yun-Gui" }
 	link = { eu4 = 2166 eu4 = 661 eu4 = 2167 v2 = 1602 } # Dehong, Dali, Lijiang -> Dali
 	link = { eu4 = 662 v2 = 1601 v2 = 1506 } # Yunnan -> Kunming, Anshun

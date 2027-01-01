@@ -55,7 +55,7 @@ link = { vic2 = afro_greek eu4 = cappadocian_greek eu4 = georgian_new eu4 = grik
 # Afro-Arab (north africa, levant and arabia)
 link = { vic2 = african_minor eu4 = khwarezmian eu4 = turco_iranian eu4 = turko_afghan eu4 = turko_iranian eu4 = old_egyptian eu4 = atlas_berber eu4 = outremer eu4 = phoenician eu4 = maghreb_arabic eu4 = aegyptian eu4 = carthaginian eu4 = saka eu4 = sogdian eu4 = tocharian eu4 = arabus eu4 = moorish eu4 = berber eu4 = tunisian eu4 = algerian eu4 = moroccan eu4 = al_misr_arabic eu4 = egyptian_arabic eu4 = al_iraqiya_arabic eu4 = al_suryah_arabic eu4 = lebanese eu4 = levantine_arabic eu4 = moorish eu4 = bedouin_arabic eu4 = omani_culture eu4 = yemeni_culture eu4 = berber eu4 = tunisian eu4 = algerian eu4 = berber eu4 = turkish eu4 = pecheneg eu4 = persian eu4 = khorasani eu4 = mervi eu4 = mazandarani eu4 = east_persian eu4 = afghani eu4 = afghan eu4 = baluchi eu4 = baloch eu4 = aramaic eu4 = assyrian eu4 = luri eu4 = gulf_arabic eu4 = hejazi_culture eu4 = mahri_culture eu4 = soqotri eu4 = tripolitanian_culture eu4 = chaoui eu4 = old_egyptian_mod eu4 = guanche eu4 = kabyle eu4 = kabylian eu4 = shilha eu4 = liphocaneth eu4 = lacanite eu4 = pmpese eu4 = palestinian eu4 = himyarite eu4 = oghuz eu4 = deilami  eu4 = garmsiri  eu4 = bakhtiari }
 
-link = { vic2 = hittite eu4 = phrygian eu4 = luwian eu4 = lydian eu4 = hittite eu4 = isaurian }
+link = { vic2 = hittite_g eu4 = phrygian eu4 = luwian eu4 = lydian eu4 = hittite eu4 = isaurian }
 link = { vic2 = israeli eu4 = babylonian eu4 = israeli } # Babylonian captivity 2: Victorian Era reboot
 
 # Altaic
@@ -86,7 +86,7 @@ link = { vic2 = maranon eu4 = jivaro eu4 = chachapoyan }
 link = { vic2 = quechua eu4 = inca eu4 = chimuan }
 link = { vic2 = aimara eu4 = aimara eu4 = diaguita }
 link = { vic2 = amazonian eu4 = amazonian eu4 = maipurean }
-link = { vic2 = tupi eu4 = tupinamba eu4 = tupi }
+link = { vic2 = tupi hpm = tupinamba eu4 = tupinamba eu4 = tupi }
 link = { vic2 = je eu4 = ge }
 link = { vic2 = guarani eu4 = guarani eu4 = charruan }
 link = { vic2 = patagonian eu4 = patagonian eu4 = het }
@@ -151,20 +151,20 @@ link = { vic2 = micronesian eu4 = polynesian region = micronesia_area }
 link = { vic2 = polynesian eu4 = polynesian }
 
 # Australia
-link = { vic2 = gamilaraay eu4 = gamilaraay }
-link = { vic2 = kulin eu4 = kulin }
-link = { vic2 = palawa eu4 = palawa }
-link = { vic2 = paman eu4 = paman }
-link = { vic2 = yura eu4 = yura }
-link = { vic2 = nyoongah eu4 = nyoongah }
-link = { vic2 = gunwinyguan eu4 = gunwinyguan }
+link = { vic2 = aborigine eu4 = gamilaraay }
+link = { vic2 = aborigine eu4 = kulin }
+link = { vic2 = aborigine eu4 = palawa }
+link = { vic2 = aborigine eu4 = paman }
+link = { vic2 = aborigine eu4 = yura }
+link = { vic2 = aborigine eu4 = nyoongah }
+link = { vic2 = aborigine eu4 = gunwinyguan }
 link = { vic2 = maori eu4 = maori }
 
 
 # Eastern Aryan
 link = { vic2 = assamese eu4 = assamese }
 link = { vic2 = bengali eu4 = bengali }
-link = { vic2 = munda eu4 = munda }
+link = { vic2 = bengali eu4 = munda }
 link = { vic2 = bihari eu4 = bihari eu4 = maithili }
 link = { vic2 = manipuri eu4 = chin }
 link = { vic2 = nepali eu4 = nepali }
