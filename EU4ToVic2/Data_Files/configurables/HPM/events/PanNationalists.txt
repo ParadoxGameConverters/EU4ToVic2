@@ -358,8 +358,46 @@ country_event = {
         }
         random_owned = {
             limit = {
+                NOT = { exists = GER }
+                exists = ERF
+            }
+            any_country = {
+                limit = {
+                    NOT = { tag = ERF }
+                    OR = {
+                        primary_culture = north_german
+                        primary_culture = south_german
+                    }
+                    is_greater_power = yes
+                }
+                leave_alliance = THIS
+                diplomatic_influence = {
+                    who = THIS
+                    value = -400
+                }
+                relation = {
+                    who = THIS
+                    value = -100
+                }
+            }
+            ERF = {
+                diplomatic_influence = {
+                    who = THIS
+                    value = 200
+                }
+                relation = {
+                    who = THIS
+                    value = 100
+                }
+                country_event = 60130
+                set_country_flag = crown_from_the_gutter
+            }
+        }
+        random_owned = {
+            limit = {
                 owner = { primary_culture = north_german }
                 NOT = { exists = GER }
+                NOT = { exists = ERF }
                 exists = NGF
             }
             any_country = {
@@ -394,6 +432,7 @@ country_event = {
             limit = {
                 owner = { primary_culture = north_german }
                 NOT = { exists = GER }
+                NOT = { exists = ERF }
                 NOT = { exists = NGF }
                 exists = SGF
             }
@@ -421,6 +460,7 @@ country_event = {
                     }
                 }
                 NOT = { exists = GER }
+                NOT = { exists = ERF }
                 exists = SGF
             }
             any_country = {
@@ -462,6 +502,7 @@ country_event = {
                     }
                 }
                 NOT = { exists = GER }
+                NOT = { exists = ERF }
                 NOT = { exists = SGF }
                 exists = NGF
             }
@@ -482,6 +523,7 @@ country_event = {
             limit = {
                 owner = { primary_culture = north_german }
                 NOT = { exists = GER }
+                NOT = { exists = ERF }
                 NOT = { exists = NGF }
                 NOT = { exists = SGF }
             }
@@ -544,6 +586,7 @@ country_event = {
                     }
                 }
                 NOT = { exists = GER }
+                NOT = { exists = ERF }
                 NOT = { exists = SGF }
                 NOT = { exists = NGF }
             }

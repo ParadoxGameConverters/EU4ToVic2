@@ -1125,8 +1125,18 @@ country_event = {
     option = {
         name = "EVT971204OPTA"
         prestige = -5
-        1408 = { secede_province = NET remove_core = ATJ }
-        1411 = { secede_province = NET remove_core = ATJ }
+        ATJ = {
+            any_owned = {
+                limit = {
+                    OR = {
+                        province_id = 1408
+                        province_id = 1411
+                    }
+                }
+                secede_province = NET
+                remove_core = ATJ
+            }
+        }
     }
 }
 

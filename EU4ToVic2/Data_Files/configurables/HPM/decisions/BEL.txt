@@ -553,6 +553,7 @@ political_decisions = {
         potential = {
             tag = FLA
             NOT = { exists = BEL }
+            NOT = { has_country_flag = restored_BEL }
         }
 
         allow = {
@@ -588,6 +589,8 @@ political_decisions = {
                 remove_core = WLL
                 remove_core = BEL
             }
+            set_country_flag = restored_BEL
+            set_country_flag = formed_nation
             change_tag = BEL
             add_accepted_culture = wallonian
             add_accepted_culture = picard
@@ -622,6 +625,7 @@ political_decisions = {
         potential = {
             tag = WLL
             NOT = { exists = BEL }
+            NOT = { has_country_flag = restored_BEL }
         }
 
         allow = {
@@ -657,6 +661,8 @@ political_decisions = {
                 remove_core = WLL
                 remove_core = BEL
             }
+            set_country_flag = restored_BEL
+            set_country_flag = formed_nation
             change_tag = BEL
             add_accepted_culture = flemish
             capital = 392

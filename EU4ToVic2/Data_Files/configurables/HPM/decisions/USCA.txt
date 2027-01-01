@@ -4,6 +4,7 @@ political_decisions = {
         potential = {
             tag = UCA
             NOT = { exists = GUA }
+            NOT = { has_country_flag = vic2_country_GUA }
         }
 
         allow = {
@@ -33,6 +34,8 @@ political_decisions = {
             prestige = 10
             capital = 2186
             all_core = { remove_core = UCA }
+            set_country_flag = vic2_country_GUA
+            set_country_flag = formed_nation
             change_tag = GUA
             any_greater_power = {
                 diplomatic_influence = { who = THIS value = -200 }
@@ -59,6 +62,7 @@ political_decisions = {
             }
             has_global_flag = the_usca_has_failed
             NOT = { exists = UCA }
+            NOT = { has_country_flag = restored_UCA }
         }
 
         allow = {
@@ -118,6 +122,8 @@ political_decisions = {
             UCA_2201 = { add_core = UCA } #Costa Rica
             CLM_1723 = { add_core = UCA } #Panama
             2182 = { add_core = UCA } #Tapachula
+            set_country_flag = restored_UCA
+            set_country_flag = formed_nation
             change_tag = UCA
         }
 

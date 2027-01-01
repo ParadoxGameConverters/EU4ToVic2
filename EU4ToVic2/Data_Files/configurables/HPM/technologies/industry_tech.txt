@@ -1,17 +1,18 @@
 #tech_power
 piston_steam_engine = {
-    area = tech_power
-    year = 1836
-    cost = 3600
+	area = tech_power
+	year = 1815
+	cost = 3600
 
-    activate_building =  fabric_factory
-    rgo_goods_output = { coal = 0.05 }
-    rgo_goods_output = { iron = 0.05 }
-    rgo_goods_output = { oil = 0.05 }
-    rgo_goods_output = { precious_metal = 0.05 }
-    rgo_goods_output = { sulphur = 0.05 }
-    farm_rgo_eff = 0.15
-    ai_chance = {
+	activate_building = fabric_factory
+	rgo_goods_output = { coal = 0.05 }
+	rgo_goods_output = { iron = 0.05 }
+	rgo_goods_output = { oil = 0.05 }
+	rgo_goods_output = { precious_metal = 0.05 }
+	rgo_goods_output = { sulphur = 0.05 }
+	farm_rgo_eff = 0.15
+
+	ai_chance = {
         factor = 1.5
         modifier = {
             factor = 2
@@ -52,18 +53,20 @@ piston_steam_engine = {
         }
     }
 }
-high_pressure_steam_engine = {
-    area = tech_power
-    year = 1836
-    cost = 7200
 
-    rgo_goods_output = { coal = 0.05 }
-    rgo_goods_output = { iron = 0.05 }
-    rgo_goods_output = { oil = 0.05 }
-    rgo_goods_output = { precious_metal = 0.05 }
-    rgo_goods_output = { sulphur = 0.05 }
-    farm_rgo_eff = 0.15
-    ai_chance = {
+high_pressure_steam_engine = {
+	area = tech_power
+	year = 1825
+	cost = 7200
+
+	rgo_goods_output = { coal = 0.05 }
+	rgo_goods_output = { iron = 0.05 }
+	rgo_goods_output = { oil = 0.05 }
+	rgo_goods_output = { precious_metal = 0.05 }
+	rgo_goods_output = { sulphur = 0.05 }
+	farm_rgo_eff = 0.15
+
+	ai_chance = {
         factor = 1.5
         modifier = {
             factor = 2
@@ -104,18 +107,20 @@ high_pressure_steam_engine = {
         }
     }
 }
-compound_steam_engines = {
-    area = tech_power
-    year = 1836
-    cost = 10800
 
-    rgo_goods_output = { coal = 0.1 }
-    rgo_goods_output = { iron = 0.1 }
-    rgo_goods_output = { oil = 0.1 }
-    rgo_goods_output = { precious_metal = 0.1 }
-    rgo_goods_output = { sulphur = 0.1 }
-    farm_rgo_eff = 0.15
-    ai_chance = {
+compound_steam_engines = {
+	area = tech_power
+	year = 1836
+	cost = 10800
+
+	rgo_goods_output = { coal = 0.1 }
+	rgo_goods_output = { iron = 0.1 }
+	rgo_goods_output = { oil = 0.1 }
+	rgo_goods_output = { precious_metal = 0.1 }
+	rgo_goods_output = { sulphur = 0.1 }
+	farm_rgo_eff = 0.15
+
+	ai_chance = {
         factor = 2
         modifier = {
             factor = 2
@@ -156,18 +161,20 @@ compound_steam_engines = {
         }
     }
 }
-steam_turbine = {
-    area = tech_power
-    year = 1850
-    cost = 14400
 
-    rgo_goods_output = { coal = 0.15 }
-    rgo_goods_output = { iron = 0.15 }
-    rgo_goods_output = { oil = 0.15 }
-    rgo_goods_output = { precious_metal = 0.15 }
-    rgo_goods_output = { sulphur = 0.15 }
-    farm_rgo_eff = 0.15
-    ai_chance = {
+steam_turbine = {
+	area = tech_power
+	year = 1850
+	cost = 14400
+
+	rgo_goods_output = { coal = 0.15 }
+	rgo_goods_output = { iron = 0.15 }
+	rgo_goods_output = { oil = 0.15 }
+	rgo_goods_output = { precious_metal = 0.15 }
+	rgo_goods_output = { sulphur = 0.15 }
+	farm_rgo_eff = 0.15
+
+	ai_chance = {
         factor = 2
         modifier = {
             factor = 2
@@ -212,18 +219,20 @@ steam_turbine = {
         }
     }
 }
-combustion_engine = {
-    area = tech_power
-    year = 1880
-    cost = 18000
 
-    rgo_goods_output = { coal = 0.15 }
-    rgo_goods_output = { iron = 0.15 }
-    rgo_goods_output = { oil = 0.15 }
-    rgo_goods_output = { precious_metal = 0.15 }
-    rgo_goods_output = { sulphur = 0.15 }
-    farm_rgo_eff = 0.15
-    ai_chance = {
+combustion_engine = {
+	area = tech_power
+	year = 1880
+	cost = 18000
+
+	rgo_goods_output = { coal = 0.15 }
+	rgo_goods_output = { iron = 0.15 }
+	rgo_goods_output = { oil = 0.15 }
+	rgo_goods_output = { precious_metal = 0.15 }
+	rgo_goods_output = { sulphur = 0.15 }
+	farm_rgo_eff = 0.15
+
+	ai_chance = {
         factor = 3
         modifier = {
             factor = 2
@@ -264,19 +273,21 @@ combustion_engine = {
         }
     }
 }
-electrical_power_generation = {
-    area = tech_power
-    year = 1900
-    cost = 21600
 
-    rgo_goods_output = { coal = 0.15 }
-    rgo_goods_output = { iron = 0.15 }
-    rgo_goods_output = { oil = 0.15 }
-    rgo_goods_output = { precious_metal = 0.15 }
-    rgo_goods_output = { sulphur = 0.15 }
-    farm_rgo_eff = 0.15
-    factory_throughput = 0.1
-    ai_chance = {
+electrical_power_generation = {
+	area = tech_power
+	year = 1900
+	cost = 21600
+
+	rgo_goods_output = { coal = 0.15 }
+	rgo_goods_output = { iron = 0.15 }
+	rgo_goods_output = { oil = 0.15 }
+	rgo_goods_output = { precious_metal = 0.15 }
+	rgo_goods_output = { sulphur = 0.15 }
+	farm_rgo_eff = 0.15
+	factory_throughput = 0.1
+
+	ai_chance = {
         factor = 2
         modifier = {
             factor = 2
@@ -314,15 +325,15 @@ electrical_power_generation = {
     }
 }
 
-
 #mechanization
 mechanical_production = {
-    area = mechanization
-    year = 1836
-    cost = 3600
+	area = mechanization
+	year = 1815
+	cost = 3600
 
-    activate_building = regular_clothes_factory
-    ai_chance = {
+	activate_building = regular_clothes_factory
+
+	ai_chance = {
         factor = 2
         modifier = {
             factor = 1.2
@@ -353,16 +364,16 @@ mechanical_production = {
             NOT = { literacy = 0.4 }
         }
     }
-
 }
+
 interchangeable_parts = {
-    area = mechanization
-    year = 1836
-    cost = 7200
+	area = mechanization
+	year = 1825
+	cost = 7200
 
-    factory_throughput = 0.05
+	factory_throughput = 0.05
 
-    ai_chance = {
+	ai_chance = {
         factor = 2
         modifier = {
             factor = 3
@@ -405,14 +416,15 @@ interchangeable_parts = {
         }
     }
 }
+
 semi_automatization = {
-    area = mechanization
-    year = 1836
-    cost = 10800
+	area = mechanization
+	year = 1836
+	cost = 10800
 
-    factory_throughput = 0.05
+	factory_throughput = 0.05
 
-    ai_chance = {
+	ai_chance = {
         factor = 2
         modifier = {
             factor = 8
@@ -466,13 +478,16 @@ semi_automatization = {
         }
     }
 }
+
 pneumatic_and_hydraulics = {
-    area = mechanization
-    year = 1850
-    cost = 14400
-    factory_throughput = 0.1
-    factory_cost = -0.1
-    ai_chance = {
+	area = mechanization
+	year = 1850
+	cost = 14400
+
+	factory_throughput = 0.1
+	factory_cost = -0.1
+
+	ai_chance = {
         factor = 1.1
         modifier = {
             factor = 1.2
@@ -504,13 +519,16 @@ pneumatic_and_hydraulics = {
         }
     }
 }
+
 assembly_line = {
-    area = mechanization
-    year = 1870
-    cost = 18000
-    factory_throughput = 0.1
-    factory_cost = -0.1
-    ai_chance = {
+	area = mechanization
+	year = 1870
+	cost = 18000
+
+	factory_throughput = 0.1
+	factory_cost = -0.1
+
+	ai_chance = {
         factor = 1.05
         modifier = {
             factor = 1.2
@@ -534,15 +552,16 @@ assembly_line = {
         }
     }
 }
+
 shift_work = {
-    area = mechanization
-    year = 1900
-    cost = 21600
+	area = mechanization
+	year = 1900
+	cost = 21600
 
+	rgo_output = 0.05
+	factory_throughput = 0.1
 
-    rgo_output = 0.05
-    factory_throughput = 0.1
-    ai_chance = {
+	ai_chance = {
         factor = 1.1
         modifier = {
             factor = 1.2
@@ -567,27 +586,24 @@ shift_work = {
     }
 }
 
-
 #metallurgy
-
 hot_blast = {
-    area = metallurgy
-    year = 1836
-    cost = 3600
+	area = metallurgy
+	year = 1815
+	cost = 3600
 
-    activate_building = steel_factory
-
-    rgo_goods_output = {
+	activate_building = steel_factory
+	rgo_goods_output = {
         iron = 0.2
     }
-    rgo_goods_output = {
+	rgo_goods_output = {
         coal = 0.2
     }
-    rgo_goods_output = {
+	rgo_goods_output = {
         sulphur = 0.2
     }
 
-    ai_chance = {
+	ai_chance = {
         factor = 4
         modifier = {
             factor = 5
@@ -645,35 +661,33 @@ hot_blast = {
             }
         }
     }
-
 }
 
-
 mechanized_mining = {
-    area = metallurgy
-    year = 1840
-    cost = 7200
-    rgo_goods_output = {
+	area = metallurgy
+	year = 1825
+	cost = 7200
+
+	rgo_goods_output = {
         iron = 0.3
     }
-    rgo_goods_output = {
+	rgo_goods_output = {
         coal = 0.3
     }
-    rgo_goods_output = {
+	rgo_goods_output = {
         sulphur = 0.2
     }
-
-    rgo_size = {
+	rgo_size = {
         iron = 0.25
     }
-    rgo_size = {
+	rgo_size = {
         coal = 0.25
     }
-    rgo_size = {
+	rgo_size = {
         sulphur = 0.25
     }
 
-    ai_chance = {
+	ai_chance = {
         factor = 2
 
         modifier = {
@@ -765,21 +779,21 @@ mechanized_mining = {
 }
 
 regenerative_furnaces = {
-    area = metallurgy
-    year = 1850
-    cost = 10800
+	area = metallurgy
+	year = 1850
+	cost = 10800
 
-    rgo_goods_output = {
+	rgo_goods_output = {
         iron = 0.3
     }
-    rgo_goods_output = {
+	rgo_goods_output = {
         coal = 0.3
     }
-    rgo_goods_output = {
+	rgo_goods_output = {
         sulphur = 0.2
     }
 
-    ai_chance = {
+	ai_chance = {
         factor = 2
         modifier = {
             factor = 20
@@ -859,26 +873,26 @@ regenerative_furnaces = {
         }
     }
 }
-drilling_and_blasting = {
-    area = metallurgy
-    year = 1870
-    cost = 14400
 
-    rgo_goods_output = {
+drilling_and_blasting = {
+	area = metallurgy
+	year = 1870
+	cost = 14400
+
+	rgo_goods_output = {
         iron = 0.5
     }
-    rgo_goods_output = {
+	rgo_goods_output = {
         coal = 0.5
     }
-    rgo_goods_output = {
+	rgo_goods_output = {
         sulphur = 0.2
     }
+	rgo_size = { coal = 0.75 }
+	rgo_size = { iron = 0.75 }
+	rgo_size = { sulphur = 0.75 }
 
-    rgo_size = { coal = 0.75 }
-    rgo_size = { iron = 0.75 }
-    rgo_size = { sulphur = 0.75 }
-
-    ai_chance = {
+	ai_chance = {
         factor = 2
         modifier = {
             factor = 40
@@ -963,22 +977,23 @@ drilling_and_blasting = {
         }
     }
 }
-advanced_metallurgy = {
-    area = metallurgy
-    year = 1890
-    cost = 18000
 
-    rgo_goods_output = {
+advanced_metallurgy = {
+	area = metallurgy
+	year = 1890
+	cost = 18000
+
+	rgo_goods_output = {
         iron = 0.4
     }
-    rgo_goods_output = {
+	rgo_goods_output = {
         coal = 0.4
     }
-    rgo_goods_output = {
+	rgo_goods_output = {
         sulphur = 0.2
     }
 
-    ai_chance = {
+	ai_chance = {
         factor = 2
         modifier = {
             factor = 20
@@ -1060,22 +1075,20 @@ advanced_metallurgy = {
         }
     }
 }
-electric_furnace = {
-    area = metallurgy
-    year = 1905
-    cost = 21600
 
-    #factory_goods_output = {
-    #    steel = 0.05
-    #}
-    rgo_goods_output = {
+electric_furnace = {
+	area = metallurgy
+	year = 1905
+	cost = 21600
+
+	rgo_goods_output = {
         iron = 0.4
     }
-    rgo_goods_output = {
+	rgo_goods_output = {
         coal = 0.4
     }
 
-    ai_chance = {
+	ai_chance = {
         factor = 2
         modifier = {
             factor = 10
@@ -1143,13 +1156,13 @@ electric_furnace = {
 
 #tech_infrastructure
 experimental_railroad = {
-    area = tech_infrastructure
-    year = 1836
-    cost = 3600
+	area = tech_infrastructure
+	year = 1815
+	cost = 3600
 
-    activate_building = railroad
+	activate_building = railroad
 
-    ai_chance = {
+	ai_chance = {
         factor = 3
         modifier = {
             factor = 10
@@ -1192,14 +1205,15 @@ experimental_railroad = {
         }
     }
 }
+
 early_railroad = {
-    area = tech_infrastructure
-    year = 1840
-    cost = 7200
+	area = tech_infrastructure
+	year = 1840
+	cost = 7200
 
-    max_railroad = 1
+	max_railroad = 1
 
-    ai_chance = {
+	ai_chance = {
         factor = 3
         modifier = {
             factor = 10
@@ -1238,13 +1252,15 @@ early_railroad = {
         }
     }
 }
-iron_railroad = {
-    area = tech_infrastructure
-    year = 1850
-    cost = 10800
 
-    max_railroad = 1
-    ai_chance = {
+iron_railroad = {
+	area = tech_infrastructure
+	year = 1850
+	cost = 10800
+
+	max_railroad = 1
+
+	ai_chance = {
         factor = 3
         modifier = {
             factor = 20
@@ -1272,13 +1288,15 @@ iron_railroad = {
         }
     }
 }
-steel_railroad = {
-    area = tech_infrastructure
-    year = 1870
-    cost = 14400
 
-    max_railroad = 1
-    ai_chance = {
+steel_railroad = {
+	area = tech_infrastructure
+	year = 1870
+	cost = 14400
+
+	max_railroad = 1
+
+	ai_chance = {
         factor = 3
         modifier = {
             factor = 1.5
@@ -1303,13 +1321,15 @@ steel_railroad = {
         }
     }
 }
-integral_rail_system = {
-    area = tech_infrastructure
-    year = 1898
-    cost = 18000
 
-    max_railroad = 1
-    ai_chance = {
+integral_rail_system = {
+	area = tech_infrastructure
+	year = 1898
+	cost = 18000
+
+	max_railroad = 1
+
+	ai_chance = {
         factor = 3
         modifier = {
             factor = 1.5
@@ -1334,13 +1354,15 @@ integral_rail_system = {
         }
     }
 }
-limited_access_roads = {
-    area = tech_infrastructure
-    year = 1915
-    cost = 21600
 
-    max_railroad = 1
-    ai_chance = {
+limited_access_roads = {
+	area = tech_infrastructure
+	year = 1915
+	cost = 21600
+
+	max_railroad = 1
+
+	ai_chance = {
         factor = 3
         modifier = {
             factor = 1.5
@@ -1365,15 +1387,15 @@ limited_access_roads = {
     }
 }
 
-
 #chemistry_and_electricity
 basic_chemistry = {
-    area = chemistry_and_electricity
-    year = 1836
-    cost = 3600
+	area = chemistry_and_electricity
+	year = 1815
+	cost = 3600
 
-    activate_building = fertilizer_factory
-    ai_chance = {
+	activate_building = fertilizer_factory
+
+	ai_chance = {
         factor = 20
         modifier = {
             factor = 1.5
@@ -1385,14 +1407,15 @@ basic_chemistry = {
         }
     }
 }
+
 medicine = {
-    area = chemistry_and_electricity
-    year = 1836
-    cost = 7200
+	area = chemistry_and_electricity
+	year = 1836
+	cost = 7200
 
-    supply_limit = 0.25
+	supply_limit = 0.25
 
-    ai_chance = {
+	ai_chance = {
         factor = 10
         modifier = {
             factor = 5
@@ -1412,14 +1435,15 @@ medicine = {
         }
     }
 }
+
 inorganic_chemistry = {
-    area = chemistry_and_electricity
-    year = 1836
-    cost = 10800
+	area = chemistry_and_electricity
+	year = 1836
+	cost = 10800
 
-    supply_limit = 0.25
+	supply_limit = 0.25
 
-    ai_chance = {
+	ai_chance = {
         factor = 5
         modifier = {
             factor = 2
@@ -1475,14 +1499,15 @@ inorganic_chemistry = {
         }
     }
 }
+
 organic_chemistry = {
-    area = chemistry_and_electricity
-    year = 1850
-    cost = 14400
+	area = chemistry_and_electricity
+	year = 1850
+	cost = 14400
 
-    supply_limit = 0.25
+	supply_limit = 0.25
 
-    ai_chance = {
+	ai_chance = {
         factor = 5
         modifier = {
             factor = 2
@@ -1519,13 +1544,15 @@ organic_chemistry = {
         }
     }
 }
-electricity = {
-    area = chemistry_and_electricity
-    year = 1870
-    cost = 18000
 
-    supply_limit = 0.50
-    ai_chance = {
+electricity = {
+	area = chemistry_and_electricity
+	year = 1870
+	cost = 18000
+
+	supply_limit = 0.50
+
+	ai_chance = {
         factor = 5
         modifier = {
             factor = 2
@@ -1556,15 +1583,16 @@ electricity = {
             tech_school = prussian_tech_school
         }
     }
-
 }
-synthetic_polymers = {
-    area = chemistry_and_electricity
-    year = 1900
-    cost = 21600
 
-    supply_limit = 0.50
-    ai_chance = {
+synthetic_polymers = {
+	area = chemistry_and_electricity
+	year = 1900
+	cost = 21600
+
+	supply_limit = 0.50
+
+	ai_chance = {
         factor = 1.1
         modifier = {
             factor = 1.02
@@ -1587,5 +1615,5 @@ synthetic_polymers = {
             NOT = { literacy = 0.4 }
         }
     }
-
 }
+
