@@ -1,4 +1,4 @@
-# These settings decide how the factories from starting_factories.txt are shared among civilized countries.
+# These settings decide how the factories from starting_factories.txt (hpm_starting_factories.txt for HPM) are shared among civilized countries.
 #
 # Countries compete for them with their investment in EU4: development added since the start of the game, and 5 more for every manufactory.
 # Other buildings don't count, and neither does the population option picked in the converter.

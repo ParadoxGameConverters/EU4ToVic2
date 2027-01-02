@@ -1,4 +1,4 @@
-# These are factories distributed to civilized countries at game start.
+# These are factories distributed to civilized countries at game start. HPM has its own list in hpm_starting_factories.txt.
 
 fabric_factory = 6
 steel_factory = 6
