@@ -19,3 +19,8 @@ max_factories_per_million = 1.5
 
 # Only this many countries get factories, those with the biggest shares. Spreading them thinner than that leaves everyone with too little.
 max_industrial_countries = 16
+
+# Technologies needed for the invention that unlocks machine parts, and those that come before them. Countries that start with a machine parts factory
+# receive them if they don't have them already.
+machine_parts_technologies = { publishing_industry mechanical_production }
+hpm_machine_parts_technologies = { mechanical_production interchangeable_parts }

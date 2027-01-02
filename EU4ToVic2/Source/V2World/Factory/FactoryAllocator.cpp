@@ -11,7 +11,8 @@
 V2::FactoryAllocator::FactoryAllocator(const mappers::IndustryDefinesMapper& industryDefines):
 	 devPushStrength(industryDefines.getDevPushStrength()),
 	 maxFactoriesPerMillion(industryDefines.getMaxFactoriesPerMillion()),
-	 maxIndustrialCountries(static_cast<size_t>(industryDefines.getMaxIndustrialCountries()))
+	 maxIndustrialCountries(static_cast<size_t>(industryDefines.getMaxIndustrialCountries())),
+	 machinePartsTechnologies(industryDefines.getMachinePartsTechnologies())
 {
 }
 
@@ -25,6 +26,7 @@ void V2::FactoryAllocator::allocateFactories(const std::map<std::string, std::sh
 		return;
 	}
 
+	distributeMachineParts(candidates, factories);
 	distributeFactories(candidates, factories);
 	for (const auto& candidate: candidates)
 		Log(LogLevel::Debug) << candidate.country->getTag() << " starts with " << candidate.factoryCount << " factories.";
@@ -69,6 +71,24 @@ int V2::FactoryAllocator::calculateFactoryLimit(const Country& country) const
 			workingMen += state->getVanillaPopulation();
 	// Pops are working men only, with three more people behind each.
 	return static_cast<int>(std::lround(static_cast<double>(workingMen) * 4 / 1'000'000 * maxFactoriesPerMillion));
+}
+
+void V2::FactoryAllocator::distributeMachineParts(std::vector<Candidate>& candidates, std::deque<std::shared_ptr<Factory>>& factories) const
+{
+	// Nobody can build any factories until somebody makes machine parts. That has to be someone with people to work there and money to keep it running.
+	for (auto& candidate: candidates)
+	{
+		const auto& factory = std::ranges::find(factories, "machine_parts_factory", &Factory::getTypeName);
+		if (factory == factories.end())
+			return;
+
+		candidate.country->unlockFactory(**factory, machinePartsTechnologies);
+		if (!candidate.country->addFactory(*factory))
+			continue;
+		++candidate.factoryCount;
+		Log(LogLevel::Info) << "<> " << candidate.country->getTag() << " makes machine parts.";
+		factories.erase(factory);
+	}
 }
 
 void V2::FactoryAllocator::distributeFactories(std::vector<Candidate>& candidates, std::deque<std::shared_ptr<Factory>>& factories)

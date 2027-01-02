@@ -1,3 +1,4 @@
+#include "Configuration.h"
 #include "IndustryDefines/IndustryDefinesMapper.h"
 #include "gtest/gtest.h"
 
@@ -35,4 +36,19 @@ TEST(Mappers_IndustryDefinesMapperTests, negativeDefinesAreTreatedAsZero)
 	ASSERT_EQ(0, defines.getDevPushStrength());
 	ASSERT_EQ(0, defines.getMaxFactoriesPerMillion());
 	ASSERT_EQ(0, defines.getMaxIndustrialCountries());
+}
+
+TEST(Mappers_IndustryDefinesMapperTests, machinePartsTechnologiesDependOnMod)
+{
+	const std::string defines = "machine_parts_technologies = { vanilla_tech }\nhpm_machine_parts_technologies = { hpm_tech another_tech }\n";
+
+	theConfiguration.setHybridMod(Configuration::HYBRIDMOD::None);
+	std::stringstream vanillaInput(defines);
+	const mappers::IndustryDefinesMapper vanilla(vanillaInput);
+	theConfiguration.setHybridMod(Configuration::HYBRIDMOD::HPM);
+	std::stringstream hpmInput(defines);
+	const mappers::IndustryDefinesMapper hpm(hpmInput);
+
+	ASSERT_EQ(std::set<std::string>({"vanilla_tech"}), vanilla.getMachinePartsTechnologies());
+	ASSERT_EQ(std::set<std::string>({"another_tech", "hpm_tech"}), hpm.getMachinePartsTechnologies());
 }

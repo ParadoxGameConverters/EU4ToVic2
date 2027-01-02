@@ -1,3 +1,4 @@
+#include "Configuration.h"
 #include "Country/Country.h"
 #include "Factory/FactoryAllocator.h"
 #include "IndustryDefines/IndustryDefinesMapper.h"
@@ -44,6 +45,19 @@ std::deque<std::shared_ptr<V2::Factory>> prepFactories(const int count, const st
 		std::stringstream input;
 		input << details;
 		factories.push_back(std::make_shared<V2::Factory>(mappers::FactoryType(input, "factory_" + std::to_string(i))));
+	}
+	return factories;
+}
+
+std::deque<std::shared_ptr<V2::Factory>> prepMachineParts(const int count)
+{
+	std::deque<std::shared_ptr<V2::Factory>> factories;
+	for (auto i = 0; i < count; ++i)
+	{
+		std::stringstream input;
+		mappers::FactoryType factoryType(input, "machine_parts_factory");
+		factoryType.assignTechsAndCounts(std::nullopt, "precision_work", 1);
+		factories.push_back(std::make_shared<V2::Factory>(factoryType));
 	}
 	return factories;
 }
@@ -159,4 +173,46 @@ TEST(V2World_FactoryAllocatorTests, coloniesDoNotCount)
 
 	ASSERT_NEAR(500'000 * 10, allocator.calculateIndustryWeight(*country), 0.001);
 	ASSERT_EQ(3, allocator.calculateFactoryLimit(*country)); // 1.5 per million
+}
+
+TEST(V2World_FactoryAllocatorTests, biggestIndustriesShareMachineParts)
+{
+	const auto first = prepCountry(30, 10);
+	const auto second = prepCountry(20, 10);
+	const auto third = prepCountry(10, 10);
+	const auto cityState = prepCountry(50, 1);
+
+	prepAllocator().allocateFactories({{"AAA", cityState}, {"BBB", third}, {"CCC", second}, {"DDD", first}}, prepMachineParts(2));
+
+	ASSERT_EQ(1, first->getNumFactories());
+	ASSERT_EQ(1, second->getNumFactories());
+	ASSERT_EQ(0, third->getNumFactories());
+	ASSERT_EQ(0, cityState->getNumFactories());
+}
+
+TEST(V2World_FactoryAllocatorTests, machinePartsComeWithTechnologiesAndInvention)
+{
+	theConfiguration.setHybridMod(Configuration::HYBRIDMOD::HPM);
+	const auto country = prepCountry(10, 10);
+
+	prepAllocator("hpm_machine_parts_technologies = { mechanical_production interchangeable_parts }").allocateFactories({{"AAA", country}}, prepMachineParts(1));
+
+	std::stringstream output;
+	output << *country;
+	ASSERT_NE(std::string::npos, output.str().find("interchangeable_parts = 1\n"));
+	ASSERT_NE(std::string::npos, output.str().find("mechanical_production = 1\n"));
+	ASSERT_NE(std::string::npos, output.str().find("precision_work = yes\n"));
+}
+
+TEST(V2World_FactoryAllocatorTests, machinePartsCountTowardsShareOfIndustry)
+{
+	const auto first = prepCountry(11, 10);
+	const auto second = prepCountry(10, 10);
+	auto factories = prepFactories(1);
+	factories.push_back(prepMachineParts(1).front());
+
+	prepAllocator().allocateFactories({{"AAA", first}, {"BBB", second}}, factories);
+
+	ASSERT_EQ(1, first->getNumFactories());
+	ASSERT_EQ(1, second->getNumFactories());
 }

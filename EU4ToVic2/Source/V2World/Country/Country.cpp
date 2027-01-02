@@ -855,6 +855,18 @@ bool V2::Country::addFactory(std::shared_ptr<Factory> factory)
 	return true;
 }
 
+void V2::Country::unlockFactory(const Factory& factory, const std::set<std::string>& technologies)
+{
+	techs.insert(technologies.begin(), technologies.end());
+	if (const auto& requiredTech = factory.getRequiredTech(); !requiredTech.empty())
+		techs.insert(requiredTech);
+	if (const auto& requiredInvention = factory.getRequiredInvention(); !requiredInvention.empty())
+	{
+		inventions.insert(requiredInvention);
+		startingInventions.insert(requiredInvention);
+	}
+}
+
 bool V2::Country::canBuildFactory(const Factory& factory) const
 {
 	const auto& requiredTech = factory.getRequiredTech();

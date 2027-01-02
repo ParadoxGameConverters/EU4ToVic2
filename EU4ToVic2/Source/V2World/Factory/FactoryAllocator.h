@@ -3,6 +3,7 @@
 #include <deque>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -37,12 +38,14 @@ class FactoryAllocator
 	};
 
 	[[nodiscard]] std::vector<Candidate> gatherCandidates(const std::map<std::string, std::shared_ptr<Country>>& countries) const;
+	void distributeMachineParts(std::vector<Candidate>& candidates, std::deque<std::shared_ptr<Factory>>& factories) const;
 	static void distributeFactories(std::vector<Candidate>& candidates, std::deque<std::shared_ptr<Factory>>& factories);
 	static bool placeFactory(Country& country, std::deque<std::shared_ptr<Factory>>& factories);
 
 	double devPushStrength = 0;
 	double maxFactoriesPerMillion = 0;
 	size_t maxIndustrialCountries = 0;
+	std::set<std::string> machinePartsTechnologies;
 };
 } // namespace V2
 

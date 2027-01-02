@@ -1,5 +1,5 @@
-# These are factories distributed to civilized countries at game start under HPM (and VN), same as HPM has in 1836. Some of HPM's factories start at a higher
-# level, and here every level counts as a factory of its own.
+# These are factories distributed to civilized countries at game start under HPM (and VN), same as HPM has in 1836, with one more for machine
+# parts. Some of HPM's factories start at a higher level, and here every level counts as a factory of its own.
 
 fabric_factory = 18
 steel_factory = 10
@@ -15,10 +15,13 @@ explosives_factory = 3
 glass_factory = 3
 clipper_shipyard = 3
 steamer_shipyard = 3
-machine_parts_factory = 2
 luxury_clothes_factory = 2
 lumber_mill = 1
 furniture_factory = 1
 luxury_furniture_factory = 1
 winery = 1
 fertilizer_factory = 1
+
+# No factory can be built without machine parts, and hardly anyone starts with the technology for them. Each of these goes to a different country,
+# starting from the biggest industry, along with the technology and the invention it takes.
+machine_parts_factory = 3

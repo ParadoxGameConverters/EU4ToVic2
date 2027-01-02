@@ -336,6 +336,22 @@ TEST(V2World_CountryTests, factoryNeedsTechAndInvention)
 	ASSERT_EQ(1, country.getNumFactories());
 }
 
+TEST(V2World_CountryTests, unlockedFactoryCanBeBuiltAndItsInventionIsKnownAtStart)
+{
+	V2::Country country;
+	country.addState(std::make_shared<V2::State>(1, prepProvince(1)), prepPortProvinces());
+	const auto factory = prepFactory("", "mechanized_mining", "steam_sawmills");
+
+	country.unlockFactory(*factory, {"water_wheel_power"});
+
+	ASSERT_TRUE(country.addFactory(factory));
+	std::stringstream output;
+	output << country;
+	ASSERT_NE(std::string::npos, output.str().find("mechanized_mining = 1\n"));
+	ASSERT_NE(std::string::npos, output.str().find("water_wheel_power = 1\n"));
+	ASSERT_NE(std::string::npos, output.str().find("steam_sawmills = yes\n"));
+}
+
 TEST(V2World_CountryTests, factoryIsBuiltInStateWithBestSupply)
 {
 	const auto cattleState = std::make_shared<V2::State>(1, prepProvince(1, "cattle"));

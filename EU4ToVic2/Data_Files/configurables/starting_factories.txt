@@ -18,3 +18,7 @@ luxury_furniture_factory = 1
 winery = 1
 luxury_clothes_factory = 1
 steamer_shipyard = 1
+
+# No factory can be built without machine parts, and hardly anyone starts with the technology for them. Each of these goes to a different country,
+# starting from the biggest industry, along with the technology and the invention it takes. Vanilla has none, only Britain that knows how to make them.
+machine_parts_factory = 3
