@@ -170,7 +170,7 @@ TEST(EU4ToVic2_ConfigurationTests, EU4DocumentsDirectoryWithCyrillicIsReadAsUTF8
 TEST(EU4ToVic2_ConfigurationTests, Vic2PathDefaultsBlank)
 {
 	Configuration testConfiguration;
-	std::stringstream input("");
+	std::stringstream input("hybrid_mod = \"1\"");
 	commonItems::ConverterVersion converterVersion;
 	testConfiguration.instantiate(input, converterVersion, fakeDoesFolderExist, fakeDoesFileExist);
 
@@ -217,7 +217,9 @@ TEST(EU4ToVic2_ConfigurationTests, Vic2PathWithoutExecutableFails)
 TEST(EU4ToVic2_ConfigurationTests, Vic2PathCanBeSet)
 {
 	Configuration testConfiguration;
-	std::stringstream input("Vic2directory = \"C:\\Vic2Path\"");
+	std::stringstream input;
+	input << "Vic2directory = \"C:\\Vic2Path\"";
+	input << "hybrid_mod = \"1\"";
 	commonItems::ConverterVersion converterVersion;
 	testConfiguration.instantiate(input, converterVersion, fakeDoesFolderExist, fakeDoesFileExist);
 
@@ -239,12 +241,12 @@ TEST(EU4ToVic2_ConfigurationTests, Vic2PathPointsToBundledHpm)
 }
 
 
-TEST(EU4ToVic2_ConfigurationTests, Vic2PathDefaultsToVanilla)
+TEST(EU4ToVic2_ConfigurationTests, Vic2PathPointsToVanillaWithoutHybridMod)
 {
 	Configuration testConfiguration;
 	std::stringstream input;
 	input << "Vic2directory = \"C:\\Vic2Path\"";
-	input << "hpm_enabled = \"1\"";
+	input << "hybrid_mod = \"1\"";
 	commonItems::ConverterVersion converterVersion;
 	testConfiguration.instantiate(input, converterVersion, fakeDoesFolderExist, fakeDoesFileExist);
 
@@ -403,25 +405,25 @@ TEST(EU4ToVic2_ConfigurationTests, DebugCanBeSet)
 }
 
 
-TEST(EU4ToVic2_ConfigurationTests, HybridDefaultsDisabled)
+TEST(EU4ToVic2_ConfigurationTests, HybridDefaultsToHpm)
 {
 	Configuration testConfiguration;
 	std::stringstream input;
-	commonItems::ConverterVersion converterVersion;
-	testConfiguration.instantiate(input, converterVersion, fakeDoesFolderExist, fakeDoesFileExist);
-
-	ASSERT_FALSE(testConfiguration.isHpmEnabled());
-}
-
-
-TEST(EU4ToVic2_ConfigurationTests, HybridCanBeEnabled)
-{
-	Configuration testConfiguration;
-	std::stringstream input;
-	input << "Vic2directory = \"C:\\Vic2Path\"";
-	input << "hybrid_mod = \"2\"";
 	commonItems::ConverterVersion converterVersion;
 	testConfiguration.instantiate(input, converterVersion, fakeDoesFolderExist, fakeDoesFileExist);
 
 	ASSERT_TRUE(testConfiguration.isHpmEnabled());
+}
+
+
+TEST(EU4ToVic2_ConfigurationTests, HybridCanBeDisabled)
+{
+	Configuration testConfiguration;
+	std::stringstream input;
+	input << "Vic2directory = \"C:\\Vic2Path\"";
+	input << "hybrid_mod = \"1\"";
+	commonItems::ConverterVersion converterVersion;
+	testConfiguration.instantiate(input, converterVersion, fakeDoesFolderExist, fakeDoesFileExist);
+
+	ASSERT_FALSE(testConfiguration.isHpmEnabled());
 }

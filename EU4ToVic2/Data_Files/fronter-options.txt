@@ -237,14 +237,14 @@ option = {
 	tooltip = HYBRIDMODTIP
 	radioSelector = {
 		radioOption = {
-			name = 1
-			displayName = HYBRIDMOD1
-			default = true
-		}
-		radioOption = {
 			name = 2
 			displayName = HYBRIDMOD2
 			tooltip = HYBRIDMOD2TIP
+			default = true
+		}
+		radioOption = {
+			name = 1
+			displayName = HYBRIDMOD1
 			default = false
 		}
 	}
