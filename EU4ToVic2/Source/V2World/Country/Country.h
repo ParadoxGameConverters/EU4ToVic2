@@ -112,6 +112,7 @@ class Country
 	void setGovernment(const std::string& government) { details.government = government; }
 	void setCapital(const int capital) { details.capital = capital; }
 	void setCivilized(const bool civilized) { details.civilized = civilized; }
+	void setIndustryFactor(const double factor) { details.industryFactor = factor; }
 
 	bool addFactory(std::shared_ptr<Factory> factory);
 	Relation& getRelation(const std::string& target);

@@ -320,13 +320,22 @@ TEST(V2World_ProvinceTests, coresAreConvertedFromAllSources)
 	ASSERT_EQ("europe", province->getContinent());
 }
 
+TEST(V2World_ProvinceTests, investedWeightIsAverageOfAllSources)
+{
+	const auto province = prepProvince(1);
+
+	// Base tax is 3 in both.
+	convertProvince(*province, {prepEU4Province(1, "base_production = 20"), prepEU4Province(2, "base_production = 4")});
+
+	ASSERT_NEAR(15.0, province->getInvestedWeight(), 0.001);
+}
+
 TEST(V2World_ProvinceTests, buildingsAreConverted)
 {
 	const auto province = prepProvince(1);
 
-	convertProvince(*province, {prepEU4Province(1, "buildings = { furnace = yes mills = yes grand_shipyard = yes drydock = yes fort_18th = yes }")});
+	convertProvince(*province, {prepEU4Province(1, "buildings = { grand_shipyard = yes drydock = yes fort_18th = yes }")});
 
-	ASSERT_EQ(4, province->getMfgCount());
 	ASSERT_EQ(2, province->getNavalBaseLevel());
 	std::stringstream output;
 	output << *province;

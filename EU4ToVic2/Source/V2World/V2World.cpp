@@ -7,11 +7,11 @@
 #include "CommonFunctions.h"
 #include "Configuration.h"
 #include "CultureGroups/CultureGroup.h"
+#include "Factory/FactoryAllocator.h"
 #include "Flags/Flags.h"
 #include "Log.h"
 #include "OSCompatibilityLayer.h"
 #include <algorithm>
-#include <cfloat>
 #include <filesystem>
 #include <fstream>
 #include <queue>
@@ -93,7 +93,7 @@ V2::World::World(const EU4::World& sourceWorld,
 	Log(LogLevel::Progress) << "59 %";
 
 	Log(LogLevel::Info) << "-> Distributing Factories";
-	allocateFactories(sourceWorld);
+	allocateFactories();
 	Log(LogLevel::Progress) << "60 %";
 
 	Log(LogLevel::Info) << "-> Distributing Pops";
@@ -1395,163 +1395,10 @@ void V2::World::convertTechs()
 }
 
 
-void V2::World::allocateFactories(const EU4::World& sourceWorld)
+void V2::World::allocateFactories() const
 {
-	auto weightedCountries = weighIndustries(sourceWorld);
-	if (weightedCountries.empty())
-	{
-		Log(LogLevel::Warning) << "No countries are able to accept factories? What's the state of tech in this world?";
-		return;
-	}
-
-	const auto totalIndWeight = restrictIndustries(weightedCountries);
-	if (totalIndWeight == 0.0)
-	{
-		Log(LogLevel::Warning) << "No factories for anyone! Industry levels are too unified - are you converting a starting date?";
-		return;
-	}
-
-	// remove nations that won't have enough industrial score for even one factory
-	auto factoryList = factoryTypeMapper.buildFactories();
-	while (lround(weightedCountries.begin()->first / totalIndWeight * static_cast<double>(factoryList.size())) < 1.0)
-	{
-		weightedCountries.pop_front();
-		if (weightedCountries.empty())
-		{
-			Log(LogLevel::Warning) << "These are all primitives! No factories for anyone!";
-			return;
-		}
-	}
-
-	// determine how many factories each eligible nation gets
-	std::vector<std::pair<int, std::shared_ptr<Country>>> factoryCounts;
-	for (const auto& country: weightedCountries)
-	{
-		int factories = lround(country.first / totalIndWeight * static_cast<double>(factoryList.size()));
-		factoryCounts.emplace_back(std::pair<int, std::shared_ptr<Country>>(factories, country.second));
-	}
-
-	distributeFactories(factoryCounts, factoryList);
-}
-
-std::deque<std::pair<double, std::shared_ptr<V2::Country>>> V2::World::weighIndustries(const EU4::World& sourceWorld) const
-{
-	// determine average production tech
-	double admMean = 0;
-	auto num = 1;
-	double topInstitutions = 0;
-	double provinceMean = 0;
-	std::map<std::string, double> institutions; // eu4 tag/institutions.
-
-	for (const auto& country: sourceWorld.getCountries())
-	{
-		if (country.second->getProvinces().empty())
-			continue;
-
-		const auto admTech = country.second->getAdmTech();
-		const auto provinceTotal = country.second->getProvinces().size();
-		admMean += (admTech - admMean) / num;
-		provinceMean += (static_cast<double>(provinceTotal) - provinceMean) / num;
-		++num;
-
-		const auto currInstitutions = country.second->numEmbracedInstitutions();
-		institutions.emplace(country.first, static_cast<double>(currInstitutions));
-		if (currInstitutions > topInstitutions)
-			topInstitutions = currInstitutions;
-	}
-
-	// give all extant civilized nations an industrial score
-	std::deque<std::pair<double, std::shared_ptr<Country>>> weightedCountries;
-	for (const auto& country: countries | std::views::values)
-	{
-		if (!canIndustrialize(*country))
-			continue;
-
-		// modified manufactory weight follows diminishing returns curve y = x^(3/4)+log((x^2)/5+1)
-		const auto& sourceCountry = country->getSourceCountry();
-		const auto manuCount = sourceCountry->getManufactoryCount();
-		const auto manuWeight = pow(manuCount, 0.75) + log1p(static_cast<double>(pow(manuCount, 2)) / 5.0);
-		const auto manuDensity = sourceCountry->getManufactoryDensity();
-
-		auto industryWeight = (sourceCountry->getAdmTech() - admMean) * 5; // above-average admin
-		industryWeight += manuWeight * manuDensity;								 // many and dense manufactories
-		if (const auto& institutionItr = institutions.find(sourceCountry->getTag()); institutionItr != institutions.end())
-			industryWeight += (institutionItr->second - topInstitutions) * 10.0;								// not lagging in institutions
-		industryWeight += (static_cast<double>(country->getProvinces().size()) - provinceMean) / 10; // above-average country size.
-		industryWeight *= country->getIndustryFactor();
-
-		// having one manufactory and average tech is not enough; you must have more than one, or above-average tech
-		if (industryWeight > 1.0)
-			weightedCountries.emplace_back(industryWeight, country);
-	}
-
-	sort(weightedCountries.begin(),
-		 weightedCountries.end(),
-		 [](const std::pair<double, std::shared_ptr<Country>>& country1, const std::pair<double, std::shared_ptr<Country>>& country2) {
-			 return country1.first > country2.first;
-		 });
-	return weightedCountries;
-}
-
-bool V2::World::canIndustrialize(const Country& country)
-{
-	// ignore countries set to have no industry.
-	return country.isCivilized() && country.getSourceCountry() && !country.getProvinces().empty() && country.getIndustryFactor() > 0;
-}
-
-double V2::World::restrictIndustries(std::deque<std::pair<double, std::shared_ptr<Country>>>& weightedCountries)
-{
-	// allow a maximum of 16 (plus any tied at sixteenth place) countries to receive factories
-	std::deque<std::pair<double, std::shared_ptr<Country>>> restrictCountries;
-	auto threshold = 1.0;
-	auto totalIndWeight = 0.0;
-	for (const auto& country: weightedCountries)
-	{
-		if (restrictCountries.size() > 15 && country.first < threshold - FLT_EPSILON)
-			break;
-
-		restrictCountries.push_back(country); // preserve sort
-		totalIndWeight += country.first;
-		threshold = country.first;
-	}
-	weightedCountries.swap(restrictCountries);
-	return totalIndWeight;
-}
-
-void V2::World::distributeFactories(std::vector<std::pair<int, std::shared_ptr<Country>>>& factoryCounts, std::deque<std::shared_ptr<Factory>>& factoryList)
-{
-	auto lastReceptiveCountry = std::prev(factoryCounts.end());
-	auto citr = factoryCounts.begin();
-	while (!factoryList.empty())
-	{
-		const auto accepted = citr->first > 0 && placeFactory(*citr->second, factoryList);
-		if (accepted)
-		{
-			--(citr->first);
-			lastReceptiveCountry = citr;
-		}
-		else if (citr == lastReceptiveCountry)
-		{
-			break;
-		}
-		if (++citr == factoryCounts.end())
-		{
-			citr = factoryCounts.begin(); // loop around to beginning
-		}
-	}
-}
-
-bool V2::World::placeFactory(Country& country, std::deque<std::shared_ptr<Factory>>& factoryList)
-{
-	for (auto factoryItr = factoryList.begin(); factoryItr != factoryList.end(); ++factoryItr)
-	{
-		if (country.addFactory(*factoryItr))
-		{
-			factoryList.erase(factoryItr);
-			return true;
-		}
-	}
-	return false;
+	const FactoryAllocator factoryAllocator(industryDefinesMapper);
+	factoryAllocator.allocateFactories(countries, factoryTypeMapper.buildFactories());
 }
 
 void V2::World::setupPops(const EU4::World& sourceWorld)

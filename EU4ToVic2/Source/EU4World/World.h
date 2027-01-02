@@ -81,7 +81,6 @@ class World: commonItems::parser
 	void catalogueNativeCultures();
 	void generateNeoCultures();
 	void buildPopRatios() const;
-	void calculateIndustry() const;
 	[[nodiscard]] bool isMutatingInSuperRegion(const PopRatio& popRatio, const std::string& superRegionName);
 	[[nodiscard]] std::optional<std::string> getNativeSuperRegionName(const std::string& cultureName) const;
 	std::string getOrGenerateNeoCulture(const std::string& superRegionName, const std::string& oldCultureName);

@@ -474,33 +474,81 @@ TEST(EU4World_ProvinceTests, investmentFactorWithoutBuildingsCanBeCalculatedAbov
 	ASSERT_NEAR(10.0, theProvince.getInvestmentFactor(), 0.001);
 }
 
-TEST(EU4World_ProvinceTests, investmentFactorUsesOnePercentBuildingsCostAsDev)
+TEST(EU4World_ProvinceTests, investmentFactorUsesOnePercentOfManufactoryCostAsDev)
 {
 	std::stringstream input;
 	input << "owner = TST\n";
 	input << "base_tax = 1\n";
-	input << "base_production = 92\n"; // increased by 90
+	input << "base_production = 97\n"; // increased by 95
 	input << "base_manpower = 1\n";
 	input << "history = {\n";
 	input << "\tbase_tax = 1\n";
 	input << "\tbase_production = 2\n";
 	input << "\tbase_manpower = 1\n";
 	input << "}\n";
-	input << "buildings = {\n";
-	input << "\tshack = lovely\n";
-	input << "\twatermill = nice\n";
-	input << "}\n";
+	input << "buildings = { mills = yes }\n";
 	EU4::Province theProvince("-1", input);
 
 	std::stringstream buildingStream;
-	buildingStream << "shack = { cost = 300 }\n";
-	buildingStream << "watermill = { cost = 700 }\n"; // sums to 10 in total
+	buildingStream << "manufactory = { cost = 500 }\n";
+	buildingStream << "mills = { manufactory = { grain } }\n"; // costs as much as the generic one, which is 5 in total
 	const mappers::Buildings buildings(buildingStream);
 
-	// Increasing development by 90 + 10 gives us a factor of 10 (log10(100) - 1) * 10
+	// Increasing development by 95 + 5 gives us a factor of 10 (log10(100) - 1) * 10
 	theProvince.determineProvinceWeight(buildings);
 
+	ASSERT_NEAR(100.0, theProvince.getInvestedWeight(), 0.001);
 	ASSERT_NEAR(10.0, theProvince.getInvestmentFactor(), 0.001);
+}
+
+TEST(EU4World_ProvinceTests, onlyAddedDevelopmentAndManufactoriesCountAsInvestment)
+{
+	std::stringstream input;
+	input << "owner = TST\n";
+	input << "base_tax = 8\n"; // increased by 7
+	input << "base_production = 2\n";
+	input << "history = { base_tax = 1 base_production = 2 }\n";
+	input << "buildings = { mills = yes cathedral = yes fort_18th = yes }\n";
+	EU4::Province theProvince("-1", input);
+
+	std::stringstream buildingStream;
+	buildingStream << "mills = { cost = 500 manufactory = { grain } }\n";
+	buildingStream << "cathedral = { cost = 300 }\n";
+	buildingStream << "fort_18th = { cost = 800 }\n";
+	const mappers::Buildings buildings(buildingStream);
+
+	theProvince.determineProvinceWeight(buildings);
+
+	ASSERT_NEAR(12.0, theProvince.getInvestedWeight(), 0.001); // 7 dev + 5 for mills
+	ASSERT_NEAR(26.0, theProvince.getProvinceWeight(), 0.001); // 10 dev + 16 for everything built
+}
+
+TEST(EU4World_ProvinceTests, investedWeightWithoutOwnerIsZero)
+{
+	std::stringstream input;
+	input << "base_tax = 10\n";
+	input << "history = { base_tax = 3 }\n";
+	EU4::Province theProvince("-1", input);
+
+	std::stringstream buildingStream;
+	theProvince.determineProvinceWeight(mappers::Buildings(buildingStream));
+
+	ASSERT_EQ(0.0, theProvince.getInvestedWeight());
+}
+
+TEST(EU4World_ProvinceTests, investmentFactorDoesNotPlungeForTinyInvestments)
+{
+	std::stringstream input;
+	input << "owner = TST\n";
+	input << "base_tax = 3.001\n"; // increased by next to nothing
+	input << "base_production = 2\n";
+	input << "history = { base_tax = 3 base_production = 2 }\n";
+	EU4::Province theProvince("-1", input);
+
+	std::stringstream buildingStream;
+	theProvince.determineProvinceWeight(mappers::Buildings(buildingStream));
+
+	ASSERT_NEAR(-10.0, theProvince.getInvestmentFactor(), 0.001);
 }
 
 TEST(EU4World_ProvinceTests, investmentFactorIsNegativeBelow10Investment)
@@ -569,26 +617,4 @@ TEST(EU4World_ProvinceTests, investmentFactorScalesLinearlyForNegativeInvestment
 	theProvince.determineProvinceWeight(buildings);
 
 	ASSERT_NEAR(-11.0, theProvince.getInvestmentFactor(), 0.001);
-}
-
-TEST(EU4World_ProvinceTests, manufactoriesAreCounted)
-{
-	std::stringstream input;
-	input << "buildings = {\n";
-	input << "\tweapons = yes\n";
-	input << "\tfarm_estate = yes\n";
-	input << "\ttemple = yes\n"; // not a manufactory
-	input << "}\n";
-	const EU4::Province theProvince("-1", input);
-
-	ASSERT_EQ(2, theProvince.getManufactoryCount());
-}
-
-TEST(EU4World_ProvinceTests, furnaceIsWorthThreeManufactories)
-{
-	std::stringstream input;
-	input << "buildings = { furnace = yes mills = yes }\n";
-	const EU4::Province theProvince("-1", input);
-
-	ASSERT_EQ(4, theProvince.getManufactoryCount());
 }

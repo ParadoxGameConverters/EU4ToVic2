@@ -3,7 +3,7 @@
 #include "Building.h"
 #include "Parser.h"
 #include <map>
-#include <optional>
+#include <string>
 
 namespace mappers
 {
@@ -13,7 +13,8 @@ class Buildings: commonItems::parser
 	Buildings();
 	explicit Buildings(std::istream& theStream);
 
-	[[nodiscard]] std::optional<Building> getBuilding(const std::string& buildingName) const;
+	[[nodiscard]] double getCost(const std::string& buildingName) const;
+	[[nodiscard]] bool isManufactory(const std::string& buildingName) const;
 
   private:
 	void registerKeys();

@@ -837,7 +837,7 @@ bool V2::Country::addFactory(std::shared_ptr<Factory> factory)
 
 		auto candidateScore = candidate->getSuppliedInputs(factory) * 100;
 		candidateScore -= static_cast<double>(candidate->getFactoryCount()) * 10;
-		candidateScore += candidate->getMfgRatio();
+		candidateScore += candidate->getAverageInvestment();
 		candidates.emplace_back(std::pair(candidateScore, candidate));
 	}
 

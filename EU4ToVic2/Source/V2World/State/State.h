@@ -26,7 +26,8 @@ class State
 	[[nodiscard]] bool hasLocalSupply(const std::string& product) const;
 	[[nodiscard]] double getSuppliedInputs(std::shared_ptr<Factory> factory) const;
 	[[nodiscard]] bool provInState(int id) const;
-	[[nodiscard]] double getMfgRatio() const;
+	[[nodiscard]] double getAverageInvestment() const;
+	[[nodiscard]] long getVanillaPopulation() const;
 
 	void addRailroads();
 	void addFactory(std::shared_ptr<Factory> factory);

@@ -192,6 +192,7 @@
     <ClCompile Include="MapperTests\V2ProvinceRegionsMapper\V2ProvinceRegionsMapperTests.cpp" />
     <ClCompile Include="MapperTests\VNColonialMapper\VNColonialMapperTests.cpp" />
     <ClCompile Include="MapperTests\VNColonialMapper\VNColonialMappingTests.cpp" />
+    <ClCompile Include="MapperTests\IndustryDefinesMapper\IndustryDefinesMapperTests.cpp" />
     <ClCompile Include="MapperTests\FactoryCounts\FactoryStartingCountsTests.cpp" />
     <ClCompile Include="MapperTests\Pops\CustomPopShapingTests.cpp" />
     <ClCompile Include="MapperTests\ReligiousGroups\ReligionTests.cpp" />
@@ -215,6 +216,7 @@
     <ClCompile Include="V2WorldTests\CountryTests\UnitNamesTests.cpp" />
     <ClCompile Include="V2WorldTests\DiplomacyTests\AgreementTests.cpp" />
     <ClCompile Include="V2WorldTests\DiplomacyTests\V2RelationTests.cpp" />
+    <ClCompile Include="V2WorldTests\FactoryTests\FactoryAllocatorTests.cpp" />
     <ClCompile Include="V2WorldTests\FactoryTests\FactoryTests.cpp" />
     <ClCompile Include="V2WorldTests\LeaderTests\V2LeaderTests.cpp" />
     <ClCompile Include="V2WorldTests\LocalisationTests\LocalisationTests.cpp" />

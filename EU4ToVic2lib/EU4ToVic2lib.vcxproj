@@ -80,6 +80,8 @@
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\CultureMapper\CultureMappingRule.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\DeadDefinitionMapper\DeadDefinitionMapper.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\DeadDefinitionMapper\DeadDefinitionMapping.cpp" />
+    <ClCompile Include="..\EU4ToVic2\Source\Mappers\IndustryDefines\IndustryDefinesMapper.cpp" />
+    <ClCompile Include="..\EU4ToVic2\Source\V2World\Factory\FactoryAllocator.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\FactoryCounts\FactoryStartingCounts.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\FactoryInventions\FactoryInventionDetails.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\FactoryInventions\FactoryInventionEffect.cpp" />
@@ -273,6 +275,8 @@
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\CultureMapper\CultureMappingRule.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\DeadDefinitionMapper\DeadDefinitionMapper.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\DeadDefinitionMapper\DeadDefinitionMapping.h" />
+    <ClInclude Include="..\EU4ToVic2\Source\Mappers\IndustryDefines\IndustryDefinesMapper.h" />
+    <ClInclude Include="..\EU4ToVic2\Source\V2World\Factory\FactoryAllocator.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\FactoryCounts\FactoryStartingCounts.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\FactoryInventions\FactoryInventionDetails.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\FactoryInventions\FactoryInventionEffect.h" />

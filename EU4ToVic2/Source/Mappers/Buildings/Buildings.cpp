@@ -34,10 +34,19 @@ void mappers::Buildings::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-std::optional<mappers::Building> mappers::Buildings::getBuilding(const std::string& buildingName) const
+double mappers::Buildings::getCost(const std::string& buildingName) const
 {
-	if (const auto& building = buildings.find(buildingName); building != buildings.end())
-		return building->second;
-	else
-		return std::nullopt;
+	const auto& building = buildings.find(buildingName);
+	if (building == buildings.end())
+		return 0;
+	// Manufactories without a cost of their own cost as much as the generic one.
+	if (building->second.getCost() <= 0 && building->second.isManufactory() && buildings.contains("manufactory"))
+		return buildings.at("manufactory").getCost();
+	return building->second.getCost();
+}
+
+bool mappers::Buildings::isManufactory(const std::string& buildingName) const
+{
+	const auto& building = buildings.find(buildingName);
+	return building != buildings.end() && building->second.isManufactory();
 }

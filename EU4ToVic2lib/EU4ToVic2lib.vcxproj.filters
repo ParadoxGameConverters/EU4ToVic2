@@ -172,6 +172,9 @@
     <Filter Include="Mappers\AfricaReset">
       <UniqueIdentifier>{5da7e22f-f31c-4b28-bf04-c03fc40956d0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\IndustryDefines">
+      <UniqueIdentifier>{5b0c7c0e-4a61-4b52-9a3e-6a5d3c1f8e27}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\AcceptedCultureThresholds">
       <UniqueIdentifier>{66df88a2-49af-403c-8d67-c36700d8d270}</UniqueIdentifier>
     </Filter>
@@ -539,6 +542,12 @@
     </ClCompile>
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\FactoryInventions\FactoryInventionEffect.cpp">
       <Filter>Mappers\FactoryInventions</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU4ToVic2\Source\Mappers\IndustryDefines\IndustryDefinesMapper.cpp">
+      <Filter>Mappers\IndustryDefines</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU4ToVic2\Source\V2World\Factory\FactoryAllocator.cpp">
+      <Filter>Vic2World\Factory</Filter>
     </ClCompile>
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\FactoryCounts\FactoryStartingCounts.cpp">
       <Filter>Mappers\FactoryCounts</Filter>
@@ -1110,6 +1119,12 @@
     </ClInclude>
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\FactoryInventions\FactoryInventionEffect.h">
       <Filter>Mappers\FactoryInventions</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic2\Source\Mappers\IndustryDefines\IndustryDefinesMapper.h">
+      <Filter>Mappers\IndustryDefines</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic2\Source\V2World\Factory\FactoryAllocator.h">
+      <Filter>Vic2World\Factory</Filter>
     </ClInclude>
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\FactoryCounts\FactoryStartingCounts.h">
       <Filter>Mappers\FactoryCounts</Filter>
