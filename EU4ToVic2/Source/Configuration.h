@@ -141,7 +141,7 @@ class Configuration: commonItems::parser
 	EUROCENTRISM euroCentric = EUROCENTRISM::VanillaImport;
 	ABSORBCOLONIES absorbColonies = ABSORBCOLONIES::AbsorbNone;
 	AFRICARESET africaReset = AFRICARESET::ResetAfrica;
-	HYBRIDMOD hybridMod = HYBRIDMOD::None;
+	HYBRIDMOD hybridMod = HYBRIDMOD::HPM;
 	double popShapingFactor = 50.0;
 	bool debug = false;
 	bool randomiseRgos = false;

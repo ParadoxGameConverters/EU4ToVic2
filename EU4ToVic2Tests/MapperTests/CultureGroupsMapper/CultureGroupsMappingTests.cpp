@@ -25,6 +25,7 @@ TEST(Mappers_CultureGroupsMappingTests, mappingCanBeLoaded)
 
 TEST(Mappers_CultureGroupsMappingTests, HPMDoesNotOverrideIfDisabled)
 {
+	theConfiguration.setHybridMod(Configuration::HYBRIDMOD::None);
 	std::stringstream input;
 	input << "v2 = v2group eu4 = eu4group1 eu4 = eu4group2 hpm = HPMgroup";
 	const mappers::CultureGroupsMapping mapping(input);
