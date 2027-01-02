@@ -1,5 +1,6 @@
 #include "FactoryStartingCounts.h"
 #include "CommonRegexes.h"
+#include "Configuration.h"
 #include "Log.h"
 #include "ParserHelpers.h"
 
@@ -7,7 +8,10 @@ mappers::FactoryStartingCounts::FactoryStartingCounts()
 {
 	Log(LogLevel::Info) << "Parsing starting factories.";
 	registerKeywords();
-	parseFile("configurables/starting_factories.txt");
+	if (theConfiguration.isHpmEnabled())
+		parseFile("configurables/hpm_starting_factories.txt");
+	else
+		parseFile("configurables/starting_factories.txt");
 	clearRegisteredKeywords();
 }
 

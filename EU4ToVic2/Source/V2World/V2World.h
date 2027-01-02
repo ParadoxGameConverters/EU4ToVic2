@@ -16,6 +16,7 @@
 #include "../Mappers/Geography/Continents.h"
 #include "../Mappers/Geography/TerrainDataMapper.h"
 #include "../Mappers/GovernmentMapper/GovernmentMapper.h"
+#include "../Mappers/IndustryDefines/IndustryDefinesMapper.h"
 #include "../Mappers/LeaderTraits/LeaderTraitMapper.h"
 #include "../Mappers/MinorityPops/MinorityPopMapper.h"
 #include "../Mappers/NavalBases/NavalBaseMapper.h"
@@ -134,12 +135,7 @@ class World
 	void convertUncivReforms(const EU4::World& sourceWorld, const mappers::TechGroupsMapper& techGroupsMapper);
 	void convertLandlessReforms();
 	void convertTechs();
-	void allocateFactories(const EU4::World& sourceWorld);
-	[[nodiscard]] std::deque<std::pair<double, std::shared_ptr<Country>>> weighIndustries(const EU4::World& sourceWorld) const;
-	[[nodiscard]] static bool canIndustrialize(const Country& country);
-	static double restrictIndustries(std::deque<std::pair<double, std::shared_ptr<Country>>>& weightedCountries);
-	static void distributeFactories(std::vector<std::pair<int, std::shared_ptr<Country>>>& factoryCounts, std::deque<std::shared_ptr<Factory>>& factoryList);
-	static bool placeFactory(Country& country, std::deque<std::shared_ptr<Factory>>& factoryList);
+	void allocateFactories() const;
 	void setupPops(const EU4::World& sourceWorld);
 	void addUnions(bool hreDecentralized, const std::shared_ptr<Country>& emperor);
 	void addUnionCores(Province& province, const std::string& culture, bool imperialCulture) const;
@@ -219,6 +215,7 @@ class World
 	std::unique_ptr<mappers::CulturalUnionMapper> culturalUnionMapper;
 	std::unique_ptr<mappers::CulturalUnionMapper> culturalNationalitiesMapper;
 	mappers::FactoryTypeMapper factoryTypeMapper;
+	mappers::IndustryDefinesMapper industryDefinesMapper;
 	mappers::Unreleasables unreleasablesMapper;
 	mappers::LeaderTraitMapper leaderTraitMapper;
 	mappers::NavalBaseMapper navalBaseMapper;

@@ -87,7 +87,7 @@ l_italian:
  FREEDOM3: "Assorbi anche quelle ribelli"
  FREEDOM3TIP: "Tutte le colonie vengono assorbite"
  CENSUS: "La popolazione dovrebbe essere modellata sui progressi di EU4?"
- CENSUSTIP: "Adeguare le dimensioni della popolazione in base al miglioramento dello sviluppo nel periodo di tempo di EU4, edifici costruiti, indice di vita in V2 e altri modificatori provinciali."
+ CENSUSTIP: "Adeguare le dimensioni della popolazione in base al miglioramento dello sviluppo nel periodo di tempo di EU4, manifatture costruite, indice di vita in V2 e altri modificatori provinciali."
  CENSUS1: "Attenersi alle dimensioni pop del vanilla"
  CENSUS1TIP: "Usa le dimensioni della popolazione del vanilla"
  CENSUS2: "Dev push per più persone!"

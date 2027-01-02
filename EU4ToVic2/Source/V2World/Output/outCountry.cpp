@@ -59,6 +59,12 @@ std::ostream& V2::operator<<(std::ostream& output, const Country& country)
 	{
 		output << tech << " = 1\n";
 	}
+	if (!country.startingInventions.empty())
+	{
+		output << "# Inventions\n";
+		for (const auto& invention: country.startingInventions)
+			output << invention << " = yes\n";
+	}
 	if (!country.details.civilized && country.uncivReforms)
 	{
 		output << *country.uncivReforms;

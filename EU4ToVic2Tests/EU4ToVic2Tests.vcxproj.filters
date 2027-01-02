@@ -362,6 +362,9 @@
     <ClCompile Include="MapperTests\CultureGroupsMapper\CultureGroupsMappingTests.cpp">
       <Filter>MapperTests\CultureGroupsMapper</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\IndustryDefinesMapper\IndustryDefinesMapperTests.cpp">
+      <Filter>MapperTests\IndustryDefinesMapper</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\FactoryCounts\FactoryStartingCountsTests.cpp">
       <Filter>MapperTests\FactoryCounts</Filter>
     </ClCompile>
@@ -430,6 +433,9 @@
     </ClCompile>
     <ClCompile Include="V2WorldTests\DiplomacyTests\V2RelationTests.cpp">
       <Filter>V2WorldTests\DiplomacyTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V2WorldTests\FactoryTests\FactoryAllocatorTests.cpp">
+      <Filter>V2WorldTests\FactoryTests</Filter>
     </ClCompile>
     <ClCompile Include="V2WorldTests\FactoryTests\FactoryTests.cpp">
       <Filter>V2WorldTests\FactoryTests</Filter>
@@ -570,6 +576,9 @@
     </Filter>
     <Filter Include="EU4WorldTests\LocalizationTests">
       <UniqueIdentifier>{1691522c-454b-49c1-bb4c-a089057d307b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\IndustryDefinesMapper">
+      <UniqueIdentifier>{0d2f3b9a-7c55-4c0e-8f1b-2b9f6f0d9c41}</UniqueIdentifier>
     </Filter>
     <Filter Include="MapperTests\AcceptedCultureThresholdsMapper">
       <UniqueIdentifier>{612fe503-5dc4-42c1-a346-80262855a3d3}</UniqueIdentifier>

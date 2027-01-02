@@ -63,6 +63,7 @@ class Province
 	void setFortLevel(const int level) { fortLevel = level; }
 	void setNavalBaseLevel(const int level) { navalBaseLevel = level; }
 	void setColonial(const int colonyLevel) { colonial = colonyLevel; }
+	void setInvestedWeight(const double weight) { investedWeight = weight; }
 	void setTerritorialCore(const bool territory) { territorialCore = territory; }
 	void addCore(const std::string& newCore);
 	void replaceCores(const std::set<std::string>& cores) { details.cores = cores; }
@@ -74,7 +75,8 @@ class Province
 	[[nodiscard]] auto isTerritorialCore() const { return territorialCore; }
 	[[nodiscard]] auto hasNavalBase() const { return navalBaseLevel > 0; }
 	[[nodiscard]] auto getNavalBaseLevel() const { return navalBaseLevel; }
-	[[nodiscard]] auto getMfgCount() const { return mfgCount; }
+	[[nodiscard]] auto getInvestedWeight() const { return investedWeight; }
+	[[nodiscard]] auto getVanillaPopulation() const { return vanillaPopulation; }
 	[[nodiscard]] auto isColony() const { return colonial != 0; }
 	[[nodiscard]] auto getColonyLevel() const { return colonial; }
 	[[nodiscard]] auto wasColony() const { return wasColonised; }
@@ -137,8 +139,8 @@ class Province
 	int fortLevel = 0;
 	int navalBaseLevel = 0;
 	int railLevel = 0;
-	int mfgCount = 0;
 	double investmentFactor = 0.0;
+	double investedWeight = 0.0; // dev added since the start of EU4 + manufactories
 	double provinceWeight = 0.0;
 	std::vector<std::shared_ptr<Pop>> vanillaPops;
 	std::vector<std::shared_ptr<Pop>> minorityPops;

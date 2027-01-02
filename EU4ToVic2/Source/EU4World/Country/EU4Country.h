@@ -47,8 +47,6 @@ class Country: commonItems::parser
 	void setTag(const std::string& _tag) { tag = _tag; }
 	void filterLeaders();
 	void resolveRegimentTypes(const mappers::UnitTypeMapper& unitTypeMapper);
-	void buildManufactoryCount(const std::map<std::string, std::shared_ptr<Country>>& theCountries);
-	void increaseMfgTransfer(const int increase) { mfgTransfer += increase; }
 
 	[[nodiscard]] const auto& getTag() const { return tag; }
 	[[nodiscard]] auto getCapital() const { return capital; }
@@ -93,7 +91,6 @@ class Country: commonItems::parser
 	[[nodiscard]] auto isColony() const { return colony; }
 	[[nodiscard]] auto getLibertyDesire() const { return libertyDesire; }
 	[[nodiscard]] auto isRevolutionary() const { return revolutionary; }
-	[[nodiscard]] auto getManufactoryCount() const { return mfgCount + mfgTransfer; }
 	[[nodiscard]] const auto& getRandomName() const { return randomName; }
 	[[nodiscard]] const auto& getName() const { return name; }
 
@@ -120,7 +117,6 @@ class Country: commonItems::parser
 	[[nodiscard]] bool hasFlag(const std::string&) const;
 	[[nodiscard]] bool hasReform(const std::string&) const;
 	[[nodiscard]] int numEmbracedInstitutions() const;
-	[[nodiscard]] double getManufactoryDensity() const;
 	[[nodiscard]] const auto& getPolicies() const { return policies; }
 	[[nodiscard]] double getAbsolutism() const { return absolutism; }
 	[[nodiscard]] double getArmyTradition() const { return armyTradition; }
@@ -214,8 +210,6 @@ class Country: commonItems::parser
 	std::string randomName; // name of nation in Random World (for old games), name of custom nation (for newer), not used for 1.30+.
 	bool revolutionary = false;
 	std::set<std::string> governmentReforms;
-	int mfgCount = 0;
-	int mfgTransfer = 0;
 	std::set<std::string> policies;
 	double absolutism = 0;
 	double armyTradition = 0;

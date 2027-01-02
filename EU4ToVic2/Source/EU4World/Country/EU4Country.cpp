@@ -469,28 +469,6 @@ void EU4::Country::resolveRegimentTypes(const mappers::UnitTypeMapper& unitTypeM
 		theArmy.resolveRegimentTypes(unitTypeMapper);
 }
 
-void EU4::Country::buildManufactoryCount(const std::map<std::string, std::shared_ptr<Country>>& theCountries)
-{
-	for (const auto& province: provinces)
-		mfgCount += province->getManufactoryCount();
-	if (!overlord.empty())
-	{
-		const auto transferCount = mfgCount - lround(mfgCount / 2);
-		mfgTransfer -= transferCount;
-		const auto& overlordCountry = theCountries.find(overlord);
-		if (overlordCountry != theCountries.end())
-			overlordCountry->second->increaseMfgTransfer(transferCount);
-	}
-}
-
-double EU4::Country::getManufactoryDensity() const
-{
-	if (provinces.empty())
-		return 0;
-	else
-		return static_cast<double>(mfgCount) / static_cast<double>(provinces.size());
-}
-
 void EU4::Country::eatCountry(const std::shared_ptr<Country>& target)
 {
 	// auto-cannibalism is forbidden

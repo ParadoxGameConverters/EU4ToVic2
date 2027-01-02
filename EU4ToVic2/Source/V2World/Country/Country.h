@@ -112,8 +112,10 @@ class Country
 	void setGovernment(const std::string& government) { details.government = government; }
 	void setCapital(const int capital) { details.capital = capital; }
 	void setCivilized(const bool civilized) { details.civilized = civilized; }
+	void setIndustryFactor(const double factor) { details.industryFactor = factor; }
 
 	bool addFactory(std::shared_ptr<Factory> factory);
+	void unlockFactory(const Factory& factory, const std::set<std::string>& technologies);
 	Relation& getRelation(const std::string& target);
 	std::map<std::string, Relation>& getRelations() { return relations; }
 	void addPolicy(const std::string& partyName, const std::string& policy, const std::string& position);
@@ -174,7 +176,8 @@ class Country
 	std::vector<std::shared_ptr<State>> states;
 	std::vector<Leader> leaders;
 	std::set<std::string> techs;
-	std::set<std::string> inventions;
+	std::set<std::string> inventions;			// Those in reach of our technologies. The game discovers them on its own.
+	std::set<std::string> startingInventions; // Already discovered at game start.
 	std::map<REGIMENTTYPE, int> unitNameCount;
 	std::map<REGIMENTTYPE, double> countryRemainders;
 	std::vector<std::shared_ptr<Army>> armies;

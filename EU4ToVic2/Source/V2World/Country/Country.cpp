@@ -837,7 +837,7 @@ bool V2::Country::addFactory(std::shared_ptr<Factory> factory)
 
 		auto candidateScore = candidate->getSuppliedInputs(factory) * 100;
 		candidateScore -= static_cast<double>(candidate->getFactoryCount()) * 10;
-		candidateScore += candidate->getMfgRatio();
+		candidateScore += candidate->getAverageInvestment();
 		candidates.emplace_back(std::pair(candidateScore, candidate));
 	}
 
@@ -853,6 +853,18 @@ bool V2::Country::addFactory(std::shared_ptr<Factory> factory)
 	candidates[0].second->addFactory(factory);
 	details.numFactories++;
 	return true;
+}
+
+void V2::Country::unlockFactory(const Factory& factory, const std::set<std::string>& technologies)
+{
+	techs.insert(technologies.begin(), technologies.end());
+	if (const auto& requiredTech = factory.getRequiredTech(); !requiredTech.empty())
+		techs.insert(requiredTech);
+	if (const auto& requiredInvention = factory.getRequiredInvention(); !requiredInvention.empty())
+	{
+		inventions.insert(requiredInvention);
+		startingInventions.insert(requiredInvention);
+	}
 }
 
 bool V2::Country::canBuildFactory(const Factory& factory) const

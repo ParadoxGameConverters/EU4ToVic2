@@ -1,5 +1,6 @@
 #include "State.h"
 #include "../Province/Province.h"
+#include <algorithm>
 
 V2::State::State(const int newId, std::shared_ptr<Province> firstProvince): id(newId)
 {
@@ -90,13 +91,20 @@ void V2::State::addFactory(std::shared_ptr<Factory> factory)
 		factories.push_back(*addFactory);
 }
 
-double V2::State::getMfgRatio() const
+double V2::State::getAverageInvestment() const
 {
-	// count the manufactories in the source provinces
-	double numManus = 0;
+	auto investment = 0.0;
 	for (const auto& province: provinces)
-		numManus += province->getMfgCount();
-	return numManus / provinces.size();
+		investment += std::max(0.0, province->getInvestedWeight()); // Devastated provinces lose development. That's as good as nothing invested.
+	return investment / static_cast<double>(provinces.size());
+}
+
+long V2::State::getVanillaPopulation() const
+{
+	long population = 0;
+	for (const auto& province: provinces)
+		population += province->getVanillaPopulation();
+	return population;
 }
 
 void V2::State::rebuildNavalBase()

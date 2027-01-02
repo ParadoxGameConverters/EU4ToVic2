@@ -61,18 +61,6 @@ void EU4::Province::overrideCustomNationReligion()
 	}
 }
 
-int EU4::Province::getManufactoryCount() const
-{
-	static const std::set<std::string> manufactories = {"weapons", "wharf", "textile", "plantations", "tradecompany", "farm_estate", "mills"};
-
-	auto manufactoryCount = static_cast<int>(std::ranges::count_if(manufactories, [this](const std::string& manufactory) {
-		return hasBuilding(manufactory);
-	}));
-	if (hasBuilding("furnace"))
-		manufactoryCount += 3;
-	return manufactoryCount;
-}
-
 void EU4::Province::registerKeys()
 {
 	registerSetter("name", name);
@@ -151,15 +139,16 @@ double EU4::Province::getCulturePercent(const std::string& theCulture) const
 
 void EU4::Province::determineProvinceWeight(const mappers::Buildings& buildingTypes)
 {
+	// This is the cost of all built buildings, scaled to 1% (every 100 gold in buildings = 1 dev).
 	auto buildingWeight = 0.0;
+	auto manufactoryWeight = 0.0;
 	for (const auto& buildingName: buildings.getBuildings())
 	{
-		const auto& theBuilding = buildingTypes.getBuilding(buildingName);
-		if (theBuilding)
-			buildingWeight += theBuilding->getCost();
+		const auto buildingCost = buildingTypes.getCost(buildingName) / 100;
+		buildingWeight += buildingCost;
+		if (buildingTypes.isManufactory(buildingName))
+			manufactoryWeight += buildingCost;
 	}
-	// This is the cost of all built buildings, scaled to 1% (every 100 gold in buildings = 1 dev).
-	buildingWeight /= 100;
 
 	// This is how much dev there is and how much was invested in the province.
 	const auto currentDevelopment = baseTax + baseProduction + baseManpower;
@@ -168,23 +157,25 @@ void EU4::Province::determineProvinceWeight(const mappers::Buildings& buildingTy
 	// Province weight is absolute dev + buildings. It is used in extreme popShaping.
 	provinceWeight = currentDevelopment + buildingWeight;
 
-	// Investment weight is invested dev + buildings. Its FACTOR is used in devPush popShaping.
-	const auto investedWeight = developmentDelta + buildingWeight;
+	// Investment weight is invested dev + manufactories. Industry goes where it is, and its FACTOR is used in devPush popShaping. Other buildings don't
+	// count, as late in the game everyone has more money than they can spend and fills every slot there is.
+	investedWeight = developmentDelta + manufactoryWeight;
 
-	if (investedWeight > 0)
+	if (investedWeight > 1)
 	{
-		// provinces with modifier weights under 10 (under-invested with no buildings) get a penalty for popShaping, (realistically) up to -10.
+		// provinces with modifier weights under 10 (under-invested) get a penalty for popShaping, up to -10.
 		investmentFactor = (std::log10(investedWeight) - 1) * 10;
 	}
 	else
 	{
-		investmentFactor = -10 + investedWeight / 10; // For negatives, go linearly into debt.
+		investmentFactor = -10 + std::min(investedWeight, 0.0) / 10; // For negatives, go linearly into debt.
 	}
 
 	// both reshapings only work on owned provinces.
 	if (ownerString.empty())
 	{
 		provinceWeight = 0;
+		investedWeight = 0;
 		investmentFactor = 0;
 	}
 }

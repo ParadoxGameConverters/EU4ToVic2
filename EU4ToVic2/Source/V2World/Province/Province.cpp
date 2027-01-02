@@ -150,16 +150,18 @@ void V2::Province::convertFromOldProvince(const std::vector<std::shared_ptr<EU4:
 	//
 	// Devpush shaping note:
 	// For devpush we're averaging our investment factor from the incoming provinces, without regard to other
-	// provinces around us.
+	// provinces around us. Same goes for invested weight, which attracts industry whatever the shaping.
 	std::set<int> coTargets; // These would be all the target provinces in the same mapping link.
 	for (const auto& oldProvince: provinceSources)
 	{
 		const auto& targets = provinceMapper.getVic2ProvinceNumbers(oldProvince->getNum());
 		coTargets.insert(targets.begin(), targets.end());
 		investmentFactor += oldProvince->getInvestmentFactor() / 100.0;
+		investedWeight += oldProvince->getInvestedWeight();
 		provinceWeight += oldProvince->getProvinceWeight();
 	}
 	investmentFactor /= static_cast<double>(provinceSources.size());
+	investedWeight /= static_cast<double>(provinceSources.size());
 	const auto totalSourceDevelopmentWeight = provinceWeight;
 
 	provinceWeight /= static_cast<double>(coTargets.size()); // dividing by target provinces.
@@ -223,7 +225,6 @@ void V2::Province::importBuildings(const std::vector<std::shared_ptr<EU4::Provin
 	// For buildings, we go with averages.
 	for (const auto& oldProvince: provinceSources)
 	{
-		mfgCount += oldProvince->getManufactoryCount();
 		navalBaseLevel += countNavalBases(*oldProvince);
 		fortLevel += countForts(*oldProvince);
 
@@ -231,9 +232,8 @@ void V2::Province::importBuildings(const std::vector<std::shared_ptr<EU4::Provin
 		auto provinceBuildings = oldProvince->getBuildings();
 		importedBuildings.insert(provinceBuildings.begin(), provinceBuildings.end());
 	}
-	mfgCount = lround(mfgCount / provinceSources.size()); // Since these are built everywhere, use average.
-	navalBaseLevel = std::min(navalBaseLevel, 2);			// Don't go over 2 for naval bases.
-	fortLevel = std::min(fortLevel, 1);							// Don't go over 1 for forts.
+	navalBaseLevel = std::min(navalBaseLevel, 2); // Don't go over 2 for naval bases.
+	fortLevel = std::min(fortLevel, 1);				 // Don't go over 1 for forts.
 }
 
 int V2::Province::countNavalBases(const EU4::Province& oldProvince)

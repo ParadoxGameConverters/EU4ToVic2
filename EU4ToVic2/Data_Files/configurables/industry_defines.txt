@@ -1,0 +1,26 @@
+# These settings decide how the factories from starting_factories.txt (hpm_starting_factories.txt for HPM) are shared among civilized countries.
+#
+# Countries compete for them with their investment in EU4: development added since the start of the game, and 5 more for every manufactory.
+# Other buildings don't count, and neither does the population option picked in the converter.
+#
+# Every state asks for its vanilla population times (its average investment per province) ^ dev_push_strength. What a country's states ask for,
+# times the industry of its group in tech_groups.txt, is compared to what the rest of the world asks for, and that's its share of the factories.
+
+# (0 <-> 3)
+# At 1, twice the investment gets you twice the industry for the same number of people. At 2 it's four times as much.
+# At 0 only the population matters, provided something was invested at all.
+# There's only a handful of factories for the whole world, and anything above 1 quickly leaves them to a few rich corners of Europe.
+dev_push_strength = 1
+
+# (0 <-> max)
+# Factories need workers. In vanilla it's Belgium that has the most of them, six for its four million people.
+# What a country can't take goes to others.
+max_factories_per_million = 1.5
+
+# Only this many countries get factories, those with the biggest shares. Spreading them thinner than that leaves everyone with too little.
+max_industrial_countries = 16
+
+# Technologies needed for the invention that unlocks machine parts, and those that come before them. Countries that start with a machine parts factory
+# receive them if they don't have them already.
+machine_parts_technologies = { publishing_industry mechanical_production }
+hpm_machine_parts_technologies = { mechanical_production interchangeable_parts }

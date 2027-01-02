@@ -146,3 +146,27 @@ TEST(V2World_StateTests, railroadsAreAddedToAllProvinces)
 	output << *province << *otherProvince;
 	ASSERT_EQ("railroad = 1\nrailroad = 1\n", output.str());
 }
+
+TEST(V2World_StateTests, investmentIsAveragedOverProvincesIgnoringLostDevelopment)
+{
+	const auto pushed = prepProvince(1);
+	pushed->setInvestedWeight(30);
+	const auto devastated = prepProvince(2);
+	devastated->setInvestedWeight(-50);
+	V2::State state(1, pushed);
+	state.addProvince(devastated);
+
+	ASSERT_NEAR(15.0, state.getAverageInvestment(), 0.001);
+}
+
+TEST(V2World_StateTests, vanillaPopulationIsSumOfProvinces)
+{
+	const auto province = prepProvince(1);
+	province->addVanillaPop(std::make_shared<V2::Pop>("farmers", 1000, "croat", "catholic"));
+	const auto otherProvince = prepProvince(2);
+	otherProvince->addVanillaPop(std::make_shared<V2::Pop>("artisans", 200, "croat", "catholic"));
+	V2::State state(1, province);
+	state.addProvince(otherProvince);
+
+	ASSERT_EQ(1200, state.getVanillaPopulation());
+}

@@ -107,8 +107,6 @@ EU4::World::World(const mappers::IdeaEffectMapper& ideaEffectMapper, const commo
 	mergeNations();
 	Log(LogLevel::Progress) << "29 %";
 
-	Log(LogLevel::Info) << "-> Calculating Industry";
-	calculateIndustry();
 	Log(LogLevel::Progress) << "30 %";
 
 	Log(LogLevel::Info) << "-> Viva la revolution!";
@@ -354,12 +352,6 @@ void EU4::World::markNewWorldCountries()
 			 *superRegion == "oceania_superregion") // a bit of a hack since oceania isn't a new world region (for neoculture reasons)
 			country->setNewWorld(true);
 	}
-}
-
-void EU4::World::calculateIndustry() const
-{
-	for (const auto& country: theCountries)
-		country.second->buildManufactoryCount(theCountries);
 }
 
 void EU4::World::buildPopRatios() const

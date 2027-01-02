@@ -198,30 +198,6 @@ TEST(EU4World_Country_EU4CountryTests, countryWeightIsSumOfProvinceWeights)
 	ASSERT_EQ(8, country.getCountryWeight());
 }
 
-TEST(EU4World_Country_EU4CountryTests, manufactoriesAreCounted)
-{
-	auto country = prepCountry("");
-	country.addProvince(prepProvince("buildings = { weapons = yes wharf = yes }"));
-	country.addProvince(prepProvince("buildings = { furnace = yes temple = yes }"));
-
-	country.buildManufactoryCount({});
-
-	ASSERT_EQ(5, country.getManufactoryCount()); // Furnaces count for three.
-	ASSERT_EQ(2.5, country.getManufactoryDensity());
-}
-
-TEST(EU4World_Country_EU4CountryTests, subjectsGiveHalfOfManufactoriesToOverlord)
-{
-	const auto overlord = std::make_shared<EU4::Country>(prepCountry("", "SPA"));
-	auto subject = prepCountry("overlord = SPA");
-	subject.addProvince(prepProvince("buildings = { weapons = yes wharf = yes mills = yes textile = yes }"));
-
-	subject.buildManufactoryCount({{"SPA", overlord}});
-
-	ASSERT_EQ(2, subject.getManufactoryCount());
-	ASSERT_EQ(2, overlord->getManufactoryCount());
-}
-
 TEST(EU4World_Country_EU4CountryTests, countryTakesEverythingFromEatenCountry)
 {
 	auto country = prepCountry("technology = { adm_tech = 20 dip_tech = 20 mil_tech = 20 }");

@@ -29,8 +29,9 @@ class Province: commonItems::convenientParser
 	[[nodiscard]] auto hasBuilding(const std::string& building) const { return buildings.hasBuilding(building); }
 	[[nodiscard]] auto hasGreatProject(const std::string& greatProject) const { return greatProjects.count(greatProject); }
 
-	// These relate to province weight, to be used in pop shaping.
+	// These relate to province weight, to be used in pop shaping and distribution of industry.
 	[[nodiscard]] auto getProvinceWeight() const { return provinceWeight; }
+	[[nodiscard]] auto getInvestedWeight() const { return investedWeight; }
 	[[nodiscard]] auto getInvestmentFactor() const { return investmentFactor; }
 
 	[[nodiscard]] const auto& getArea() const { return areaName; }
@@ -42,7 +43,6 @@ class Province: commonItems::convenientParser
 	[[nodiscard]] const auto& getPopRatios() const { return provinceHistory.getPopRatios(); }
 	[[nodiscard]] const auto& getBuildings() const { return buildings.getBuildings(); }
 
-	[[nodiscard]] int getManufactoryCount() const;
 	[[nodiscard]] double getCulturePercent(const std::string& theCulture) const;
 
 	void addCore(const std::string& tag) { cores.insert(tag); }
@@ -91,6 +91,7 @@ class Province: commonItems::convenientParser
 	double baseProduction = 0;
 	double baseManpower = 0;
 	double provinceWeight = 0;
+	double investedWeight = 0; // dev added since the start + manufactories
 	double investmentFactor = 0;
 };
 } // namespace EU4
