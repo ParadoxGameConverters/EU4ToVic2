@@ -469,6 +469,34 @@ TEST(V2World_CountryTests, westernTechGroupIsCivilizedInOldSaves)
 	ASSERT_FALSE(muslimCountry.isCivilized());
 }
 
+TEST(V2World_CountryTests, yearCapFactorHitsCurve)
+{
+	ASSERT_NEAR(0.15, V2::Country::yearCapFactor(date("1350.1.1")), 0.01);
+	ASSERT_NEAR(0.2, V2::Country::yearCapFactor(date("1490.1.1")), 0.01);
+	ASSERT_NEAR(0.3, V2::Country::yearCapFactor(date("1650.1.1")), 0.015);
+	ASSERT_NEAR(0.5, V2::Country::yearCapFactor(date("1750.1.1")), 0.01);
+	ASSERT_NEAR(0.85, V2::Country::yearCapFactor(date("1821.1.1")), 0.01);
+	ASSERT_DOUBLE_EQ(1, V2::Country::yearCapFactor(date("1836.1.1")));
+	ASSERT_DOUBLE_EQ(1, V2::Country::yearCapFactor(date("1900.1.1")));
+}
+
+TEST(V2World_CountryTests, literacyDropsOnlyIfGameStartsAtEarlyEU4Date)
+{
+	const auto convertHistory = [](const Configuration::STARTDATE startDate) {
+		std::stringstream input;
+		auto country = prepCountry("technology = { adm_tech = 30 dip_tech = 30 mil_tech = 30 }");
+		theConfiguration.setLastEU4Date(date("1750.1.1"));
+		theConfiguration.setStartDate(startDate);
+		country.convertUncivReforms(V2::CIV_ALGORITHM::newer, 90, 0, mappers::TechGroupsMapper(input));
+		theConfiguration.setStartDate(Configuration::STARTDATE::Vanilla);
+		theConfiguration.setLastEU4Date(date());
+		return outputHistory(country);
+	};
+
+	ASSERT_THAT(convertHistory(Configuration::STARTDATE::Vanilla), HasSubstr("literacy = 0.4\n"));
+	ASSERT_THAT(convertHistory(Configuration::STARTDATE::Dynamic), HasSubstr("literacy = 0.199")); // about half of it in 1750
+}
+
 TEST(V2World_CountryTests, landlessCountriesCopyReformsFromCapitalOwner)
 {
 	const auto civilizedOwner = [] {

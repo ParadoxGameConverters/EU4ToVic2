@@ -25,6 +25,9 @@ class FactoryAllocator
 
 	void allocateFactories(const std::map<std::string, std::shared_ptr<Country>>& countries, std::deque<std::shared_ptr<Factory>> factories) const;
 
+	// Keeps this share of factories, about the same of every type. Machine parts all stay, as nobody can build anything without them.
+	[[nodiscard]] static std::deque<std::shared_ptr<Factory>> scaleFactories(const std::deque<std::shared_ptr<Factory>>& factories, double share);
+
 	[[nodiscard]] double calculateIndustryWeight(const Country& country) const;
 	[[nodiscard]] int calculateFactoryLimit(const Country& country) const;
 

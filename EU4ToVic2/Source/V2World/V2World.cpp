@@ -1399,7 +1399,13 @@ void V2::World::convertTechs()
 void V2::World::allocateFactories() const
 {
 	const FactoryAllocator factoryAllocator(industryDefinesMapper);
-	factoryAllocator.allocateFactories(countries, factoryTypeMapper.buildFactories());
+	const auto& startDate = theConfiguration.getVic2StartDate();
+	const auto& factories = factoryTypeMapper.buildFactories();
+	const auto& scaledFactories = FactoryAllocator::scaleFactories(factories, Country::yearCapFactor(startDate));
+	if (scaledFactories.size() < factories.size())
+		Log(LogLevel::Info) << "<> The world has " << scaledFactories.size() << " factories instead of " << factories.size() << " due to start date of "
+								  << startDate << ".";
+	factoryAllocator.allocateFactories(countries, scaledFactories);
 }
 
 void V2::World::setupPops(const EU4::World& sourceWorld)
@@ -1928,7 +1934,7 @@ void V2::World::modifyDefines() const
 	auto strDefines = incomingDefines.str();
 	auto pos1 = strDefines.find(startDate);
 	if (pos1 != std::string::npos)
-		strDefines.replace(pos1, startDate.length(), theConfiguration.getLastEU4Date().toString());
+		strDefines.replace(pos1, startDate.length(), theConfiguration.getVic2StartDate().toString());
 	else
 		Log(LogLevel::Warning) << "There is no " << startDate << " in common/defines.lua, starting date will be off.";
 
@@ -1951,7 +1957,7 @@ void V2::World::modifyDefines() const
 	auto strBookmarks = incomingBookmarks.str();
 	auto pos2 = strBookmarks.find(startDate);
 	if (pos2 != std::string::npos)
-		strBookmarks.replace(pos2, startDate.length(), theConfiguration.getLastEU4Date().toString());
+		strBookmarks.replace(pos2, startDate.length(), theConfiguration.getVic2StartDate().toString());
 	else
 		Log(LogLevel::Warning) << "There is no " << startDate << " in common/bookmarks.txt, bookmark date will be off.";
 	std::ofstream out_bookmarks_txt("output" / theConfiguration.getOutputName() / "common/bookmarks.txt");

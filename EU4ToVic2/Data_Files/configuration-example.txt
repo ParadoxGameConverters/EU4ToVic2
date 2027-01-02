@@ -3,6 +3,7 @@ EU4directory = "C:\Program Files (x86)\Steam\steamapps\common\Europa Universalis
 Vic2directory = "C:\Program Files (x86)\Steam\steamapps\common\Victoria 2"
 targetGameModPath = "C:\Program Files (x86)\Steam\steamapps\common\Victoria 2/mod"
 SaveGame = "C:\Users\User\Documents\Paradox Interactive\Europa Universalis IV\save games\Roman_Empire1821_01_06fds.eu4"
+start_date = "1"
 max_literacy = "100"
 remove_type = "2"
 absorb_colonies = "1"

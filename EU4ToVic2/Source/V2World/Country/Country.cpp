@@ -729,25 +729,7 @@ void V2::Country::newCivConversionMethod(double topTech, int topInstitutions, co
 	else
 		details.literacy *= theConfiguration.getMaxLiteracy() * (pow(10, civLevel / 100 * 0.9 + 0.1) / 10);
 
-	/*
-	Drop nominal literacy according to starting date. The curve is crafted to hit the following literacy percentage points:
-	1836: 1
-	1821: 0.85
-	1750: 0.5
-	1650: 0.3
-	1490: 0.2
-	1350: 0.15
-	It will fail to hit those points exactly but won't err by much.
-	*/
-
-	auto lastDate = theConfiguration.getLastEU4Date();
-	if (lastDate > HARD_ENDING_DATE)
-		lastDate = HARD_ENDING_DATE;
-
-	const auto currentYear = std::fmax(lastDate.diffInYears(date("0.1.1")), 0);
-	const auto yearFactor = (0.1 + 4'614'700 * currentYear) / (1 + static_cast<double>(103'810'000.0f) * currentYear - 54'029 * pow(currentYear, 2));
-
-	details.literacy *= yearFactor;
+	details.literacy *= yearCapFactor(theConfiguration.getVic2StartDate());
 
 	if (static_cast<int>(civLevel) == 100)
 	{
@@ -766,6 +748,26 @@ void V2::Country::newCivConversionMethod(double topTech, int topInstitutions, co
 		if (foreignArtillery)
 			uncivReforms->adoptForeignArtillery(*this);
 	}
+}
+
+double V2::Country::yearCapFactor(const date& startDate)
+{
+	/*
+	Drop nominal literacy and industry according to starting date. The curve is crafted to hit the following percentage points:
+	1836: 1
+	1821: 0.85
+	1750: 0.5
+	1650: 0.3
+	1490: 0.2
+	1350: 0.15
+	It will fail to hit those points exactly but won't err by much.
+	*/
+
+	if (startDate >= HARD_ENDING_DATE)
+		return 1;
+
+	const auto currentYear = std::fmax(startDate.diffInYears(date("0.1.1")), 0);
+	return (0.1 + 4'614'700 * currentYear) / (1 + static_cast<double>(103'810'000.0f) * currentYear - 54'029 * pow(currentYear, 2));
 }
 
 void V2::Country::addRailroadtoCapitalState() const

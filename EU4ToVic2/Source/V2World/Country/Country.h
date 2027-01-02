@@ -128,6 +128,7 @@ class Country
 			provinces.erase(provinceID);
 	}
 
+	[[nodiscard]] static double yearCapFactor(const date& startDate);
 	[[nodiscard]] std::string getColonialRegion() const;
 	[[nodiscard]] virtual std::shared_ptr<EU4::Country> getSourceCountry() const { return srcCountry; }
 	[[nodiscard]] std::optional<Reforms> getReforms() const { return reforms; }

@@ -4,6 +4,7 @@
 #include "IndustryDefines/IndustryDefinesMapper.h"
 #include "State/State.h"
 #include "gtest/gtest.h"
+#include <algorithm>
 
 namespace
 {
@@ -215,4 +216,31 @@ TEST(V2World_FactoryAllocatorTests, machinePartsCountTowardsShareOfIndustry)
 
 	ASSERT_EQ(1, first->getNumFactories());
 	ASSERT_EQ(1, second->getNumFactories());
+}
+
+TEST(V2World_FactoryAllocatorTests, scalingKeepsShareOfEveryFactoryType)
+{
+	std::deque<std::shared_ptr<V2::Factory>> factories;
+	for (const auto& [name, count]: std::vector<std::pair<std::string, int>>{{"fabric_factory", 10}, {"steel_factory", 6}})
+		for (auto i = 0; i < count; ++i)
+		{
+			std::stringstream input;
+			factories.push_back(std::make_shared<V2::Factory>(mappers::FactoryType(input, name)));
+		}
+
+	const auto scaledFactories = V2::FactoryAllocator::scaleFactories(factories, 0.5);
+
+	ASSERT_EQ(8, scaledFactories.size());
+	ASSERT_EQ(5, std::ranges::count(scaledFactories, "fabric_factory", &V2::Factory::getTypeName));
+	ASSERT_EQ(3, std::ranges::count(scaledFactories, "steel_factory", &V2::Factory::getTypeName));
+}
+
+TEST(V2World_FactoryAllocatorTests, fullShareKeepsAllFactories)
+{
+	ASSERT_EQ(95, V2::FactoryAllocator::scaleFactories(prepFactories(95), 1).size());
+}
+
+TEST(V2World_FactoryAllocatorTests, scalingKeepsAllMachineParts)
+{
+	ASSERT_EQ(3, V2::FactoryAllocator::scaleFactories(prepMachineParts(3), 0.1).size());
 }

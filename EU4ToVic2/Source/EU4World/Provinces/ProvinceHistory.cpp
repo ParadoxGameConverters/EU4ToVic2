@@ -134,7 +134,8 @@ date EU4::ProvinceHistory::getEventDate(const std::vector<std::pair<date, std::s
 
 date EU4::ProvinceHistory::getEndDate()
 {
-	const auto endDate = theConfiguration.getLastEU4Date();
+	// People keep assimilating until the Vic2 game begins, even if the save ended long before that.
+	const auto endDate = theConfiguration.getVic2StartDate();
 	if (endDate > HARD_ENDING_DATE || endDate == date(1, 1, 1))
 		return HARD_ENDING_DATE;
 	return endDate;
