@@ -85,6 +85,7 @@ V2::World::World(const EU4::World& sourceWorld,
 	Log(LogLevel::Progress) << "57 %";
 
 	Log(LogLevel::Info) << "-> Generating Unciv Reforms";
+	countryRanks = helpers::CountryRanks(sourceWorld.getCountries(), techDefinesMapper.getMajorCountryShare());
 	convertUncivReforms(sourceWorld, techGroupsMapper);
 	Log(LogLevel::Progress) << "58 %";
 
@@ -1325,11 +1326,11 @@ void V2::World::convertUncivReforms(const EU4::World& sourceWorld, const mappers
 
 	if (sourceWorld.getVersion() >= version18)
 	{
-		// Find global max tech and institutions embraced
+		// Find global max tech and institutions embraced. An advanced microstate doesn't make everyone else backward.
 
 		for (const auto& country: sourceWorld.getCountries())
 		{
-			if (country.second->getProvinces().empty())
+			if (!countryRanks.isMajor(country.first))
 				continue;
 			const auto totalTechs = country.second->getMilTech() + country.second->getAdmTech() + country.second->getDipTech();
 			if (totalTechs > topTech)
@@ -1378,7 +1379,7 @@ void V2::World::convertLandlessReforms()
 
 void V2::World::convertTechs()
 {
-	const helpers::TechValues techValues(countries);
+	const helpers::TechValues techValues(countries, countryRanks, techDefinesMapper);
 
 	for (const auto& country: countries)
 	{

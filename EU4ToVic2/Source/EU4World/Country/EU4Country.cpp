@@ -646,6 +646,14 @@ void EU4::Country::clearCores()
 	cores.clear();
 }
 
+double EU4::Country::getDevelopment() const
+{
+	auto development = 0.0;
+	for (const auto& province: provinces)
+		development += province->getTotalDevelopment();
+	return development;
+}
+
 double EU4::Country::getCountryWeight() const
 {
 	auto totalDev = 0.0;

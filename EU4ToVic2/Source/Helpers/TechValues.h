@@ -1,6 +1,7 @@
 #ifndef TECH_CONVERSION_HELPERS_H
 #define TECH_CONVERSION_HELPERS_H
 
+#include "CountryRanks.h"
 #include <map>
 #include <memory>
 #include <string>
@@ -12,8 +13,7 @@ class Country;
 }
 namespace mappers
 {
-class IdeaEffectMapper;
-class TechgroupsMapper;
+class TechDefinesMapper;
 } // namespace mappers
 namespace V2
 {
@@ -25,7 +25,9 @@ namespace helpers
 class TechValues
 {
   public:
-	explicit TechValues(const std::map<std::string, std::shared_ptr<V2::Country>>& countries);
+	TechValues(const std::map<std::string, std::shared_ptr<V2::Country>>& countries,
+		 const CountryRanks& theRanks,
+		 const mappers::TechDefinesMapper& techDefines);
 
 	[[nodiscard]] static bool isValidCountryForTechConversion(const V2::Country& country);
 	[[nodiscard]] double getNormalizedArmyTech(const EU4::Country& country) const;
@@ -35,20 +37,21 @@ class TechValues
 	[[nodiscard]] double getNormalizedIndustryTech(const EU4::Country& country) const;
 
   private:
-	[[nodiscard]] static double getCountryArmyTech(const EU4::Country& country);
-	[[nodiscard]] static double getCountryNavyTech(const EU4::Country& country);
-	[[nodiscard]] static double getCountryCommerceTech(const EU4::Country& country);
-	[[nodiscard]] static double getCountryCultureTech(const EU4::Country& country);
-	[[nodiscard]] static double getCountryIndustryTech(const EU4::Country& country);
+	[[nodiscard]] double getCountryArmyTech(const EU4::Country& country) const;
+	[[nodiscard]] double getCountryNavyTech(const EU4::Country& country) const;
+	[[nodiscard]] double getCountryCommerceTech(const EU4::Country& country) const;
+	[[nodiscard]] double getCountryCultureTech(const EU4::Country& country) const;
+	[[nodiscard]] double getCountryIndustryTech(const EU4::Country& country) const;
+
+	[[nodiscard]] double getBonus(const EU4::Country& country) const;
 
 	void gatherScores(const std::map<std::string, std::shared_ptr<V2::Country>>& countries);
-	void calculateSteps();
+	static void sortScores(std::vector<double>& scores);
+	[[nodiscard]] double normalizeScore(const std::vector<double>& scores, double score, const EU4::Country& country) const;
 
-	double armyStep = 0;
-	double navyStep = 0;
-	double commerceStep = 0;
-	double cultureStep = 0;
-	double industryStep = 0;
+	CountryRanks ranks;
+	double minorCountryCeiling = 0;
+	double greatPowerBonus = 0;
 	std::vector<double> armyScores;
 	std::vector<double> navyScores;
 	std::vector<double> commerceScores;

@@ -53,6 +53,7 @@
     <ClCompile Include="..\EU4ToVic2\Source\EU4World\Wars\EU4War.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\EU4World\Wars\EU4WarDetails.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\EU4World\World.cpp" />
+    <ClCompile Include="..\EU4ToVic2\Source\Helpers\CountryRanks.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Helpers\TechValues.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\AcceptedCultureThresholds\AcceptedCultureThresholdsMapper.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\AfricaReset\AfricaResetMapper.cpp" />
@@ -139,6 +140,7 @@
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\SuperGroupMapper\Assimilation.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\SuperGroupMapper\SuperGroupMapper.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\SuperGroupMapper\SuperRegion.cpp" />
+    <ClCompile Include="..\EU4ToVic2\Source\Mappers\TechDefines\TechDefinesMapper.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\TechGroups\TechGroups.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\TechGroups\TechGroupsMapper.cpp" />
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\TechSchools\TechSchool.cpp" />
@@ -246,6 +248,7 @@
     <ClInclude Include="..\EU4ToVic2\Source\EU4World\Wars\EU4WarDetails.h" />
     <ClInclude Include="..\EU4ToVic2\Source\EU4World\World.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Helpers\rakaly.h" />
+    <ClInclude Include="..\EU4ToVic2\Source\Helpers\CountryRanks.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Helpers\TechValues.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\AcceptedCultureThresholds\AcceptedCultureThresholdsMapper.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\AfricaReset\AfricaResetMapper.h" />
@@ -332,6 +335,7 @@
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\SuperGroupMapper\Assimilation.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\SuperGroupMapper\SuperGroupMapper.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\SuperGroupMapper\SuperRegion.h" />
+    <ClInclude Include="..\EU4ToVic2\Source\Mappers\TechDefines\TechDefinesMapper.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\TechGroups\TechGroups.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\TechGroups\TechGroupsMapper.h" />
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\TechSchools\TechSchool.h" />
