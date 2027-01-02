@@ -1,3 +1,4 @@
+#include "Configuration.h"
 #include "Provinces/ProvinceHistory.h"
 #include "gtest/gtest.h"
 
@@ -193,6 +194,26 @@ TEST(EU4World_Province_HistoryTests, popRatiosCanBeConstructed)
 	ASSERT_NEAR(1, pop1.getUpperRatio() + pop2.getUpperRatio() + pop3.getUpperRatio() + pop4.getUpperRatio(), 0.001);
 	ASSERT_NEAR(1, pop1.getMiddleRatio() + pop2.getMiddleRatio() + pop3.getMiddleRatio() + pop4.getMiddleRatio(), 0.001);
 	ASSERT_NEAR(1, pop1.getLowerRatio() + pop2.getLowerRatio() + pop3.getLowerRatio() + pop4.getLowerRatio(), 0.001);
+}
+
+TEST(EU4World_Province_HistoryTests, assimilationLastsUntilVic2Starts)
+{
+	const auto getConvertedPeasants = [](const Configuration::STARTDATE startDate) {
+		std::stringstream input;
+		input << "culture = origCulture\n";
+		input << "religion = origReligion\n";
+		input << "1736.1.1 = { culture = newCulture }\n"; // a year before the save ends
+		EU4::ProvinceHistory theHistory(input);
+		theConfiguration.setLastEU4Date(date("1737.1.1"));
+		theConfiguration.setStartDate(startDate);
+		theHistory.buildPopRatios(0.0025);
+		theConfiguration.setStartDate(Configuration::STARTDATE::Vanilla);
+		theConfiguration.setLastEU4Date(date());
+		return theHistory.getPopRatios().back().getLowerRatio();
+	};
+
+	ASSERT_NEAR(0.0025, getConvertedPeasants(Configuration::STARTDATE::Dynamic), 0.0001);
+	ASSERT_NEAR(0.2214, getConvertedPeasants(Configuration::STARTDATE::Vanilla), 0.0001); // 1 - 0.9975 ^ 100
 }
 
 TEST(EU4World_Province_HistoryTests, conversionToNoReligionIsIgnored)
