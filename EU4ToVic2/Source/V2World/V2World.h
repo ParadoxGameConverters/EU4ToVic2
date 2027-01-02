@@ -2,6 +2,7 @@
 #define WORLD_H
 #include "../../EU4ToVic2/Source/EU4World/Localization/EU4Localization.h"
 #include "../EU4World/Country/EU4Country.h"
+#include "../Helpers/CountryRanks.h"
 #include "../Mappers/AcceptedCultureThresholds/AcceptedCultureThresholdsMapper.h"
 #include "../Mappers/AfricaReset/AfricaResetMapper.h"
 #include "../Mappers/CountryFlags/CountryFlags.h"
@@ -30,6 +31,7 @@
 #include "../Mappers/StartingInventionMapper/StartingInventionMapper.h"
 #include "../Mappers/StartingTechMapper/StartingTechMapper.h"
 #include "../Mappers/StateMapper/StateMapper.h"
+#include "../Mappers/TechDefines/TechDefinesMapper.h"
 #include "../Mappers/TechSchools/TechSchoolMapper.h"
 #include "../Mappers/Unreleasables/Unreleasables.h"
 #include "../Mappers/VNColonialMapper/VNColonialMapper.h"
@@ -211,7 +213,9 @@ class World
 	mappers::RegimentCostsMapper regimentCostsMapper;
 	mappers::ReligionMapper religionMapper;
 	mappers::StateMapper stateMapper;
+	mappers::TechDefinesMapper techDefinesMapper;
 	mappers::TechSchoolMapper techSchoolMapper;
+	helpers::CountryRanks countryRanks;
 	std::unique_ptr<mappers::CulturalUnionMapper> culturalUnionMapper;
 	std::unique_ptr<mappers::CulturalUnionMapper> culturalNationalitiesMapper;
 	mappers::FactoryTypeMapper factoryTypeMapper;

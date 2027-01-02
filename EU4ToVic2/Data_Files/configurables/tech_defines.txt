@@ -1,0 +1,15 @@
+# These settings decide who counts when technology is compared. Countries are ranked against each other, and everyone is at about the same level
+# late in EU4, so without them a single city with the right ideas would end up ahead of all the great powers.
+
+# (0 <-> 1)
+# Great powers are the eight countries with the highest score in EU4. Countries with less than this share of their average development are minor.
+# Minor countries are left out of the ranking, and their technology doesn't decide who is civilized.
+major_country_share = 0.25
+
+# (-1 <-> 1)
+# The best score a minor country can have in any of the groups in starting_technologies.txt. 0 is the middle of the ranking, 1 is its top.
+minor_country_ceiling = 0
+
+# (0 <-> max)
+# Great powers are ranked as if they were this many EU4 technology levels ahead.
+great_power_bonus = 2

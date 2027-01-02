@@ -112,6 +112,9 @@
     <Filter Include="Mappers\IdeaEffects">
       <UniqueIdentifier>{ef7fe35c-f295-444e-9942-3f9ff662c54d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\TechDefines">
+      <UniqueIdentifier>{3e7a1d52-96b4-4f0d-b1c8-7d2e5a90c614}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\TechGroups">
       <UniqueIdentifier>{bb2a3671-7c4c-4d4a-be52-56d2237ad3ef}</UniqueIdentifier>
     </Filter>
@@ -387,6 +390,9 @@
     <ClCompile Include="..\EU4ToVic2\Source\EU4World\Localization\EU4Localization.cpp">
       <Filter>EU4World\Localization</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU4ToVic2\Source\Helpers\CountryRanks.cpp">
+      <Filter>Helpers</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU4ToVic2\Source\Helpers\TechValues.cpp">
       <Filter>Helpers</Filter>
     </ClCompile>
@@ -509,6 +515,9 @@
     </ClCompile>
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\IdeaEffects\IdeaEffects.cpp">
       <Filter>Mappers\IdeaEffects</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU4ToVic2\Source\Mappers\TechDefines\TechDefinesMapper.cpp">
+      <Filter>Mappers\TechDefines</Filter>
     </ClCompile>
     <ClCompile Include="..\EU4ToVic2\Source\Mappers\TechGroups\TechGroups.cpp">
       <Filter>Mappers\TechGroups</Filter>
@@ -958,6 +967,9 @@
     <ClInclude Include="..\EU4ToVic2\Source\Helpers\rakaly.h">
       <Filter>Helpers</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU4ToVic2\Source\Helpers\CountryRanks.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU4ToVic2\Source\Helpers\TechValues.h">
       <Filter>Helpers</Filter>
     </ClInclude>
@@ -1080,6 +1092,9 @@
     </ClInclude>
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\IdeaEffects\IdeaEffects.h">
       <Filter>Mappers\IdeaEffects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU4ToVic2\Source\Mappers\TechDefines\TechDefinesMapper.h">
+      <Filter>Mappers\TechDefines</Filter>
     </ClInclude>
     <ClInclude Include="..\EU4ToVic2\Source\Mappers\TechGroups\TechGroups.h">
       <Filter>Mappers\TechGroups</Filter>

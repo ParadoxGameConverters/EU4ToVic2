@@ -446,6 +446,12 @@
     <ClCompile Include="V2WorldTests\PopTests\PopTests.cpp">
       <Filter>V2WorldTests\PopTests</Filter>
     </ClCompile>
+    <ClCompile Include="HelpersTests\CountryRanksTests\CountryRanksTests.cpp">
+      <Filter>HelpersTests\CountryRanksTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\TechDefinesMapper\TechDefinesMapperTests.cpp">
+      <Filter>MapperTests\TechDefinesMapper</Filter>
+    </ClCompile>
     <ClCompile Include="HelpersTests\TechValuesTests\TechValuesTests.cpp">
       <Filter>HelpersTests\TechValuesTests</Filter>
     </ClCompile>
@@ -714,6 +720,12 @@
     </Filter>
     <Filter Include="V2WorldTests\PopTests">
       <UniqueIdentifier>{a47cce57-1c95-44b1-ae74-e57a7d661e3f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="HelpersTests\CountryRanksTests">
+      <UniqueIdentifier>{a4c1f0b6-2d3e-4b67-9e58-0c7f31d8a952}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\TechDefinesMapper">
+      <UniqueIdentifier>{c86e2b17-5f4a-4d9c-8a03-e19b7d60f4a5}</UniqueIdentifier>
     </Filter>
     <Filter Include="HelpersTests\TechValuesTests">
       <UniqueIdentifier>{77488ca2-5910-4ccf-9d39-b019c62aa55d}</UniqueIdentifier>

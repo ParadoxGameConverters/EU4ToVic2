@@ -220,6 +220,8 @@
     <ClCompile Include="V2WorldTests\LocalisationTests\LocalisationTests.cpp" />
     <ClCompile Include="V2WorldTests\PartyTests\PartyTests.cpp" />
     <ClCompile Include="V2WorldTests\PopTests\PopTests.cpp" />
+    <ClCompile Include="HelpersTests\CountryRanksTests\CountryRanksTests.cpp" />
+    <ClCompile Include="MapperTests\TechDefinesMapper\TechDefinesMapperTests.cpp" />
     <ClCompile Include="HelpersTests\TechValuesTests\TechValuesTests.cpp" />
     <ClCompile Include="V2WorldTests\ArmyTests\ArmyTests.cpp" />
     <ClCompile Include="V2WorldTests\CountryTests\V2CountryTests.cpp" />
