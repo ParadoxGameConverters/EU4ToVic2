@@ -331,6 +331,11 @@ void EU4::World::enableVN() const
 		Log(LogLevel::Notice) << "VN is auto-enabling Full Colony Annexation and Eurocentric conversion.";
 		theConfiguration.setEurocentrism(Configuration::EUROCENTRISM::EuroCentric);
 	}
+	if (theConfiguration.getVic2StartDate() != HARD_ENDING_DATE)
+	{
+		Log(LogLevel::Notice) << "VN is auto-enabling 1836 start date.";
+		theConfiguration.setStartDate(Configuration::STARTDATE::Vanilla);
+	}
 	if (*version < GameVersion("1.31.5"))
 		throw std::runtime_error("VN support requires 1.31 saves or higher.");
 }

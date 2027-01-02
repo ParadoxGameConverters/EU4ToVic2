@@ -34,6 +34,26 @@ void V2::FactoryAllocator::allocateFactories(const std::map<std::string, std::sh
 		Log(LogLevel::Info) << "<> " << factories.size() << " factories were left over, nobody has the technology, the coast or the workers for them.";
 }
 
+std::deque<std::shared_ptr<V2::Factory>> V2::FactoryAllocator::scaleFactories(const std::deque<std::shared_ptr<Factory>>& factories, const double share)
+{
+	std::deque<std::shared_ptr<Factory>> keptFactories;
+	auto owed = 0.5; // Rounds the total to the nearest factory.
+	for (const auto& factory: factories)
+	{
+		if (factory->getTypeName() == "machine_parts_factory")
+		{
+			keptFactories.push_back(factory);
+			continue;
+		}
+		owed += share;
+		if (owed < 1)
+			continue;
+		owed -= 1;
+		keptFactories.push_back(factory);
+	}
+	return keptFactories;
+}
+
 std::vector<V2::FactoryAllocator::Candidate> V2::FactoryAllocator::gatherCandidates(const std::map<std::string, std::shared_ptr<Country>>& countries) const
 {
 	std::vector<Candidate> candidates;

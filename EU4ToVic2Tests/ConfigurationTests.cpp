@@ -427,3 +427,22 @@ TEST(EU4ToVic2_ConfigurationTests, HybridCanBeDisabled)
 
 	ASSERT_FALSE(testConfiguration.isHpmEnabled());
 }
+
+TEST(EU4ToVic2_ConfigurationTests, Vic2StartsIn1836ByDefault)
+{
+	Configuration testConfiguration;
+	testConfiguration.setLastEU4Date(date("1776.8.14"));
+
+	ASSERT_EQ(date("1836.1.1"), testConfiguration.getVic2StartDate());
+}
+
+TEST(EU4ToVic2_ConfigurationTests, Vic2CanStartAtEU4EndDate)
+{
+	std::stringstream input;
+	input << "start_date = \"2\"";
+	Configuration testConfiguration;
+	testConfiguration.instantiate(input, commonItems::ConverterVersion(), fakeDoesFolderExist, fakeDoesFileExist);
+	testConfiguration.setLastEU4Date(date("1776.8.14"));
+
+	ASSERT_EQ(date("1776.8.14"), testConfiguration.getVic2StartDate());
+}

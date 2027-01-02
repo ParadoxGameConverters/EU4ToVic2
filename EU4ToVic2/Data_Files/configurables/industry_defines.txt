@@ -5,6 +5,8 @@
 #
 # Every state asks for its vanilla population times (its average investment per province) ^ dev_push_strength. What a country's states ask for,
 # times the industry of its group in tech_groups.txt, is compared to what the rest of the world asks for, and that's its share of the factories.
+#
+# If the game starts at EU4 end date, and that's before 1836, there are fewer factories to share: about 85% in 1821, half in 1750, 30% in 1650.
 
 # (0 <-> 3)
 # At 1, twice the investment gets you twice the industry for the same number of people. At 2 it's four times as much.

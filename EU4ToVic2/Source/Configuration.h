@@ -14,6 +14,11 @@ const date FUTURE_DATE("9999.1.1");
 class Configuration: commonItems::parser
 {
   public:
+	enum class STARTDATE
+	{
+		Vanilla = 1,
+		Dynamic = 2
+	};
 	enum class DEADCORES
 	{
 		LeaveAll = 1,
@@ -82,6 +87,7 @@ class Configuration: commonItems::parser
 	void setMods(const Mods& theMods) { mods = theMods; }
 	void setEU4Version(const GameVersion& _version) { version = _version; }
 	void setEU4RandomSeed(int seed) { eu4Seed = seed; }
+	void setStartDate(STARTDATE theStartDate) { startDate = theStartDate; }
 	void setHybridMod(HYBRIDMOD theMod) { hybridMod = theMod; }
 	void setEurocentrism(EUROCENTRISM centrism) { euroCentric = centrism; }
 	void setVN() { vn = true; }
@@ -112,6 +118,8 @@ class Configuration: commonItems::parser
 	[[nodiscard]] const auto& getFirstEU4Date() const { return firstEU4Date; }
 	[[nodiscard]] const auto& getLastEU4Date() const { return lastEU4Date; }
 	[[nodiscard]] const auto& getStartEU4Date() const { return startEU4Date; }
+	// When does the Vic2 game begin?
+	[[nodiscard]] const auto& getVic2StartDate() const { return startDate == STARTDATE::Vanilla ? HARD_ENDING_DATE : lastEU4Date; }
 	[[nodiscard]] const auto& getOutputName() const { return outputName; }
 	[[nodiscard]] const auto& getActualName() const { return actualName; }
 	[[nodiscard]] const auto& getMods() const { return mods; }
@@ -134,6 +142,7 @@ class Configuration: commonItems::parser
 	std::filesystem::path Vic2Path;
 	std::filesystem::path VanillaVic2Path;
 	double MaxLiteracy = 1.0;
+	STARTDATE startDate = STARTDATE::Vanilla;
 	LIBERTYDESIRE libertyThreshold = LIBERTYDESIRE::Loyal;
 	POPSHAPES popShaping = POPSHAPES::Vanilla;
 	COREHANDLES coreHandling = COREHANDLES::DropNone;
